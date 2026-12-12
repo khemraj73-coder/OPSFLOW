@@ -17,7 +17,7 @@
 - [x] Tenant-safe task, assignment, status transition, comment and activity APIs (PR #20).
 - [x] Digital handover draft, item snapshots, submit and per-item acknowledgement APIs (PR #20).
 - [x] Incident, corrective-action, in-app notification and dashboard count APIs (PR #21).
-- [x] Tenant-scoped incident and corrective-action detail read APIs with narrow parent summary and PostgreSQL HTTP E2E coverage (current PR branch; CI pending).
+- [x] Tenant-scoped incident and corrective-action detail read APIs with narrow parent summary and PostgreSQL HTTP E2E coverage (PR #36 merged after full CI success).
 - [x] Task/handover detail read APIs and consolidated API documentation (PR #22).
 - [x] PostgreSQL-backed HTTP E2E workflow for task → handover → acknowledgement → notification/dashboard verification (PR #22).
 - [x] Repository documentation reconciled with delivered M3/M4 work (PR #25; merged after full CI success).
@@ -36,7 +36,7 @@
 - [x] Add shared accessible module loading and recoverable error states; reduced-motion and focus styles included.
 - [x] Add dedicated notification center preview route.
 - [x] Consolidate overview and module pages on a shared responsive shell with accessible active navigation.
-- [x] Extend CI smoke tests to request all four module routes and verify unknown module paths return 404.
+- [x] Extend CI smoke tests to request all four module routes and verify unsupported module slugs are rejected (PR #34; strict static route allowlist in PR #35).
 - [ ] Implement live notification inbox and read-state controls.
 - [x] Persist tenant-scoped immutable snapshots for handover submission and acknowledgement; expose ordered revision history (PR #27 merged after full CI success).
 - [x] Create reasoned successor handovers for amendments; preserve source records, copy item snapshots, notify the incoming owner and require the successor's normal acknowledgement (PR #28 merged after full CI success).
@@ -52,7 +52,7 @@
 | M1 Engineering foundation | Substantially complete | CI passes; clean-clone local startup/migration still needs a developer-machine check. |
 | M2 Database/tenant foundation | Complete | Tenant schema, constraints and isolation tests merged. |
 | M3 Identity/authorization | Foundation complete | RS256 access-token verifier exists; provider selection and full login/session lifecycle remain in issue #24. |
-| M4 Core operational workflow | In progress | Backend task/handover/incident APIs, immutable revisions and successor amendments delivered; module route previews added; live workflow screens, secure data integration and browser E2E remain. |
+| M4 Core operational workflow | In progress | Tenant-safe task/handover/incident/corrective-action APIs, detail reads, immutable revisions and successor amendments delivered; route previews and CI smoke coverage added; live workflow screens, secure data integration and browser E2E remain. |
 | M5 Pilot readiness | Not started | Accessibility, deployment, backup/restore, observability and pilot validation. |
 | M6 Operational depth | Not started | Workforce, shifts, inventory, assets and quality. |
 | M7 Mobile/integrations | Not started | Expo/offline workflows and selected integrations. |
@@ -70,14 +70,12 @@
 
 ## Next execution sequence
 
-1. Complete responsive workspace shell and pass full CI.
-2. Add secure server-side API client/session boundary; keep data disconnected until issue #24 provides a real trusted session.
-3. Build task, handover, incident and notification screens against documented API contracts.
-4. Implement immutable handover revisions and controlled reopen/amend behavior.
-5. Add browser E2E for the complete authenticated workflow.
-6. Verify clean-clone local startup, migration and app startup on a developer machine.
-7. Complete backup/restore, deployment, observability and pilot acceptance.
-8. Expand into workforce, inventory, assets, mobile and permission-aware AI after MVP validation.
+1. Complete production authentication decisions and OIDC/session lifecycle in issue #24; keep protected data disconnected until this is verified.
+2. Build live task, handover, incident and notification screens against the delivered tenant-scoped API contracts.
+3. Add browser E2E for the complete authenticated workflow, including revision lineage and acknowledgement.
+4. Verify clean-clone local startup, migration and app startup on a developer machine.
+5. Complete backup/restore, deployment, observability, security review and pilot acceptance.
+6. Expand into workforce, inventory, assets, mobile and permission-aware AI after MVP validation.
 
 ## Reporting rules
 

@@ -6,6 +6,7 @@ Notable project changes are recorded here. This is an engineering changelog, not
 - CI now uses read-only repository permissions, frozen lockfile installs and concurrency cancellation; automated lockfile write-back has been removed.
 
 ### Web workspace
+- Enforced a strict allowlist for the four supported module routes so unsupported slugs return a real 404.
 - Extended CI smoke coverage to all four operations module routes and unknown-route 404 handling.
 - Consolidated overview and module previews on a shared server-rendered shell with accessible active navigation and consistent page context.
 - Added a server-only tenant API client that accepts only a verified server session, enforces organization scoping and expiry, and disables caching/redirects/ambient credentials.
