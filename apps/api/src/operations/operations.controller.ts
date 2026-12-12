@@ -8,7 +8,7 @@ import {
   Query,
   UseGuards,
 } from '@nestjs/common';
-import { CurrentTenant } from '../auth/current-tenant.decorator';
+import { CurrentTenant } from '../auth/current-context.decorators';
 import { TenantContext } from '../auth/auth.types';
 import { RequirePermissions } from '../auth/permissions.decorator';
 import { TenantAccessGuard } from '../auth/tenant-access.guard';
