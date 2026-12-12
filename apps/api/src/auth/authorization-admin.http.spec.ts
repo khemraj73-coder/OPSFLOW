@@ -117,4 +117,41 @@ describe('Authorization admin HTTP authorization', () => {
     expect(response.status).toBe(400);
     expect(admin.setRolePermissions).not.toHaveBeenCalled();
   });
+
+  it('denies role assignment without roles:manage before invoking the service', async () => {
+    const response = await request('members/member-a/roles/role-a', 'POST');
+    expect(response.status).toBe(403);
+    expect(admin.assignRoleToMembership).not.toHaveBeenCalled();
+  });
+
+  it('allows role assignment only with roles:manage and passes trusted tenant context', async () => {
+    membershipFindFirst.mockResolvedValue({
+      id: 'membership-a',
+      roles: [{ role: { permissions: [{ permission: { key: 'roles:manage' } }] } }],
+    });
+    const response = await request('members/member-b/roles/role-b', 'POST');
+    expect(response.status).toBe(200);
+    expect(admin.assignRoleToMembership).toHaveBeenCalledWith(
+      expect.objectContaining({
+        organizationId: 'org-a',
+        membershipId: 'membership-a',
+        userId: 'user-a',
+      }),
+      'member-b',
+      'role-b',
+    );
+  });
+
+  it('rejects unsupported membership statuses before invoking the service', async () => {
+    membershipFindFirst.mockResolvedValue({
+      id: 'membership-a',
+      roles: [{ role: { permissions: [{ permission: { key: 'members:manage' } }] } }],
+    });
+    const response = await request('members/member-a/status', 'PATCH', {
+      status: 'deleted',
+    });
+    expect(response.status).toBe(400);
+    expect(admin.updateMembershipStatus).not.toHaveBeenCalled();
+  });
+
 });
