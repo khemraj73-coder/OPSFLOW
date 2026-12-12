@@ -8,7 +8,7 @@ CREATE INDEX "handovers_organization_id_parent_handover_id_idx"
 ALTER TABLE "handovers" ADD CONSTRAINT "handovers_parent_handover_id_organization_id_fkey"
   FOREIGN KEY ("parent_handover_id", "organization_id")
   REFERENCES "handovers"("id", "organization_id")
-  ON DELETE RESTRICT ON UPDATE CASCADE;
+  ON DELETE CASCADE ON UPDATE CASCADE;
 
 -- Revision records cannot be rewritten. Parent/organization retention cascades may still delete history.
 CREATE FUNCTION prevent_handover_revision_update() RETURNS trigger AS $$
