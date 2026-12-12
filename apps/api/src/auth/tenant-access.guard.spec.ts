@@ -103,6 +103,22 @@ describe('TenantAccessGuard', () => {
     );
   });
 
+  it('denies access when the route has no permission policy', async () => {
+    findFirst.mockResolvedValue({
+      id: 'membership-a',
+      roles: [{ role: { permissions: [] } }],
+    });
+
+    await expect(
+      guard.canActivate(
+        createContext({
+          user: { userId: 'user-a', authSubject: 'issuer|subject-a' },
+          params: { organizationId: 'org-a' },
+        }),
+      ),
+    ).rejects.toBeInstanceOf(ForbiddenException);
+  });
+
   it('denies access when a required permission is missing', async () => {
     findFirst.mockResolvedValue({
       id: 'membership-a',
