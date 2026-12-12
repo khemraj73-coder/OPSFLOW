@@ -13,7 +13,8 @@ Exit: MVP workflow and pilot assumptions are validated.
 - [x] pnpm/Turborepo TypeScript monorepo
 - [x] NestJS API and Next.js web shell
 - [x] PostgreSQL, Prisma migrations and Docker Compose
-- [x] CI for Prisma, lint, type-check, tests, build and API/Web smoke checks
+- [x] CI for Prisma, lint, type-check, tests, build and API/Web/module-route smoke checks
+- [x] Least-privilege CI token, frozen lockfile installs and superseded-run cancellation
 - [ ] Verify clean-clone local install, migrate, API and web startup on a developer machine
 Exit: clean clone installs, migrates, runs locally and passes CI.
 
@@ -44,11 +45,12 @@ Tracking: [production authentication issue #24](https://github.com/khemraj73-cod
 - [x] Tenant-scoped in-app notifications and read state
 - [x] Data-backed operations dashboard counts
 - [x] Tenant isolation, permission and audit tests for delivered API paths
+- [x] Incident and corrective-action detail reads with PostgreSQL HTTP E2E (PR #36)
 - [x] PostgreSQL-backed HTTP E2E for task → handover → acknowledgement → notifications/dashboard
-- [x] Responsive workspace shell and navigation (pending PR CI/merge)
+- [x] Responsive workspace shell, loading/error states, shared navigation and strict module route allowlist (PRs #26, #29, #33, #35)
 - [ ] Connect protected dashboard data through a secure server-side session
 - [ ] Task, handover, incident and notification operational screens
-- [ ] Explicit handover amend/reopen with immutable revision snapshots
+- [x] Explicit handover amend/reopen with immutable revision snapshots (PRs #27–#28)
 - [ ] Browser-level E2E using completed secure session lifecycle
 - [ ] Pilot validation with a real operations team
 Tracking: [M4 delivery issue #18](https://github.com/khemraj73-coder/OPSFLOW/issues/18).
