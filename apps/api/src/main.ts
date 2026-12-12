@@ -10,6 +10,7 @@ type CorsOriginCallback = (error: Error | null, origin?: CorsStaticOrigin) => vo
 async function bootstrap() {
   const app = await NestFactory.create(AppModule);
   app.setGlobalPrefix('api/v1');
+  app.getHttpAdapter().getInstance().disable('x-powered-by');
   const allowedOrigins = parseCorsOrigins(process.env.CORS_ORIGINS, process.env.NODE_ENV);
   app.enableCors({
     origin: (origin: string | undefined, callback: CorsOriginCallback) => {
