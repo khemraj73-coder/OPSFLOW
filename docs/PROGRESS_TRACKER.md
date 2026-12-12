@@ -23,6 +23,7 @@
 - [x] Tenant-scoped incident and corrective-action detail read APIs with narrow parent summary and PostgreSQL HTTP E2E coverage (PR #36 merged after full CI success).
 - [x] Tenant-scoped audit history API with dedicated `audit:read` permission, bounded pagination, exact filters and authorization tests (PR #49).
 - [x] Permission-guarded member, role and permission-catalog read APIs for organization administration.
+- [x] Permission-guarded tenant-scoped role creation API with normalized input, duplicate-name conflict handling and transactional `role.created` audit event (PR #73; merged after PR-head and post-merge `main` CI passed).
 - [x] Task/handover detail read APIs and consolidated API documentation (PR #22).
 - [x] PostgreSQL-backed HTTP E2E workflow for task → handover → acknowledgement → notification/dashboard verification (PR #22).
 - [x] Repository documentation reconciled with delivered M3/M4 work (PR #25; merged after full CI success).
