@@ -30,11 +30,14 @@ Blocking requires a reason. Status and assignment changes use optimistic `versio
 | POST | `/handovers` | `handover:manage` | Create draft with outgoing and incoming members |
 | GET | `/handovers` | `handover:read` | List tenant handovers |
 | GET | `/handovers/:handoverId` | `handover:read` | Read item snapshots, ordered revisions and parent/successor lineage |
-| POST | `/handovers/:handoverId/items` | `handover:manage` | Add a work item snapshot to a draft |\n| POST | `/handovers/:handoverId/amendments` | `handover:manage` | Create a reasoned successor version from a submitted/acknowledged handover |
+| POST | `/handovers/:handoverId/items` | `handover:manage` | Add a work item snapshot to a draft |
+| POST | `/handovers/:handoverId/amendments` | `handover:manage` | Create a reasoned successor version from a submitted/acknowledged handover |
 | POST | `/handovers/:handoverId/submit` | `handover:manage` | Submit as the assigned outgoing member |
 | POST | `/handovers/:handoverId/acknowledge` | `handover:manage` | Acknowledge every item as the assigned incoming member |
 
-Handover states are `draft → submitted → acknowledged`. Items can only be added to a draft. Submission requires at least one item. Acknowledgement must provide exactly one valid response (`accepted`, `needs_clarification`, `not_accepted`) for every item. Submission and acknowledgement append immutable JSON snapshots to `HandoverRevision`; revision-row updates are rejected by a database trigger.\n\nAn outgoing member can amend a submitted or acknowledged handover by posting `{ \"reason\": \"...\" }` to `/handovers/:handoverId/amendments`. The API creates a new draft with `parentHandoverId` and `amendmentReason`, copies the source item snapshots with acknowledgement reset to pending, records an `amendment_created` revision and notifies the incoming member. The successor must be submitted and acknowledged through the normal endpoints. The source handover and its revision snapshots remain unchanged; reopening the same record is intentionally not supported.
+Handover states are `draft → submitted → acknowledged`. Items can only be added to a draft. Submission requires at least one item. Acknowledgement must provide exactly one valid response (`accepted`, `needs_clarification`, `not_accepted`) for every item. Submission and acknowledgement append immutable JSON snapshots to `HandoverRevision`; revision-row updates are rejected by a database trigger.
+
+An outgoing member can amend a submitted or acknowledged handover by posting `{ \"reason\": \"...\" }` to `/handovers/:handoverId/amendments`. The API creates a new draft with `parentHandoverId` and `amendmentReason`, copies the source item snapshots with acknowledgement reset to pending, records an `amendment_created` revision and notifies the incoming member. The successor must be submitted and acknowledged through the normal endpoints. The source handover and its revision snapshots remain unchanged; reopening the same record is intentionally not supported.
 
 ## Incidents and corrective actions
 
