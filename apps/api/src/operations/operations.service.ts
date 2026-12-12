@@ -113,7 +113,6 @@ export class OperationsService {
     workItemId: string,
     assignedToMembershipId: string,
     expectedVersion: number,
-    reason?: string,
   ) {
     return this.prisma.$transaction(async (tx) => {
       await this.assertActorMembership(tx, tenant);
@@ -169,6 +168,7 @@ export class OperationsService {
     workItemId: string,
     nextStatus: string,
     expectedVersion: number,
+    reason?: string,
   ) {
     return this.prisma.$transaction(async (tx) => {
       await this.assertActorMembership(tx, tenant);
