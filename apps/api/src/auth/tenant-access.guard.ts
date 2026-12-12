@@ -72,6 +72,10 @@ export class TenantAccessGuard implements CanActivate {
         context.getClass(),
       ]) ?? [];
 
+    if (requiredPermissions.length === 0) {
+      throw new ForbiddenException('No permission policy is configured');
+    }
+
     const hasAllPermissions = requiredPermissions.every((permission) =>
       permissionKeys.includes(permission),
     );
