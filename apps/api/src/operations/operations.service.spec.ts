@@ -206,6 +206,7 @@ describe('OperationsService', () => {
       }),
     );
     expect(tx.auditEvent.create).toHaveBeenCalled();
+    expect(tx.notification.create).toHaveBeenCalledTimes(1);
   });
 
   it('submits a draft handover only after it has at least one item', async () => {
@@ -213,6 +214,9 @@ describe('OperationsService', () => {
       id: 'handover-a',
       status: 'draft',
       version: 1,
+      incomingMembershipId: 'membership-b',
+      title: 'Morning handover',
+      reference: 'HO-123',
       items: [{ id: 'handover-item-a' }],
     });
     tx.handover.updateMany.mockResolvedValue({ count: 1 });
@@ -235,6 +239,7 @@ describe('OperationsService', () => {
       }),
     );
     expect(tx.auditEvent.create).toHaveBeenCalled();
+    expect(tx.notification.create).toHaveBeenCalledTimes(1);
   });
 
   it('acknowledges all items atomically for the assigned incoming member', async () => {
@@ -242,6 +247,9 @@ describe('OperationsService', () => {
       id: 'handover-a',
       status: 'submitted',
       version: 2,
+      outgoingMembershipId: 'membership-b',
+      title: 'Morning handover',
+      reference: 'HO-123',
       items: [{ id: 'item-a' }],
     });
     tx.handover.updateMany.mockResolvedValue({ count: 1 });
