@@ -33,7 +33,7 @@
 - [x] Add dedicated notification center preview route.
 - [ ] Implement live notification inbox and read-state controls.
 - [x] Persist tenant-scoped immutable snapshots for handover submission and acknowledgement; expose ordered revision history (PR #27 merged after full CI success).
-- [x] Create reasoned successor handovers for amendments; preserve source records, copy item snapshots, notify the incoming owner and require the successor's normal acknowledgement (current PR branch; CI pending).
+- [x] Create reasoned successor handovers for amendments; preserve source records, copy item snapshots, notify the incoming owner and require the successor's normal acknowledgement (PR #28 merged after full CI success).
 - [x] Reject updates to revision rows with a database trigger; retention-driven deletes remain policy-controlled.
 - [ ] Add browser UI for viewing version lineage and initiating amendments.
 - [ ] Browser E2E after secure session lifecycle is available.
@@ -46,7 +46,7 @@
 | M1 Engineering foundation | Substantially complete | CI passes; clean-clone local startup/migration still needs a developer-machine check. |
 | M2 Database/tenant foundation | Complete | Tenant schema, constraints and isolation tests merged. |
 | M3 Identity/authorization | Foundation complete | RS256 access-token verifier exists; provider selection and full login/session lifecycle remain in issue #24. |
-| M4 Core operational workflow | In progress | Backend task/handover/incident APIs, revision snapshots and successor amendments delivered; workflow screens, secure data integration and browser E2E remain. |
+| M4 Core operational workflow | In progress | Backend task/handover/incident APIs, immutable revisions and successor amendments delivered; module route previews added; live workflow screens, secure data integration and browser E2E remain. |
 | M5 Pilot readiness | Not started | Accessibility, deployment, backup/restore, observability and pilot validation. |
 | M6 Operational depth | Not started | Workforce, shifts, inventory, assets and quality. |
 | M7 Mobile/integrations | Not started | Expo/offline workflows and selected integrations. |
