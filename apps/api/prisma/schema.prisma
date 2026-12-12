@@ -20,7 +20,12 @@ model Organization {
   sites       Site[]
   departments Department[]
   locations   Location[]
-  auditEvents AuditEvent[]
+  auditEvents       AuditEvent[]
+  workItems         WorkItem[]
+  workItemComments  WorkItemComment[]
+  workItemActivities WorkItemActivity[]
+  handovers         Handover[]
+  handoverItems     HandoverItem[]
 
   @@map("organizations")
 }
@@ -47,7 +52,14 @@ model Membership {
   createdAt      DateTime         @default(now()) @map("created_at") @db.Timestamptz(6)
   organization   Organization     @relation(fields: [organizationId], references: [id], onDelete: Cascade)
   user           User             @relation(fields: [userId], references: [id], onDelete: Cascade)
-  roles          MembershipRole[]
+  roles                    MembershipRole[]
+  createdWorkItems         WorkItem[] @relation("WorkItemCreator")
+  assignedWorkItems        WorkItem[] @relation("WorkItemAssignee")
+  workItemComments         WorkItemComment[]
+  workItemActivities       WorkItemActivity[]
+  outgoingHandovers        Handover[] @relation("HandoverOutgoing")
+  incomingHandovers        Handover[] @relation("HandoverIncoming")
+  ownedHandoverItems       HandoverItem[]
 
   @@unique([organizationId, userId])
   @@unique([id, organizationId])
@@ -151,6 +163,119 @@ model Location {
   @@index([siteId, organizationId])
   @@index([departmentId, organizationId])
   @@map("locations")
+}
+
+
+model WorkItem {
+  id                    String       @id @default(uuid()) @db.Uuid
+  organizationId        String       @map("organization_id") @db.Uuid
+  reference             String       @db.VarChar(40)
+  title                 String       @db.VarChar(200)
+  description           String?      @db.Text
+  category              String?      @db.VarChar(80)
+  priority              String       @default("normal") @db.VarChar(24)
+  status                String       @default("open") @db.VarChar(32)
+  createdByMembershipId String       @map("created_by_membership_id") @db.Uuid
+  assignedToMembershipId String?     @map("assigned_to_membership_id") @db.Uuid
+  dueAt                 DateTime?    @map("due_at") @db.Timestamptz(6)
+  version               Int          @default(1)
+  createdAt             DateTime     @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt             DateTime     @updatedAt @map("updated_at") @db.Timestamptz(6)
+  organization          Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  createdBy             Membership   @relation("WorkItemCreator", fields: [createdByMembershipId, organizationId], references: [id, organizationId], onDelete: Restrict)
+  assignee              Membership?  @relation("WorkItemAssignee", fields: [assignedToMembershipId, organizationId], references: [id, organizationId], onDelete: Restrict)
+  comments              WorkItemComment[]
+  activities            WorkItemActivity[]
+  handoverItems         HandoverItem[]
+
+  @@unique([id, organizationId])
+  @@unique([organizationId, reference])
+  @@index([organizationId, status, createdAt])
+  @@index([organizationId, assignedToMembershipId, status])
+  @@index([organizationId, dueAt])
+  @@map("work_items")
+}
+
+model WorkItemComment {
+  id                String       @id @default(uuid()) @db.Uuid
+  organizationId    String       @map("organization_id") @db.Uuid
+  workItemId        String       @map("work_item_id") @db.Uuid
+  authorMembershipId String      @map("author_membership_id") @db.Uuid
+  body              String       @db.Text
+  createdAt         DateTime     @default(now()) @map("created_at") @db.Timestamptz(6)
+  organization      Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  workItem          WorkItem     @relation(fields: [workItemId, organizationId], references: [id, organizationId], onDelete: Cascade)
+  author            Membership   @relation(fields: [authorMembershipId, organizationId], references: [id, organizationId], onDelete: Restrict)
+
+  @@index([organizationId, workItemId, createdAt])
+  @@map("work_item_comments")
+}
+
+model WorkItemActivity {
+  id                String       @id @default(uuid()) @db.Uuid
+  organizationId    String       @map("organization_id") @db.Uuid
+  workItemId        String       @map("work_item_id") @db.Uuid
+  actorMembershipId String       @map("actor_membership_id") @db.Uuid
+  action            String       @db.VarChar(80)
+  metadata          Json         @default("{}") @db.JsonB
+  createdAt         DateTime     @default(now()) @map("created_at") @db.Timestamptz(6)
+  organization      Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  workItem          WorkItem     @relation(fields: [workItemId, organizationId], references: [id, organizationId], onDelete: Cascade)
+  actor             Membership   @relation(fields: [actorMembershipId, organizationId], references: [id, organizationId], onDelete: Restrict)
+
+  @@index([organizationId, workItemId, createdAt])
+  @@map("work_item_activities")
+}
+
+model Handover {
+  id                    String       @id @default(uuid()) @db.Uuid
+  organizationId        String       @map("organization_id") @db.Uuid
+  reference             String       @db.VarChar(40)
+  title                 String       @db.VarChar(200)
+  summary               String?      @db.Text
+  status                String       @default("draft") @db.VarChar(32)
+  outgoingMembershipId  String       @map("outgoing_membership_id") @db.Uuid
+  incomingMembershipId  String?      @map("incoming_membership_id") @db.Uuid
+  submittedAt           DateTime?    @map("submitted_at") @db.Timestamptz(6)
+  acknowledgedAt        DateTime?    @map("acknowledged_at") @db.Timestamptz(6)
+  version               Int          @default(1)
+  createdAt             DateTime     @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt             DateTime     @updatedAt @map("updated_at") @db.Timestamptz(6)
+  organization          Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  outgoing              Membership   @relation("HandoverOutgoing", fields: [outgoingMembershipId, organizationId], references: [id, organizationId], onDelete: Restrict)
+  incoming              Membership?  @relation("HandoverIncoming", fields: [incomingMembershipId, organizationId], references: [id, organizationId], onDelete: Restrict)
+  items                 HandoverItem[]
+
+  @@unique([id, organizationId])
+  @@unique([organizationId, reference])
+  @@index([organizationId, status, createdAt])
+  @@index([organizationId, incomingMembershipId, status])
+  @@map("handovers")
+}
+
+model HandoverItem {
+  id                    String       @id @default(uuid()) @db.Uuid
+  organizationId        String       @map("organization_id") @db.Uuid
+  handoverId            String       @map("handover_id") @db.Uuid
+  workItemId            String       @map("work_item_id") @db.Uuid
+  ownerMembershipId     String       @map("owner_membership_id") @db.Uuid
+  titleSnapshot         String       @map("title_snapshot") @db.VarChar(200)
+  statusSnapshot        String       @map("status_snapshot") @db.VarChar(32)
+  prioritySnapshot      String       @map("priority_snapshot") @db.VarChar(24)
+  exceptionDescription  String?      @map("exception_description") @db.Text
+  acknowledgementStatus String      @default("pending") @map("acknowledgement_status") @db.VarChar(24)
+  incomingNote          String?      @map("incoming_note") @db.Text
+  acknowledgedAt        DateTime?    @map("acknowledged_at") @db.Timestamptz(6)
+  createdAt             DateTime     @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt             DateTime     @updatedAt @map("updated_at") @db.Timestamptz(6)
+  organization          Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  handover              Handover     @relation(fields: [handoverId, organizationId], references: [id, organizationId], onDelete: Cascade)
+  workItem              WorkItem     @relation(fields: [workItemId, organizationId], references: [id, organizationId], onDelete: Restrict)
+  owner                 Membership   @relation(fields: [ownerMembershipId, organizationId], references: [id, organizationId], onDelete: Restrict)
+
+  @@index([organizationId, handoverId])
+  @@index([organizationId, workItemId])
+  @@map("handover_items")
 }
 
 model AuditEvent {
