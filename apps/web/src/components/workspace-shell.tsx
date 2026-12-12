@@ -7,6 +7,7 @@ const navigation = [
   { label: 'Handovers', href: '/handovers', icon: '⇄' },
   { label: 'Incidents', href: '/incidents', icon: '◇' },
   { label: 'Audit trail', href: '/audit', icon: '▧' },
+  { label: 'Administration', href: '/administration', icon: '⚙' },
   { label: 'Notifications', href: '/notifications', icon: '◉' },
 ];
 
