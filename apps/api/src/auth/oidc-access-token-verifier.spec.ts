@@ -126,7 +126,7 @@ describe('OidcAccessTokenVerifier', () => {
 
   it('rejects a token with an invalid signature', async () => {
     const parts = makeToken().split('.');
-    const alteredSignature = `${parts[2].slice(0, -1)}${parts[2].endsWith('A') ? 'B' : 'A'}`;
+    const alteredSignature = `${parts[2][0] === 'A' ? 'B' : 'A'}${parts[2].slice(1)}`;
     await expect(
       verifier.verifyAccessToken(`${parts[0]}.${parts[1]}.${alteredSignature}`),
     ).rejects.toThrow();
