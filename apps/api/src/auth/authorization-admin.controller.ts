@@ -73,6 +73,24 @@ export class AuthorizationAdminController {
     return parsed;
   }
 
+  @Post('roles')
+  @RequirePermissions('roles:manage')
+  createRole(
+    @CurrentTenant() tenant: TenantContext,
+    @Body() body: { name?: unknown; description?: unknown },
+  ) {
+    if (typeof body?.name !== 'string') {
+      throw new BadRequestException('name must be a non-empty string');
+    }
+    if (body.description !== undefined && body.description !== null && typeof body.description !== 'string') {
+      throw new BadRequestException('description must be a string');
+    }
+    return this.authorizationAdmin.createRole(tenant, {
+      name: body.name,
+      description: typeof body.description === 'string' ? body.description : null,
+    });
+  }
+
   @Post('members/:membershipId/roles/:roleId')
   @RequirePermissions('roles:manage')
   assignRole(
