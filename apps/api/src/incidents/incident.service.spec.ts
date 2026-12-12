@@ -122,4 +122,48 @@ describe('IncidentService', () => {
     expect(summary.notifications.unread).toBe(5);
     expect(prisma.workItem).toBeDefined();
   });
+
+  it('enforces incident status transitions with optimistic version checks', async () => {
+    tx.incident.findFirst.mockResolvedValue({
+      id: 'incident-a',
+      organizationId: 'org-a',
+      status: 'open',
+      version: 1,
+    });
+    tx.incident.updateMany.mockResolvedValue({ count: 1 });
+    tx.incident.findFirstOrThrow.mockResolvedValue({
+      id: 'incident-a',
+      status: 'investigating',
+      version: 2,
+    });
+
+    await service.updateIncidentStatus(tenant, 'incident-a', 'investigating', 1);
+
+    expect(tx.incident.updateMany).toHaveBeenCalledWith(
+      expect.objectContaining({
+        where: expect.objectContaining({
+          id: 'incident-a',
+          organizationId: 'org-a',
+          status: 'open',
+          version: 1,
+        }),
+      }),
+    );
+    expect(tx.auditEvent.create).toHaveBeenCalled();
+  });
+
+  it('does not allow reopening a closed incident through an ordinary status update', async () => {
+    tx.incident.findFirst.mockResolvedValue({
+      id: 'incident-a',
+      organizationId: 'org-a',
+      status: 'closed',
+      version: 4,
+    });
+
+    await expect(
+      service.updateIncidentStatus(tenant, 'incident-a', 'investigating', 4),
+    ).rejects.toThrow('Unsupported incident status transition');
+    expect(tx.incident.updateMany).not.toHaveBeenCalled();
+  });
+
 });
