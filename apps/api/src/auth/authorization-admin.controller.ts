@@ -2,10 +2,12 @@ import {
   BadRequestException,
   Body,
   Controller,
+  Get,
   Param,
   Patch,
   Post,
   Put,
+  Query,
   UseGuards,
 } from '@nestjs/common';
 import { AuthorizationAdminService } from './authorization-admin.service';
@@ -18,6 +20,58 @@ import { TenantAccessGuard } from './tenant-access.guard';
 @UseGuards(TenantAccessGuard)
 export class AuthorizationAdminController {
   constructor(private readonly authorizationAdmin: AuthorizationAdminService) {}
+
+  @Get('members')
+  @RequirePermissions('members:read')
+  listMembers(
+    @CurrentTenant() tenant: TenantContext,
+    @Query('status') status?: string,
+    @Query('limit') limit?: string,
+    @Query('offset') offset?: string,
+  ) {
+    if (status !== undefined && !['active', 'suspended', 'removed'].includes(status)) {
+      throw new BadRequestException('status must be one of: active, suspended, removed');
+    }
+    return this.authorizationAdmin.listMembers(tenant, {
+      status,
+      limit: this.parseListNumber(limit, 'limit', 1, 100, 50),
+      offset: this.parseListNumber(offset, 'offset', 0, 10_000, 0),
+    });
+  }
+
+  @Get('roles')
+  @RequirePermissions('roles:read')
+  listRoles(
+    @CurrentTenant() tenant: TenantContext,
+    @Query('limit') limit?: string,
+    @Query('offset') offset?: string,
+  ) {
+    return this.authorizationAdmin.listRoles(tenant, {
+      limit: this.parseListNumber(limit, 'limit', 1, 100, 50),
+      offset: this.parseListNumber(offset, 'offset', 0, 10_000, 0),
+    });
+  }
+
+  @Get('permissions')
+  @RequirePermissions('roles:read')
+  listPermissionCatalog() {
+    return this.authorizationAdmin.listPermissionCatalog();
+  }
+
+  private parseListNumber(
+    value: string | undefined,
+    name: string,
+    minimum: number,
+    maximum: number,
+    fallback: number,
+  ): number {
+    if (value === undefined) return fallback;
+    const parsed = Number(value);
+    if (!Number.isSafeInteger(parsed) || parsed < minimum || parsed > maximum) {
+      throw new BadRequestException(`${name} must be an integer between ${minimum} and ${maximum}`);
+    }
+    return parsed;
+  }
 
   @Post('members/:membershipId/roles/:roleId')
   @RequirePermissions('roles:manage')
