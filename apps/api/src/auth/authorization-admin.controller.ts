@@ -52,8 +52,11 @@ export class AuthorizationAdminController {
     @Param('membershipId') membershipId: string,
     @Body() body: { status?: unknown },
   ) {
-    if (typeof body?.status !== 'string' || body.status.length === 0) {
-      throw new BadRequestException('status must be a non-empty string');
+    if (
+      typeof body?.status !== 'string' ||
+      !['active', 'suspended', 'removed'].includes(body.status)
+    ) {
+      throw new BadRequestException('status must be one of: active, suspended, removed');
     }
     return this.authorizationAdmin.updateMembershipStatus(tenant, membershipId, body.status);
   }
