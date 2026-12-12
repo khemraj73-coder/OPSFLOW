@@ -48,7 +48,7 @@ export class OperationsService {
       const item = await tx.workItem.create({
         data: {
           organizationId: tenant.organizationId,
-          reference: `WI-${randomUUID().slice(0, 8).toUpperCase()}`,
+          reference: `WI-${randomUUID().toUpperCase()}`,
           title: input.title,
           description: input.description,
           category: input.category,
@@ -268,7 +268,7 @@ export class OperationsService {
       const handover = await tx.handover.create({
         data: {
           organizationId: tenant.organizationId,
-          reference: `HO-${randomUUID().slice(0, 8).toUpperCase()}`,
+          reference: `HO-${randomUUID().toUpperCase()}`,
           title: input.title,
           summary: input.summary,
           outgoingMembershipId: tenant.membershipId,
