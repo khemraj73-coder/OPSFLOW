@@ -130,6 +130,18 @@ export class IncidentService {
       const updated = await tx.incident.findFirstOrThrow({
         where: { id: incident.id, organizationId: tenant.organizationId },
       });
+      if (incident.reporterMembershipId !== tenant.membershipId) {
+        await tx.notification.create({
+          data: {
+            organizationId: tenant.organizationId,
+            recipientMembershipId: incident.reporterMembershipId,
+            type: 'incident.status_changed',
+            title: 'Incident status updated',
+            body: incident.title,
+            metadata: { incidentId: incident.id, from: incident.status, to: status },
+          },
+        });
+      }
       await this.writeAudit(tx, tenant, 'incident.status_changed', 'incident', incident.id, {
         from: incident.status,
         to: status,
@@ -256,7 +268,6 @@ export class IncidentService {
           organizationId: tenant.organizationId,
           recipientMembershipId: tenant.membershipId,
         },
-        select: { id: true, readAt: true },
       });
       if (!notification) throw new NotFoundException('Notification was not found');
       if (notification.readAt) return notification;
