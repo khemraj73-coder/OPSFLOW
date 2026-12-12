@@ -2,7 +2,7 @@
 
 **Updated:** 2026-12-12  
 **Overall estimate:** approximately **15–20% of the planned SaaS product**. This is a planning estimate, not a measured delivery metric. The engineering and tenant-data foundations are substantially implemented; the core operational workflows and all later product modules remain largely unbuilt.  
-**Current focus:** M3 — identity and tenant authorization foundation.
+**Current focus:** M4 — first end-to-end digital handover workflow (issue #18).
 
 ## Verified repository work
 
@@ -21,8 +21,9 @@
 - [x] Identity-provider selection criteria and security verification plan documented; no vendor selected.
 - [x] Master execution prompt saved at `docs/OPSFLOW_MASTER_EXECUTION_PROMPT.md`.
 - [x] Interim audit retention/lifecycle framework documented; legal retention duration intentionally remains undecided.
-- [ ] Provider-neutral OIDC RS256 access-token verifier and principal middleware (PR #17 open; CI validation required).
+- [x] Provider-neutral OIDC RS256 access-token verifier and principal middleware (PR #17 merged after full CI success).
 - [ ] Provider-specific interoperability confirmation after the actual identity provider and token profile are selected.
+- [ ] M4 work item and digital handover API foundation (PR #20 open; full CI required).
 
 ## Milestone status
 
@@ -31,8 +32,8 @@
 | M0 Product/repository foundation | Mostly complete | First-vertical workflow validation and final ADR decisions remain. |
 | M1 Engineering foundation | Substantially complete | CI runtime checks pass; clean-clone local developer runtime still needs manual verification. |
 | M2 Database/tenant foundation | Complete | Core tenant schema, constraints and isolation tests merged. |
-| M3 Identity/authorization | In progress | Protected APIs and admin flows implemented; PR #17 adds generic token verification. Provider selection and complete session lifecycle remain. |
-| M4 Core operational workflow | Not started | Tasks, digital handover, incidents, notifications and data-backed dashboard. |
+| M3 Identity/authorization | Foundation complete | PR #17 merged with provider-neutral RS256 `at+jwt` verifier and trusted principal middleware. Provider-specific confirmation and full login/session lifecycle remain deployment blockers. |
+| M4 Core operational workflow | In progress | PR #20 adds tenant-safe task/handover data and API foundation; UI, complete E2E journey, notifications and dashboard remain. |
 | M5 Pilot readiness | Not started | Responsive UX, E2E, backup/restore, deployment runbook and pilot validation. |
 | M6 Operational depth | Not started | Workforce, shifts, inventory, shortages, assets and quality. |
 | M7 Mobile/integrations | Not started | Expo app, offline/sync design and selected integrations. |
@@ -46,7 +47,7 @@
 - Production authentication must remain disabled until provider-specific integration and the full session/security lifecycle are implemented and tested.
 - M1 clean-clone local startup and migration have not been manually verified on a developer machine. CI smoke tests do not substitute for that check.
 - Audit events currently have an organization cascade-delete relationship; retention, archive/export and legal deletion policy need an explicit customer/jurisdiction decision before production compliance claims.
-- No operational business module is complete yet. Digital handover is the first planned M4 workflow.
+- M4 is underway but not complete. PR #20 currently adds the database and API foundation; responsive UI, complete handover amendments/reopen flow, incident intake, notifications, dashboard and end-to-end acceptance remain.
 
 ## Next execution sequence
 
@@ -54,9 +55,10 @@
 2. Re-run and record main CI after merges; refresh this tracker.
 3. Finish M3 acceptance criteria without inventing an identity provider or production security policy.
 4. Validate local development setup with a clean clone and Docker Compose on a developer machine; close M1 only after evidence.
-5. Start M4 with a vertical-slice workflow: task/issue → owner → work updates → digital handover → acknowledgement → closure, including audit history and tenant tests.
-6. Extend the same foundation into incident/corrective actions, notifications and a data-backed operations dashboard.
-7. Continue into M5–M8 only after the MVP workflow is tested end to end.
+5. Complete M4 task/handover API and database foundation, then build responsive task/handover screens.
+6. Complete the vertical-slice workflow: task/issue → owner → work updates → digital handover → acknowledgement → closure, including audit history and tenant tests.
+7. Extend the same foundation into incident/corrective actions, notifications and a data-backed operations dashboard.
+8. Continue into M5–M8 only after the MVP workflow is tested end to end.
 
 ## Reporting rules
 
