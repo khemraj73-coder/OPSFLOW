@@ -292,11 +292,23 @@ export class OperationsService {
       await this.requireActiveMembership(tx, tenant.organizationId, input.ownerMembershipId);
       const handover = await tx.handover.findFirst({
         where: { id: handoverId, organizationId: tenant.organizationId },
-        select: { id: true, status: true },
+        select: { id: true, status: true, version: true },
       });
       if (!handover) throw new NotFoundException('Handover was not found');
       if (handover.status !== 'draft') {
         throw new BadRequestException('Items can only be added to a draft handover');
+      }
+      const lockResult = await tx.handover.updateMany({
+        where: {
+          id: handover.id,
+          organizationId: tenant.organizationId,
+          status: 'draft',
+          version: handover.version,
+        },
+        data: { version: { increment: 1 } },
+      });
+      if (lockResult.count !== 1) {
+        throw new BadRequestException('Handover changed; refresh and retry');
       }
       const workItem = await tx.workItem.findFirst({
         where: { id: input.workItemId, organizationId: tenant.organizationId },
