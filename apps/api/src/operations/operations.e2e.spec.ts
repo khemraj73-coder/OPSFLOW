@@ -261,9 +261,18 @@ describe('Operations end-to-end HTTP workflow', () => {
     const handoverDetail = (await handoverDetailResponse.json()) as {
       status: string;
       items: Array<{ acknowledgementStatus: string }>;
+      revisions: Array<{ revisionNumber: number; eventType: string; snapshot: { status?: string; items?: unknown[] } }>;
     };
     expect(handoverDetail.status).toBe('acknowledged');
     expect(handoverDetail.items[0]?.acknowledgementStatus).toBe('accepted');
+    expect(handoverDetail.revisions.map((revision) => revision.eventType)).toEqual([
+      'submitted',
+      'acknowledged',
+    ]);
+    expect(handoverDetail.revisions.map((revision) => revision.revisionNumber)).toEqual([1, 2]);
+    expect(handoverDetail.revisions[0]?.snapshot.status).toBe('submitted');
+    expect(handoverDetail.revisions[1]?.snapshot.status).toBe('acknowledged');
+    expect(handoverDetail.revisions[0]?.snapshot.items).toHaveLength(1);
 
     const incomingNotificationsResponse = await callApi(
       '/notifications?unreadOnly=true',
