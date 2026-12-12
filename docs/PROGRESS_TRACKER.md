@@ -24,10 +24,14 @@
 
 - [x] Responsive workspace shell: navigation, operational overview, metric placeholders, workflow cards, activity empty state and responsive layouts (PR #26 merged after full CI success).
 - [ ] Connect dashboard metrics to protected API through a secure server-side session.
-- [x] Add dedicated task module preview route and navigation; protected data/actions remain gated on secure sessions.\n- [ ] Implement live task list/detail/create/update screens and permission-aware actions.
-- [x] Add dedicated handover module preview route with version/amendment capability outline.\n- [ ] Implement live handover list/detail/create/add-item/submit/acknowledge screens.
-- [x] Add dedicated incident module preview route.\n- [ ] Implement live incident and corrective-action screens.
-- [x] Add dedicated notification center preview route.\n- [ ] Implement live notification inbox and read-state controls.
+- [x] Add dedicated task module preview route and navigation; protected data/actions remain gated on secure sessions.
+- [ ] Implement live task list/detail/create/update screens and permission-aware actions.
+- [x] Add dedicated handover module preview route with version/amendment capability outline.
+- [ ] Implement live handover list/detail/create/add-item/submit/acknowledge screens.
+- [x] Add dedicated incident module preview route.
+- [ ] Implement live incident and corrective-action screens.
+- [x] Add dedicated notification center preview route.
+- [ ] Implement live notification inbox and read-state controls.
 - [x] Persist tenant-scoped immutable snapshots for handover submission and acknowledgement; expose ordered revision history (PR #27 merged after full CI success).
 - [x] Create reasoned successor handovers for amendments; preserve source records, copy item snapshots, notify the incoming owner and require the successor's normal acknowledgement (current PR branch; CI pending).
 - [x] Reject updates to revision rows with a database trigger; retention-driven deletes remain policy-controlled.
