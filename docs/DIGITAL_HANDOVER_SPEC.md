@@ -38,8 +38,8 @@ Required attributes:
 - Organization and optional site/department/location/team references.
 - Handover reference, title/summary, shift/window label and configured start/end times.
 - Outgoing owner membership; incoming owner membership may be assigned before submission or selected by policy.
-- Status: `draft`, `submitted`, `acknowledged`, `amendment_requested`, `reopened`, `closed`, `cancelled`.
-- Submitted, acknowledged and closed timestamps plus actor membership references.
+- Status: `draft`, `submitted`, `acknowledged`. Amendments are separate successor handover records linked to their source; the source record is not reopened or overwritten.
+- Submitted and acknowledged timestamps plus actor membership references.
 - Version number and links to prior versions/amendments.
 
 Each handover item captures:
