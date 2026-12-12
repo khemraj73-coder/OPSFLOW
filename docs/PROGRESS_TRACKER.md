@@ -31,6 +31,7 @@
 - [ ] Implement live handover list/detail/create/add-item/submit/acknowledge screens.
 - [x] Add dedicated incident module preview route.
 - [ ] Implement live incident and corrective-action screens.
+- [x] Add shared accessible module loading and recoverable error states; reduced-motion and focus styles included.
 - [x] Add dedicated notification center preview route.
 - [x] Consolidate overview and module pages on a shared responsive shell with accessible active navigation.
 - [ ] Implement live notification inbox and read-state controls.

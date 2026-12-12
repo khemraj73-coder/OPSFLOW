@@ -102,6 +102,11 @@ export async function fetchOrganizationApi<T>(
   if (!session.accessToken.trim() || !session.organizationId.trim()) {
     throw new AuthenticationRequiredError();
   }
+  // Organization IDs are UUIDs in the database. Validate before URL construction
+  // so malformed values cannot normalize into a different API path segment.
+  if (!/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(session.organizationId)) {
+    throw new AuthenticationRequiredError('The organization session has an invalid organization identifier');
+  }
   if (!Number.isFinite(session.expiresAt) || session.expiresAt <= Date.now() + 30_000) {
     throw new AuthenticationRequiredError('The organization session is expired or about to expire');
   }
