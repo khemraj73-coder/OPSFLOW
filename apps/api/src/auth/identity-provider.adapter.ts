@@ -1,7 +1,9 @@
 /**
  * Provider-neutral contract for a future OIDC/OAuth identity integration.
- * Implementations must validate signature, issuer, audience, expiry and nonce
- * before returning claims. Never trust decoded-but-unverified token payloads.
+ * Implementations must validate signature, algorithm, issuer, audience, expiry,
+ * not-before and token type for the configured access-token profile. OIDC
+ * ID-token nonce/state/PKCE checks belong to the authentication transaction.
+ * Never trust decoded-but-unverified token payloads.
  */
 export interface VerifiedIdentityClaims {
   subject: string;
