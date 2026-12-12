@@ -13,6 +13,7 @@ const workflows = [
   { id: '02', title: 'Digital handover', description: 'Prepare shift notes, attach work items and record item-level acknowledgement.', href: '/handovers', tag: 'API foundation delivered' },
   { id: '03', title: 'Incidents & actions', description: 'Capture incidents, manage corrective actions and follow resolution.', href: '/incidents', tag: 'API foundation delivered' },
   { id: '04', title: 'Audit trail', description: 'Review authorized, tenant-scoped operational and administrative history.', href: '/audit', tag: 'audit:read permission' },
+  { id: '05', title: 'Organization administration', description: 'Review members, roles and permission assignments for your organization.', href: '/administration', tag: 'members:read · roles:read' },
 ];
 
 export default function HomePage() {
