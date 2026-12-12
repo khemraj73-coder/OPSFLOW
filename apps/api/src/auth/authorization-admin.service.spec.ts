@@ -1,4 +1,4 @@
-import { NotFoundException } from '@nestjs/common';
+import { BadRequestException, NotFoundException } from '@nestjs/common';
 import { PrismaService } from '../database/prisma.service';
 import { TenantContext } from './auth.types';
 import { AuthorizationAdminService } from './authorization-admin.service';
@@ -88,6 +88,13 @@ describe('AuthorizationAdminService', () => {
       service.setRolePermissions(tenant, 'foreign-role', ['tasks:read']),
     ).rejects.toBeInstanceOf(NotFoundException);
     expect(tx.rolePermission.deleteMany).not.toHaveBeenCalled();
+  });
+
+  it('rejects unsupported membership statuses as a bad request', async () => {
+    await expect(
+      service.updateMembershipStatus(tenant, 'member-a', 'deleted'),
+    ).rejects.toBeInstanceOf(BadRequestException);
+    expect(prisma.$transaction).not.toHaveBeenCalled();
   });
 
   it('writes audit history when membership status changes', async () => {
