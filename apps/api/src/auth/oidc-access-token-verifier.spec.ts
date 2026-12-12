@@ -26,10 +26,11 @@ describe('OidcAccessTokenVerifier', () => {
   const makeToken = (
     overrides: Record<string, unknown> = {},
     algorithm = 'RS256',
+    keyId = 'test-key',
   ): string => {
     const encode = (value: unknown): string =>
       Buffer.from(JSON.stringify(value)).toString('base64url');
-    const header = encode({ alg: algorithm, typ: 'at+jwt', kid: 'test-key' });
+    const header = encode({ alg: algorithm, typ: 'at+jwt', kid: keyId });
     const payload = encode({
       iss: issuer,
       sub: 'subject-123',
@@ -122,3 +123,28 @@ describe('OidcAccessTokenVerifier', () => {
     expect(fetchSpy).not.toHaveBeenCalled();
   });
 });
+
+  it('rejects a token with an invalid signature', async () => {
+    const parts = makeToken().split('.');
+    const alteredSignature = `${parts[2].slice(0, -1)}${parts[2].endsWith('A') ? 'B' : 'A'}`;
+    await expect(
+      verifier.verifyAccessToken(`${parts[0]}.${parts[1]}.${alteredSignature}`),
+    ).rejects.toThrow();
+  });
+
+  it('refreshes JWKS once when a token references a rotated key id', async () => {
+    const rotatedJwk = { ...jwk, kid: 'rotated-key' };
+    fetchSpy
+      .mockResolvedValueOnce(
+        new Response(JSON.stringify({ keys: [jwk] }), { status: 200 }),
+      )
+      .mockResolvedValueOnce(
+        new Response(JSON.stringify({ keys: [rotatedJwk] }), { status: 200 }),
+      );
+
+    await expect(
+      verifier.verifyAccessToken(makeToken({}, 'RS256', 'rotated-key')),
+    ).resolves.toMatchObject({ issuer, subject: 'subject-123' });
+    expect(fetchSpy).toHaveBeenCalledTimes(2);
+  });
+
