@@ -28,7 +28,10 @@
 - [ ] Implement handover list/detail/create/add-item/submit/acknowledge screens.
 - [ ] Implement incident and corrective-action screens.
 - [ ] Implement notification inbox and read-state controls.
-- [x] Persist tenant-scoped immutable snapshots for handover submission and acknowledgement; expose ordered revision history (PR #27 merged after full CI success).\n- [x] Create reasoned successor handovers for amendments; preserve source records, copy item snapshots, notify the incoming owner and require the successor's normal acknowledgement (current PR branch; CI pending).\n- [x] Reject updates to revision rows with a database trigger; retention-driven deletes remain policy-controlled.\n- [ ] Add browser UI for viewing version lineage and initiating amendments.
+- [x] Persist tenant-scoped immutable snapshots for handover submission and acknowledgement; expose ordered revision history (PR #27 merged after full CI success).
+- [x] Create reasoned successor handovers for amendments; preserve source records, copy item snapshots, notify the incoming owner and require the successor's normal acknowledgement (current PR branch; CI pending).
+- [x] Reject updates to revision rows with a database trigger; retention-driven deletes remain policy-controlled.
+- [ ] Add browser UI for viewing version lineage and initiating amendments.
 - [ ] Browser E2E after secure session lifecycle is available.
 
 ## Milestone status
