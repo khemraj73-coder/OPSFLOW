@@ -49,6 +49,7 @@ Tracking: [production authentication issue #24](https://github.com/khemraj73-cod
 - [x] PostgreSQL-backed HTTP E2E for task → handover → acknowledgement → notifications/dashboard
 - [x] Responsive workspace shell, loading/error states, shared navigation and strict module route allowlist (PRs #26, #29, #33, #35)
 - [x] Audit trail module preview and route smoke coverage (PR #54)
+- [x] Tenant administration preview for member and role directories; live access remains session-gated
 - [ ] Connect protected dashboard data through a secure server-side session
 - [ ] Live task, handover, incident, notification and audit screens
 - [x] Explicit handover amend/reopen with immutable revision snapshots (PRs #27–#28)
