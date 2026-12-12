@@ -59,7 +59,7 @@ Tracking: [M4 delivery issue #18](https://github.com/khemraj73-coder/OPSFLOW/iss
 - [ ] Accessibility and usability review
 - [x] Tenant-safe search filters and bounded pagination for task, handover, incident and notification APIs (PRs #42, #45)
 - [ ] Browser E2E critical journeys
-- [ ] Backup/restore exercise and deployment runbook
+- [x] Deployment and backup/restore runbook template (PR #50); [ ] production backup/restore exercise
 - [ ] Observability, alerting and support procedures
 - [ ] Pilot feedback, bug triage and rollback plan
 
