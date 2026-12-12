@@ -44,6 +44,7 @@
 - [x] Add shared accessible module loading and recoverable error states; reduced-motion and focus styles included.
 - [x] Add dedicated notification center preview route.
 - [x] Add dedicated audit trail module preview and navigation; live events remain gated on `audit:read` and a trusted server session (PR #54).
+- [x] Add tenant administration preview for members, roles and permissions; live directory data remains gated on `members:read`/`roles:read` and a trusted session.
 - [x] Consolidate overview and module pages on a shared responsive shell with accessible active navigation.
 - [x] Extend CI smoke tests to request all five module routes, including audit, and verify unsupported module slugs are rejected (PR #34, PR #54; strict static route allowlist in PR #35).
 - [ ] Implement live notification inbox and read-state controls.
