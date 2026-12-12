@@ -453,4 +453,28 @@ describe('OperationsService', () => {
     );
   });
 
+
+  it('applies tenant-scoped stable pagination to work item lists', async () => {
+    await service.listWorkItems(tenant, { limit: 25, offset: 50 });
+    expect(prisma.workItem.findMany).toHaveBeenCalledWith(
+      expect.objectContaining({
+        where: { organizationId: 'org-a' },
+        orderBy: [{ dueAt: 'asc' }, { createdAt: 'desc' }, { id: 'asc' }],
+        take: 25,
+        skip: 50,
+      }),
+    );
+  });
+
+  it('applies tenant-scoped pagination to handover lists', async () => {
+    await service.listHandovers(tenant, 'submitted', 40, 80);
+    expect(prisma.handover.findMany).toHaveBeenCalledWith(
+      expect.objectContaining({
+        where: { organizationId: 'org-a', status: 'submitted' },
+        orderBy: [{ createdAt: 'desc' }, { id: 'desc' }],
+        take: 40,
+        skip: 80,
+      }),
+    );
+  });
 });
