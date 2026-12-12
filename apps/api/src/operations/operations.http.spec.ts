@@ -19,10 +19,11 @@ describe('Operations HTTP authorization', () => {
     workItem: {
       create: workItemCreate,
       findMany: workItemFindMany,
+      findFirst: jest.fn(),
     },
     workItemActivity: { create: workItemActivityCreate },
     auditEvent: { create: auditEventCreate },
-    handover: { create: handoverCreate },
+    handover: { create: handoverCreate, findFirst: jest.fn() },
     $transaction: jest.fn(),
   };
 
