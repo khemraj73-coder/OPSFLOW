@@ -50,6 +50,14 @@ function optionalDate(body: JsonRecord, key: string): Date | undefined {
   return date;
 }
 
+function parseOffset(value?: string): number {
+  const offset = value === undefined ? 0 : Number(value);
+  if (!Number.isSafeInteger(offset) || offset < 0 || offset > 10_000) {
+    throw new BadRequestException('offset must be an integer between 0 and 10000');
+  }
+  return offset;
+}
+
 function positiveVersion(body: JsonRecord): number {
   const version = body.version;
   if (typeof version !== 'number' || !Number.isInteger(version) || version < 1) {
@@ -89,12 +97,13 @@ export class IncidentController {
     @Query('status') status?: string,
     @Query('severity') severity?: string,
     @Query('limit') limit?: string,
+    @Query('offset') offset?: string,
   ) {
     const parsedLimit = limit === undefined ? 50 : Number(limit);
     if (!Number.isInteger(parsedLimit) || parsedLimit < 1 || parsedLimit > 100) {
       throw new BadRequestException('limit must be an integer between 1 and 100');
     }
-    return this.incidents.listIncidents(tenant, { status, severity, limit: parsedLimit });
+    return this.incidents.listIncidents(tenant, { status, severity, limit: parsedLimit, offset: parseOffset(offset) });
   }
 
   @Get('incidents/:incidentId')
@@ -163,6 +172,7 @@ export class IncidentController {
     @CurrentTenant() tenant: TenantContext,
     @Query('unreadOnly') unreadOnly?: string,
     @Query('limit') limit?: string,
+    @Query('offset') offset?: string,
   ) {
     if (unreadOnly !== undefined && unreadOnly !== 'true' && unreadOnly !== 'false') {
       throw new BadRequestException('unreadOnly must be true or false');
@@ -174,6 +184,7 @@ export class IncidentController {
     return this.incidents.listNotifications(tenant, {
       unreadOnly: unreadOnly === 'true',
       limit: parsedLimit,
+      offset: parseOffset(offset),
     });
   }
 
