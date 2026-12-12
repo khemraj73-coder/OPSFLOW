@@ -33,6 +33,18 @@ listTasks(@CurrentTenant() tenant: TenantContext) {
 
 Use `@CurrentPrincipal()` and `@CurrentTenant()` to consume server-resolved context. Never derive tenant access from an arbitrary body, query or header field. Tenant-scoped service methods should accept the complete `TenantContext`, not an untrusted organization ID supplied by the caller.
 
+## Implemented protected directory routes
+
+The API exposes the following tenant-scoped read endpoints:
+
+- `GET /api/v1/organizations/:organizationId/sites` — requires `sites:read`.
+- `GET /api/v1/organizations/:organizationId/departments` — requires `departments:read`.
+- `GET /api/v1/organizations/:organizationId/locations` — requires `locations:read`.
+
+The controller applies `TenantAccessGuard` at controller level. Each handler declares its own non-empty permission policy and passes only the guard-created `TenantContext` to `TenantDirectoryService`. Controller tests assert the guard metadata, each permission policy and tenant-context propagation. Guard tests separately verify missing identity, inactive membership and missing permission are denied.
+
+These routes are protected but are not yet usable with a real login: a verified identity-provider adapter and request principal attachment are still production blockers. Do not add a test or development authentication bypass to make them appear available.
+
 ## Permission catalog and administration
 
 - `PERMISSION_CATALOG` is the application-owned list of permission capabilities. Organizations may compose roles from these keys but cannot create new capabilities.
