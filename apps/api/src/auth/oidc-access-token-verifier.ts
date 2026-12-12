@@ -169,8 +169,14 @@ export class OidcAccessTokenVerifier implements IdentityProviderAdapter {
     } catch {
       throw new ServiceUnavailableException('OIDC authentication is not configured');
     }
-    if (jwksUrl.protocol !== 'https:') {
-      throw new ServiceUnavailableException('OIDC authentication requires an HTTPS JWKS endpoint');
+    let issuerUrl: URL;
+    try {
+      issuerUrl = new URL(issuer);
+    } catch {
+      throw new ServiceUnavailableException('OIDC issuer configuration is invalid');
+    }
+    if (jwksUrl.protocol !== 'https:' || issuerUrl.protocol !== 'https:') {
+      throw new ServiceUnavailableException('OIDC issuer and JWKS endpoints must use HTTPS');
     }
     return { issuer, audience, jwksUrl };
   }
@@ -186,12 +192,30 @@ export class OidcAccessTokenVerifier implements IdentityProviderAdapter {
     const { jwksUrl } = this.getConfig();
     this.jwksRequest = (async () => {
       try {
-        const response = await fetch(jwksUrl, { signal: AbortSignal.timeout(3_000) });
+        const response = await fetch(jwksUrl, {
+          signal: AbortSignal.timeout(3_000),
+          redirect: 'error',
+        });
         if (!response.ok) {
           throw new Error('JWKS endpoint returned an unsuccessful response');
         }
         const document = (await response.json()) as JwksDocument;
-        if (!document || !Array.isArray(document.keys) || document.keys.length === 0) {
+        if (
+          !document ||
+          !Array.isArray(document.keys) ||
+          document.keys.length === 0 ||
+          document.keys.length > 100 ||
+          document.keys.some(
+            (key) =>
+              typeof key.kid !== 'string' ||
+              key.kid.length === 0 ||
+              key.kid.length > 128 ||
+              key.kty !== 'RSA' ||
+              typeof key.n !== 'string' ||
+              typeof key.e !== 'string',
+          ) ||
+          new Set(document.keys.map((key) => key.kid)).size !== document.keys.length
+        ) {
           throw new Error('JWKS document is invalid');
         }
         this.cachedJwks = document;
