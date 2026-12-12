@@ -40,7 +40,7 @@ describe('Audit history HTTP authorization', () => {
   });
 
   const getAudit = async (authenticated = true, query = '') => {
-    const headers = authenticated ? { 'x-test-principal': 'user-a' } : {};
+    const headers: Record<string, string> = authenticated ? { 'x-test-principal': 'user-a' } : {};
     return fetch(`${await app.getUrl()}/api/v1/organizations/organization-a/audit-events${query}`, { headers });
   };
 
