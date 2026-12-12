@@ -9,12 +9,14 @@
 - [x] Product charter, architecture, database, feature, security, AI, roadmap and execution documentation.
 - [x] pnpm/Turborepo TypeScript monorepo, Next.js web application and NestJS API.
 - [x] CI uses a read-only repository token, frozen lockfile installs and cancels superseded runs.
+- [x] Exact-origin CORS allowlisting, API/web security response headers, production HSTS and no-store API responses, verified by automated tests and HTTP smoke checks (PR #44).
 - [x] PostgreSQL/Prisma schema, migrations and Docker Compose foundation.
 - [x] Organizations, users, memberships, roles, permissions, sites, departments and locations.
 - [x] Tenant-safe composite constraints and cross-tenant tests.
 - [x] Deny-by-default tenant authorization, active user/membership enforcement and permission-guarded APIs.
 - [x] Provider-neutral RS256 `typ=at+jwt` verifier and principal middleware (PR #17).
 - [x] Tenant-safe task, assignment, status transition, comment and activity APIs (PR #20).
+- [x] Bounded offset pagination and deterministic ordering for task, handover, incident and notification list APIs (PR #42).
 - [x] Digital handover draft, item snapshots, submit and per-item acknowledgement APIs (PR #20).
 - [x] Incident, corrective-action, in-app notification and dashboard count APIs (PR #21).
 - [x] Tenant-scoped incident and corrective-action detail read APIs with narrow parent summary and PostgreSQL HTTP E2E coverage (PR #36 merged after full CI success).
@@ -25,7 +27,8 @@
 ## In progress
 
 - [x] Responsive workspace shell: navigation, operational overview, metric placeholders, workflow cards, activity empty state and responsive layouts (PR #26 merged after full CI success).
-- [x] Add a server-only, tenant-scoped API client boundary that requires a verified server session; actual session resolution remains blocked on issue #24.
+- [x] Add a server-only, tenant-scoped API client boundary that requires a verified server session; actual session resolution remains blocked on issue #24 (PR #31).
+- [x] Add regression tests for server-only enforcement, tenant URL binding, expiry, unsafe paths, API errors and missing sessions (PR #43).
 - [ ] Connect dashboard metrics to protected API through a secure server-side session.
 - [x] Add dedicated task module preview route and navigation; protected data/actions remain gated on secure sessions.
 - [ ] Implement live task list/detail/create/update screens and permission-aware actions.
