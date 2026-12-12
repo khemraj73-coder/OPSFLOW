@@ -2,6 +2,7 @@ import { BadRequestException, NotFoundException } from '@nestjs/common';
 import { PrismaService } from '../database/prisma.service';
 import { TenantContext } from './auth.types';
 import { AuthorizationAdminService } from './authorization-admin.service';
+import { PERMISSION_CATALOG } from './permission-catalog';
 
 describe('AuthorizationAdminService', () => {
   const tenant: TenantContext = {
