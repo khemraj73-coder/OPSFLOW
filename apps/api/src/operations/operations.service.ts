@@ -338,6 +338,106 @@ export class OperationsService {
     });
   }
 
+  async createHandoverAmendment(
+    tenant: TenantContext,
+    handoverId: string,
+    reason: string,
+  ) {
+    return this.prisma.$transaction(async (tx) => {
+      await this.assertActorMembership(tx, tenant);
+      const original = await tx.handover.findFirst({
+        where: {
+          id: handoverId,
+          organizationId: tenant.organizationId,
+          outgoingMembershipId: tenant.membershipId,
+        },
+        include: { items: { orderBy: { createdAt: 'asc' } } },
+      });
+      if (!original) throw new NotFoundException('Handover was not found');
+      if (!['submitted', 'acknowledged'].includes(original.status)) {
+        throw new BadRequestException('Only a submitted or acknowledged handover can be amended');
+      }
+      if (!original.incomingMembershipId) {
+        throw new BadRequestException('An incoming owner is required before an amendment can be created');
+      }
+      const normalizedReason = reason.trim();
+      if (!normalizedReason || normalizedReason.length > 2_000) {
+        throw new BadRequestException('An amendment reason of 1 to 2000 characters is required');
+      }
+      await this.requireActiveMembership(tx, tenant.organizationId, original.incomingMembershipId);
+
+      const amendment = await tx.handover.create({
+        data: {
+          organizationId: tenant.organizationId,
+          reference: `HO-${randomUUID().toUpperCase()}`,
+          title: original.title,
+          summary: original.summary,
+          outgoingMembershipId: original.outgoingMembershipId,
+          incomingMembershipId: original.incomingMembershipId,
+          parentHandoverId: original.id,
+          amendmentReason: normalizedReason,
+        },
+      });
+      const copiedItems = [];
+      for (const item of original.items) {
+        const copied = await tx.handoverItem.create({
+          data: {
+            organizationId: tenant.organizationId,
+            handoverId: amendment.id,
+            workItemId: item.workItemId,
+            ownerMembershipId: item.ownerMembershipId,
+            titleSnapshot: item.titleSnapshot,
+            statusSnapshot: item.statusSnapshot,
+            prioritySnapshot: item.prioritySnapshot,
+            exceptionDescription: item.exceptionDescription,
+          },
+        });
+        copiedItems.push(copied);
+      }
+      await this.recordHandoverRevision(tx, tenant, amendment.id, 'amendment_created', {
+        reference: amendment.reference,
+        title: amendment.title,
+        summary: amendment.summary,
+        outgoingMembershipId: amendment.outgoingMembershipId,
+        incomingMembershipId: amendment.incomingMembershipId,
+        parentHandoverId: original.id,
+        amendmentReason: normalizedReason,
+        status: amendment.status,
+        items: copiedItems.map((item) => ({
+          id: item.id,
+          workItemId: item.workItemId,
+          ownerMembershipId: item.ownerMembershipId,
+          titleSnapshot: item.titleSnapshot,
+          statusSnapshot: item.statusSnapshot,
+          prioritySnapshot: item.prioritySnapshot,
+          exceptionDescription: item.exceptionDescription,
+          acknowledgementStatus: item.acknowledgementStatus,
+        })),
+      });
+      await tx.notification.create({
+        data: {
+          organizationId: tenant.organizationId,
+          recipientMembershipId: original.incomingMembershipId,
+          type: 'handover.amendment_requested',
+          title: 'Handover amendment requested',
+          body: amendment.title,
+          metadata: {
+            handoverId: amendment.id,
+            parentHandoverId: original.id,
+            reference: amendment.reference,
+            reason: normalizedReason,
+          },
+        },
+      });
+      await this.writeAudit(tx, tenant, 'handover.amendment_created', 'handover', amendment.id, {
+        parentHandoverId: original.id,
+        reason: normalizedReason,
+        copiedItemCount: copiedItems.length,
+      });
+      return { ...amendment, items: copiedItems };
+    });
+  }
+
   async addHandoverItem(
     tenant: TenantContext,
     handoverId: string,
