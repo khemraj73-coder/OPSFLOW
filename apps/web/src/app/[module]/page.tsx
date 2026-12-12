@@ -36,6 +36,14 @@ const modules: Record<string, ModuleConfig> = {
     capabilities: ['Report and categorize incidents', 'Track severity and controlled status changes', 'Assign corrective actions to active members', 'Monitor due dates and completion history'],
     nextSteps: ['Connect a protected organization session', 'Load tenant-scoped incidents and actions', 'Enable report, assign and status workflows'],
   },
+  audit: {
+    title: 'Audit trail',
+    eyebrow: 'ACCOUNTABILITY & GOVERNANCE',
+    description: 'Review a tenant-scoped history of important operational and administrative changes.',
+    purpose: 'Give authorized administrators a chronological record of who performed an action, which record it affected and the metadata captured with the event.',
+    capabilities: ['Filter events by action and target type', 'Review event timestamps and actor identifiers', 'Inspect structured event metadata', 'Use bounded pagination with stable newest-first ordering'],
+    nextSteps: ['Connect a protected organization session with audit:read', 'Load the tenant-scoped audit event list', 'Enable filters and event detail inspection'],
+  },
   notifications: {
     title: 'Notification center',
     eyebrow: 'TEAM AWARENESS',

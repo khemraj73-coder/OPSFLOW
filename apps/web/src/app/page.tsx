@@ -12,6 +12,7 @@ const workflows = [
   { id: '01', title: 'Tasks & workflows', description: 'Assign ownership, track progress and keep a complete activity trail.', href: '/tasks', tag: 'API foundation delivered' },
   { id: '02', title: 'Digital handover', description: 'Prepare shift notes, attach work items and record item-level acknowledgement.', href: '/handovers', tag: 'API foundation delivered' },
   { id: '03', title: 'Incidents & actions', description: 'Capture incidents, manage corrective actions and follow resolution.', href: '/incidents', tag: 'API foundation delivered' },
+  { id: '04', title: 'Audit trail', description: 'Review authorized, tenant-scoped operational and administrative history.', href: '/audit', tag: 'audit:read permission' },
 ];
 
 export default function HomePage() {
