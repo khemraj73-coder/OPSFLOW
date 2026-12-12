@@ -1,6 +1,6 @@
 import { INestApplication } from '@nestjs/common';
 import { Test } from '@nestjs/testing';
-import { NextFunction, Request, Response } from 'express';
+import { NextFunction, Request, Response as ExpressResponse } from 'express';
 import { randomUUID } from 'node:crypto';
 import { AppModule } from '../modules/app.module';
 import { PrismaService } from '../database/prisma.service';
@@ -24,7 +24,7 @@ describe('Operations end-to-end HTTP workflow', () => {
     const moduleRef = await Test.createTestingModule({ imports: [AppModule] }).compile();
     app = moduleRef.createNestApplication();
     app.setGlobalPrefix('api/v1');
-    app.use((request: Request, _response: Response, next: NextFunction): void => {
+    app.use((request: Request, _response: ExpressResponse, next: NextFunction): void => {
       const testRequest = request as Request & {
         user?: { userId: string; authSubject: string };
       };
