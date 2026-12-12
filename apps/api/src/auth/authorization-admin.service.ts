@@ -1,4 +1,5 @@
 import {
+  BadRequestException,
   Injectable,
   NotFoundException,
 } from '@nestjs/common';
@@ -7,7 +8,7 @@ import { TenantContext } from './auth.types';
 import { PERMISSION_CATALOG } from './permission-catalog';
 import { PrismaService } from '../database/prisma.service';
 
-const ACTIVE_MEMBERSHIP_STATUSES = new Set(['active', 'suspended', 'removed']);
+const VALID_MEMBERSHIP_STATUSES = new Set(['active', 'suspended', 'removed']);
 
 @Injectable()
 export class AuthorizationAdminService {
@@ -111,8 +112,8 @@ export class AuthorizationAdminService {
     membershipId: string,
     status: string,
   ): Promise<{ status: string }> {
-    if (!ACTIVE_MEMBERSHIP_STATUSES.has(status)) {
-      throw new NotFoundException('Unsupported membership status');
+    if (!VALID_MEMBERSHIP_STATUSES.has(status)) {
+      throw new BadRequestException('Unsupported membership status');
     }
 
     return this.prisma.$transaction(async (tx) => {
