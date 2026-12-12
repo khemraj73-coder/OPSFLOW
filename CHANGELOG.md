@@ -5,6 +5,7 @@ Notable project changes are recorded here. This is an engineering changelog, not
 ## Unreleased
 
 ### Web workspace
+- Added a server-only tenant API client that accepts only a verified server session, enforces organization scoping and expiry, and disables caching/redirects/ambient credentials.
 - Replaced the initial marketing-only landing page with a responsive operations workspace shell.
 - Added desktop sidebar and mobile navigation, overview metrics placeholders, workflow entry points, connection-status banner and activity empty state.
 - Clearly marks the workspace as a preview and does not fabricate tenant metrics or claim live API connectivity.
