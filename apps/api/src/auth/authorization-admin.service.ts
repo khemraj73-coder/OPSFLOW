@@ -1,5 +1,6 @@
 import {
   BadRequestException,
+  ConflictException,
   Injectable,
   NotFoundException,
 } from '@nestjs/common';
@@ -67,6 +68,40 @@ export class AuthorizationAdminService {
       });
     }
     return PERMISSION_CATALOG.length;
+  }
+
+  async createRole(
+    tenant: TenantContext,
+    input: { name: string; description?: string | null },
+  ) {
+    const name = input.name.trim();
+    const description = input.description?.trim() || null;
+    if (!name || name.length > 80) {
+      throw new BadRequestException('Role name must contain 1 to 80 characters');
+    }
+    if (description && description.length > 255) {
+      throw new BadRequestException('Role description must not exceed 255 characters');
+    }
+
+    try {
+      return await this.prisma.$transaction(async (tx) => {
+        const role = await tx.role.create({
+          data: {
+            organizationId: tenant.organizationId,
+            name,
+            description,
+          },
+          select: { id: true, name: true, description: true, createdAt: true },
+        });
+        await this.writeAudit(tx, tenant, 'role.created', 'role', role.id, { name });
+        return role;
+      });
+    } catch (error) {
+      if (error instanceof Prisma.PrismaClientKnownRequestError && error.code === 'P2002') {
+        throw new ConflictException('A role with this name already exists in this organization');
+      }
+      throw error;
+    }
   }
 
   async assignRoleToMembership(
