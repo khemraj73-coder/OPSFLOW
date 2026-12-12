@@ -16,7 +16,7 @@ describe('AuthorizationAdminService', () => {
     membershipRole: { findUnique: jest.fn(), create: jest.fn() },
     permission: { findMany: jest.fn(), upsert: jest.fn() },
     rolePermission: { deleteMany: jest.fn(), createMany: jest.fn() },
-    auditEvent: { create: jest.fn() },
+    auditEvent: { create: jest.fn(), findMany: jest.fn() },
   };
   const prisma = {
     ...tx,
@@ -29,6 +29,37 @@ describe('AuthorizationAdminService', () => {
     (prisma.$transaction as jest.Mock).mockImplementation(
       (callback: (client: typeof tx) => unknown) => callback(tx),
     );
+  });
+
+  it('lists audit events only within the active organization with stable pagination', async () => {
+    tx.auditEvent.findMany.mockResolvedValue([]);
+    await service.listAuditEvents(tenant, {
+      action: 'work_item.created',
+      targetType: 'work_item',
+      targetId: 'item-a',
+      limit: 25,
+      offset: 50,
+    });
+    expect(tx.auditEvent.findMany).toHaveBeenCalledWith({
+      where: {
+        organizationId: 'org-a',
+        action: 'work_item.created',
+        targetType: 'work_item',
+        targetId: 'item-a',
+      },
+      select: {
+        id: true,
+        action: true,
+        targetType: true,
+        targetId: true,
+        actorUserId: true,
+        metadata: true,
+        createdAt: true,
+      },
+      orderBy: [{ createdAt: 'desc' }, { id: 'desc' }],
+      take: 25,
+      skip: 50,
+    });
   });
 
   it('refuses to assign a role from another organization', async () => {
