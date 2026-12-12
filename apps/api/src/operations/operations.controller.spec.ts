@@ -78,7 +78,7 @@ describe('OperationsController', () => {
     });
 
     controller.listHandovers(tenant, 'submitted', '40', '80');
-    expect(operations.listHandovers).toHaveBeenCalledWith(tenant, 'submitted', 40, 80);
+    expect(operations.listHandovers).toHaveBeenCalledWith(tenant, 'submitted', 40, 80, undefined);
   });
 
   it.each(['-1', '1.5', '10001', 'invalid'])('rejects invalid list offsets (%s)', (offset) => {
