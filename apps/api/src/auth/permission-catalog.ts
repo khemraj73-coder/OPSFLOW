@@ -26,4 +26,6 @@ export const PERMISSION_CATALOG: readonly PermissionDefinition[] = [
   { key: 'handover:manage', description: 'Create and manage digital handovers' },
   { key: 'incidents:read', description: 'View operational incidents' },
   { key: 'incidents:manage', description: 'Create and manage operational incidents' },
+  { key: 'notifications:read', description: 'View own in-app notifications' },
+  { key: 'dashboard:read', description: 'View organization operations dashboard' },
 ] as const;
