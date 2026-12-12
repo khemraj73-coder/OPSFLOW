@@ -8,7 +8,7 @@
     "start": "next start --port 3000",
     "lint": "eslint .",
     "typecheck": "tsc --noEmit",
-    "test": "node --conditions=react-server --experimental-strip-types --test"
+    "test": "node --loader ./test/server-only-loader.mjs --experimental-strip-types --test"
   },
   "dependencies": {
     "next": "15.5.3",
