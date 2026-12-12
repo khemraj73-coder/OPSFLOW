@@ -1,7 +1,7 @@
 import Link from 'next/link';
 
 const navigation = [
-  { label: 'Overview', href: '#overview', icon: '◫' },
+  { label: 'Overview', href: '/', icon: '◫' },
   { label: 'Tasks', href: '/tasks', icon: '▤' },
   { label: 'Handovers', href: '/handovers', icon: '⇄' },
   { label: 'Incidents', href: '/incidents', icon: '◇' },
@@ -31,7 +31,7 @@ export default function HomePage() {
           {navigation.map((item, index) => (
             <Link className={index === 0 ? 'nav-item active' : 'nav-item'} href={item.href} key={item.label}>
               <span className="nav-icon" aria-hidden="true">{item.icon}</span>{item.label}
-            </a>
+            </Link>
           ))}
         </nav>
         <div className="sidebar-bottom">
