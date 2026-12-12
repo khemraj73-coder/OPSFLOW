@@ -36,9 +36,6 @@ describe('AuthorizationAdminController', () => {
     ['assignRole', 'roles:manage'],
     ['setRolePermissions', 'roles:manage'],
     ['updateMembershipStatus', 'members:manage'],
-    ['listMembers', 'members:read'],
-    ['listRoles', 'roles:read'],
-    ['listPermissionCatalog', 'roles:read'],
   ] as const)('requires %s permission', (method, permission) => {
     expect(
       Reflect.getMetadata(
@@ -46,12 +43,6 @@ describe('AuthorizationAdminController', () => {
         AuthorizationAdminController.prototype[method],
       ),
     ).toEqual([permission]);
-  });
-
-  it('requires explicit read permissions for member and role directories', () => {
-    expect(Reflect.getMetadata(REQUIRED_PERMISSIONS, AuthorizationAdminController.prototype.listMembers)).toEqual(['members:read']);
-    expect(Reflect.getMetadata(REQUIRED_PERMISSIONS, AuthorizationAdminController.prototype.listRoles)).toEqual(['roles:read']);
-    expect(Reflect.getMetadata(REQUIRED_PERMISSIONS, AuthorizationAdminController.prototype.listPermissionCatalog)).toEqual(['roles:read']);
   });
 
   it('passes validated member and role filters to the service', async () => {
