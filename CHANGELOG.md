@@ -3,6 +3,8 @@
 Notable project changes are recorded here. This is an engineering changelog, not a complete commit history.
 
 ## Unreleased
+- Added a permission-guarded tenant audit-event read endpoint with bounded filters and authorization/tenant-isolation tests (PR #49).
+- Added a production deployment and backup/restore runbook template; actual backup scheduling, restore rehearsal and recovery objectives remain unverified (PR #50).
 - Added bounded, case-insensitive search filters to task, handover, incident and notification list APIs (PR #45).
 - Hardened API/web HTTP responses with exact-origin CORS allowlisting, baseline security headers, production HSTS and no-store API responses (PR #44).
 - Added regression tests for the server-only tenant API client boundary, including organization binding, session expiry, path validation, errors and unauthenticated access (PR #43).
