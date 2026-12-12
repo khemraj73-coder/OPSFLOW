@@ -16,6 +16,7 @@
 - [x] Tenant-safe task, assignment, status transition, comment and activity APIs (PR #20).
 - [x] Digital handover draft, item snapshots, submit and per-item acknowledgement APIs (PR #20).
 - [x] Incident, corrective-action, in-app notification and dashboard count APIs (PR #21).
+- [x] Tenant-scoped incident and corrective-action detail read APIs with narrow parent summary and PostgreSQL HTTP E2E coverage (current PR branch; CI pending).
 - [x] Task/handover detail read APIs and consolidated API documentation (PR #22).
 - [x] PostgreSQL-backed HTTP E2E workflow for task → handover → acknowledgement → notification/dashboard verification (PR #22).
 - [x] Repository documentation reconciled with delivered M3/M4 work (PR #25; merged after full CI success).
