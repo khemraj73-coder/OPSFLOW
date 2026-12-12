@@ -1,89 +1,60 @@
-# OPSFLOW — Development Roadmap
+# OPSFLOW — Simple MVP Roadmap
 
-Estimates are planning ranges, not promises. Status reflects merged and verified repository work, not planned work.
+The first release is intentionally small. Complete one usable workflow at a time; do not build the future phases before the core product works.
 
-## M0 — Product and repository foundation
-- [x] Product charter, architecture, database, feature, security, AI and execution documentation
-- [x] Master execution prompt and agent instructions
-- [ ] Validate first-vertical workflows with users
-- [ ] Record remaining architecture decisions
-Exit: MVP workflow and pilot assumptions are validated.
+## MVP — first usable release
 
-## M1 — Engineering foundation
-- [x] pnpm/Turborepo TypeScript monorepo
-- [x] NestJS API and Next.js web shell
-- [x] PostgreSQL, Prisma migrations and Docker Compose
-- [x] CI for Prisma, lint, type-check, tests, build and API/Web/module-route smoke checks
-- [x] Least-privilege CI token, frozen lockfile installs and superseded-run cancellation
-- [ ] Verify clean-clone local install, migrate, API and web startup on a developer machine
-Exit: clean clone installs, migrates, runs locally and passes CI.
+### 1. Foundation
+- [x] TypeScript monorepo, Next.js web and NestJS API
+- [x] PostgreSQL/Prisma data foundation and tenant-scoped authorization
+- [x] Core APIs for tasks, handovers, incidents, notifications and dashboard counts
+- [x] CI for schema, migrations, lint, typecheck, tests, build and smoke checks
+- [ ] Verify a clean local setup from the documented instructions
+- [ ] Agree a simple secure sign-in/session approach; do not fake authentication
 
-## M2 — Database and tenant foundation
-- [x] Organizations, users, memberships, roles and permissions
-- [x] Sites, departments and locations
-- [x] Tenant-safe composite constraints and cross-tenant tests
-- [x] Audit event foundation and transactional admin audit writes
-Exit: tenant data model and isolation foundation verified.
+### 2. Tasks
+- [ ] Task list with search and basic status filters
+- [ ] Create task with title, description, priority, due date and owner
+- [ ] Task detail with comments and activity history
+- [ ] Update status and reassign with server-side permission checks
+- [ ] Small-screen layout and clear empty/loading/error states
 
-## M3 — Identity and tenant authorization
-- [x] Authenticated principal and tenant context contracts
-- [x] Deny-by-default tenant guard and permission decorators
-- [x] Active user and active membership enforcement
-- [x] Protected tenant directory and administration APIs
-- [x] HTTP and PostgreSQL authorization tests
-- [x] Provider-neutral RS256 `typ=at+jwt` access-token verifier and principal middleware (PR #17)
-- [ ] Select provider after data-residency, privacy, deployment and cost requirements are approved
-- [ ] Browser/mobile OIDC callback with state, nonce and PKCE
-- [ ] Secure session lifecycle, refresh/revocation, logout, MFA, CSRF, recovery and rate limits
-Tracking: [production authentication issue #24](https://github.com/khemraj73-coder/OPSFLOW/issues/24). Production login remains disabled until complete.
+### 3. Digital handover
+- [ ] Create a shift handover with a short summary
+- [ ] Add pending tasks and incidents
+- [ ] Submit the handover to the next shift
+- [ ] Incoming shift acknowledges receipt
+- [ ] View prior handovers and amendments without rewriting history
 
-## M4 — Core operational workflow
-- [x] Tenant-safe task creation, assignment and controlled status transitions
-- [x] Comments and immutable activity history
-- [x] Digital handover draft, item snapshots, submit and item-level acknowledgement
-- [x] Incident reporting, status transitions and corrective actions
-- [x] Tenant-scoped in-app notifications and read state
-- [x] Data-backed operations dashboard counts
-- [x] Tenant isolation, permission and audit tests for delivered API paths
-- [x] Incident and corrective-action detail reads with PostgreSQL HTTP E2E (PR #36)
-- [x] PostgreSQL-backed HTTP E2E for task → handover → acknowledgement → notifications/dashboard
-- [x] Responsive workspace shell, loading/error states, shared navigation and strict module route allowlist (PRs #26, #29, #33, #35)
-- [x] Audit trail module preview and route smoke coverage (PR #54)
-- [x] Organization administration preview for member, role and permission directories (PR #65)
-- [ ] Connect protected dashboard data through a secure server-side session
-- [ ] Live task, handover, incident, notification and audit screens
-- [x] Explicit handover amend/reopen with immutable revision snapshots (PRs #27–#28)
-- [ ] Browser-level E2E using completed secure session lifecycle
-- [ ] Pilot validation with a real operations team
-Tracking: [M4 delivery issue #18](https://github.com/khemraj73-coder/OPSFLOW/issues/18).
+### 4. Incidents
+- [ ] Report an incident with category, description and priority
+- [ ] Assign an owner and due date
+- [ ] Update progress and record resolution
+- [ ] Show open and resolved incidents in a simple list
 
-## M5 — Pilot readiness
-Pilot acceptance gates and required evidence are tracked in [PILOT_READINESS_CHECKLIST.md](./PILOT_READINESS_CHECKLIST.md).
-- [ ] Accessibility and usability review
-- [x] Tenant-safe search filters and bounded pagination for task, handover, incident and notification APIs (PRs #42, #45)
-- [ ] Browser E2E critical journeys
-- [x] Deployment and backup/restore runbook template (PR #50); [ ] production backup/restore exercise
-- [ ] Observability, alerting and support procedures
-- [ ] Pilot feedback, bug triage and rollback plan
+### 5. Overview and notifications
+- [ ] Connect dashboard cards to real persisted data
+- [ ] Show recent task, handover and incident activity
+- [ ] Show in-app notifications and allow marking them read
 
-## M6 — Operational depth
-- [ ] Workforce and shift planning
-- [ ] Inventory and shortage workflows
-- [ ] Asset register and maintenance
-- [ ] Checklists and quality workflows
-- [ ] Metric definitions and reporting
+### MVP acceptance
+A small team in a safe demo/staging environment can complete this sequence using persisted records: create a task → assign it → update it → include it in a handover → next shift acknowledges → report and resolve an incident. Critical tests pass and the UI works on phone and desktop.
 
-## M7 — Mobile and integrations
-- [ ] Confirm offline use cases and sync requirements
-- [ ] Build Expo mobile app
-- [ ] Define conflict resolution, retries and secure local storage
-- [ ] Add selected integrations and automation
+## Deferred — add only after MVP feedback
 
-## M8 — Intelligence and scale
-- [ ] Permission-aware AI search and summaries
-- [ ] AI evaluation, audit and human approval for consequential actions
-- [ ] Performance/capacity tests
-- [ ] Security and privacy review
-- [ ] Commercial packaging, tenant onboarding and support model
+- Enterprise SSO, SAML, SCIM and advanced identity lifecycle
+- Complex workflow builder, approvals and automation
+- Advanced analytics and configurable reports
+- AI search, summaries and assisted actions
+- Native iOS/Android applications and offline synchronization
+- Inventory, shortage/stock movement, assets, maintenance and workforce rosters
+- Partner portals and broad third-party integrations
+- Multi-region infrastructure and complex disaster-recovery automation
 
-Priorities: P0 security, tenant isolation and data integrity; P1 MVP and pilot blockers; P2 usability/reporting; P3 expansion. Never bypass a critical security blocker to accelerate delivery.
+## Non-negotiable safeguards
+
+Keep tenant isolation, server-side authorization, input validation, auditability for consequential changes, secure sessions, safe error handling and tests. Never use fake authentication, browser-stored access tokens, real employer/customer data in demos, or production infrastructure without explicit approval.
+
+## Delivery discipline
+
+Work on one small issue per branch. Reuse the existing API and database foundations. Run relevant tests and CI. Do not mark a feature complete until it is implemented and verified. Keep production disabled until sign-in, deployment, backup/restore and security acceptance are complete.
