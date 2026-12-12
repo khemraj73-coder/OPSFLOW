@@ -1,3 +1,5 @@
+import { Prisma } from '@prisma/client';
+import { ConflictException } from '@nestjs/common';
 import { BadRequestException, NotFoundException } from '@nestjs/common';
 import { PrismaService } from '../database/prisma.service';
 import { TenantContext } from './auth.types';
@@ -183,5 +185,15 @@ describe('AuthorizationAdminService', () => {
     await expect(service.createRole(tenant, { name: 'x'.repeat(81) })).rejects.toBeInstanceOf(BadRequestException);
     await expect(service.createRole(tenant, { name: 'Valid', description: 'x'.repeat(256) })).rejects.toBeInstanceOf(BadRequestException);
     expect(prisma.$transaction).not.toHaveBeenCalled();
+  });
+
+  it('returns a conflict when a role name already exists in the tenant', async () => {
+    const duplicate = new Prisma.PrismaClientKnownRequestError('Unique constraint failed', {
+      code: 'P2002',
+      clientVersion: 'test',
+    });
+    (prisma.$transaction as jest.Mock).mockRejectedValue(duplicate);
+
+    await expect(service.createRole(tenant, { name: 'Shift Lead' })).rejects.toBeInstanceOf(ConflictException);
   });
 });
