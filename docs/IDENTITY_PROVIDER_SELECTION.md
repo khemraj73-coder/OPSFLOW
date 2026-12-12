@@ -89,7 +89,13 @@ The concrete adapter must have automated tests for:
 - No principal attachment on any failure; no secrets or token material in logs.
 - Tenant guard still denies inactive membership, missing permission and cross-tenant access after successful authentication.
 
-## 7. Current implementation status
+## 7. Provider-neutral verifier implementation
+
+The API now includes a provider-neutral RS256 access-token verifier and request middleware. Configure `OIDC_ISSUER`, `OIDC_AUDIENCE` and `OIDC_JWKS_URL` only after selecting a provider and confirming its access-token profile. The verifier requires `typ=at+jwt`, a trusted HTTPS JWKS URL, exact issuer/audience, a valid signature, expiry and not-before checks, and a bounded JWKS cache. It does not trust token-supplied key URLs or embedded JWKs. The middleware maps the verified `(issuer, subject)` pair to an existing internal `User.authSubject` value in the form `issuer|subject`; it never provisions or links users by email. Missing bearer credentials leave the request unauthenticated so protected routes deny access through `TenantAccessGuard`; malformed or invalid bearer credentials fail closed.
+
+This is a provider-neutral access-token verification boundary, not a complete login/session product. The selected provider must explicitly support RS256 `at+jwt` access tokens or a separately reviewed adapter/profile must be implemented. No provider is selected by this change.
+
+## 8. Current implementation status
 
 Implemented:
 - Provider-neutral IdentityProviderAdapter interface.
@@ -98,9 +104,9 @@ Implemented:
 - Tests for tenant membership and permission enforcement.
 
 Not implemented and production-blocking:
-- Provider selection and concrete token verification.
-- Authentication endpoints/callback and request middleware/guard that attaches a verified principal.
+- Provider selection and provider-specific interoperability verification; a strict provider-neutral RS256 `at+jwt` verifier now exists, but it must be validated against the selected provider's actual token profile.
+- Browser/mobile authorization-code callback, state/nonce/PKCE transaction and account onboarding; the API middleware now attaches a principal only after signature verification and exact issuer/subject mapping.
 - Session lifecycle, refresh/revocation, MFA, CSRF and account recovery.
-- Provider outage and key-rotation integration tests.
+- Provider outage and key-rotation integration tests against the selected provider; verifier unit tests cover signature, issuer, audience, time, token type and JWKS outage.
 
 Do not describe OPSFLOW as having production authentication until these items are implemented and independently verified.
