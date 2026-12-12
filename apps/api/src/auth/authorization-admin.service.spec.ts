@@ -11,8 +11,8 @@ describe('AuthorizationAdminService', () => {
     permissionKeys: ['roles:manage', 'members:manage'],
   };
   const tx = {
-    membership: { findFirst: jest.fn(), update: jest.fn() },
-    role: { findFirst: jest.fn() },
+    membership: { findFirst: jest.fn(), findMany: jest.fn(), update: jest.fn() },
+    role: { findFirst: jest.fn(), findMany: jest.fn() },
     membershipRole: { findUnique: jest.fn(), create: jest.fn() },
     permission: { findMany: jest.fn(), upsert: jest.fn() },
     rolePermission: { deleteMany: jest.fn(), createMany: jest.fn() },
@@ -29,6 +29,55 @@ describe('AuthorizationAdminService', () => {
     (prisma.$transaction as jest.Mock).mockImplementation(
       (callback: (client: typeof tx) => unknown) => callback(tx),
     );
+  });
+
+  it('lists members within the active organization with status and pagination filters', async () => {
+    tx.membership.findMany.mockResolvedValue([]);
+    await service.listMembers(tenant, { status: 'active', limit: 25, offset: 50 });
+    expect(tx.membership.findMany).toHaveBeenCalledWith(expect.objectContaining({
+      where: { organizationId: 'org-a', status: 'active' },
+      orderBy: [{ createdAt: 'desc' }, { id: 'desc' }],
+      take: 25,
+      skip: 50,
+    }));
+  });
+
+  it('lists roles within the active organization with permission descriptions', async () => {
+    tx.role.findMany.mockResolvedValue([]);
+    await service.listRoles(tenant, { limit: 20, offset: 10 });
+    expect(tx.role.findMany).toHaveBeenCalledWith(expect.objectContaining({
+      where: { organizationId: 'org-a' },
+      orderBy: [{ name: 'asc' }, { id: 'asc' }],
+      take: 20,
+      skip: 10,
+    }));
+  });
+
+  it('returns the application-owned permission catalog', () => {
+    expect(service.listPermissionCatalog()).toEqual(PERMISSION_CATALOG);
+  });
+
+  it('lists members only within the active organization with stable bounded pagination', async () => {
+    tx.membership.findMany.mockResolvedValue([]);
+    await service.listMembers(tenant, { status: 'active', limit: 20, offset: 40 });
+    expect(tx.membership.findMany).toHaveBeenCalledWith(expect.objectContaining({
+      where: { organizationId: 'org-a', status: 'active' },
+      orderBy: [{ createdAt: 'desc' }, { id: 'desc' }],
+      take: 20,
+      skip: 40,
+    }));
+  });
+
+  it('lists roles only within the active organization and includes permission descriptions', async () => {
+    tx.role.findMany.mockResolvedValue([]);
+    await service.listRoles(tenant, { limit: 10, offset: 5 });
+    expect(tx.role.findMany).toHaveBeenCalledWith(expect.objectContaining({
+      where: { organizationId: 'org-a' },
+      orderBy: [{ name: 'asc' }, { id: 'asc' }],
+      take: 10,
+      skip: 5,
+      select: expect.objectContaining({ permissions: expect.any(Object) }),
+    }));
   });
 
   it('refuses to assign a role from another organization', async () => {
