@@ -16,6 +16,9 @@ describe('AuthorizationAdminController', () => {
     assignRoleToMembership: jest.fn().mockResolvedValue({ assigned: true }),
     setRolePermissions: jest.fn().mockResolvedValue({ permissionKeys: ['tasks:read'] }),
     updateMembershipStatus: jest.fn().mockResolvedValue({ status: 'suspended' }),
+    listMembers: jest.fn().mockResolvedValue([]),
+    listRoles: jest.fn().mockResolvedValue([]),
+    listPermissionCatalog: jest.fn().mockReturnValue([]),
   };
   const controller = new AuthorizationAdminController(
     service as unknown as AuthorizationAdminService,
@@ -33,6 +36,9 @@ describe('AuthorizationAdminController', () => {
     ['assignRole', 'roles:manage'],
     ['setRolePermissions', 'roles:manage'],
     ['updateMembershipStatus', 'members:manage'],
+    ['listMembers', 'members:read'],
+    ['listRoles', 'roles:read'],
+    ['listPermissionCatalog', 'roles:read'],
   ] as const)('requires %s permission', (method, permission) => {
     expect(
       Reflect.getMetadata(
@@ -40,6 +46,30 @@ describe('AuthorizationAdminController', () => {
         AuthorizationAdminController.prototype[method],
       ),
     ).toEqual([permission]);
+  });
+
+  it('requires explicit read permissions for member and role directories', () => {
+    expect(Reflect.getMetadata(REQUIRED_PERMISSIONS, AuthorizationAdminController.prototype.listMembers)).toEqual(['members:read']);
+    expect(Reflect.getMetadata(REQUIRED_PERMISSIONS, AuthorizationAdminController.prototype.listRoles)).toEqual(['roles:read']);
+    expect(Reflect.getMetadata(REQUIRED_PERMISSIONS, AuthorizationAdminController.prototype.listPermissionCatalog)).toEqual(['roles:read']);
+  });
+
+  it('passes validated member and role filters to the service', async () => {
+    await controller.listMembers(tenant, 'active', '25', '50');
+    await controller.listRoles(tenant, '20', '10');
+    expect(service.listMembers).toHaveBeenCalledWith(tenant, { status: 'active', limit: 25, offset: 50 });
+    expect(service.listRoles).toHaveBeenCalledWith(tenant, { limit: 20, offset: 10 });
+    expect(controller.listPermissionCatalog()).toEqual([]);
+    expect(service.listPermissionCatalog).toHaveBeenCalled();
+  });
+
+  it('rejects invalid member status and pagination', () => {
+    expect(() => controller.listMembers(tenant, 'deleted')).toThrow(
+      'status must be one of: active, suspended, removed',
+    );
+    expect(() => controller.listRoles(tenant, '101')).toThrow(
+      'limit must be an integer between 1 and 100',
+    );
   });
 
   it('passes the guard-created tenant context to role assignment', async () => {
