@@ -12,7 +12,8 @@ Notable project changes are recorded here. This is an engineering changelog, not
 - CI now uses read-only repository permissions, frozen lockfile installs and concurrency cancellation; automated lockfile write-back has been removed.
 
 ### Web workspace
-- Extended CI smoke coverage to all four operations module routes and unknown-route 404 handling.
+- Added an audit trail module preview with `audit:read` activation guidance and CI route smoke coverage (PR #54).
+- Extended CI smoke coverage to all five operations module routes, including audit, with unsupported module slugs returning 404.
 - Consolidated overview and module previews on a shared server-rendered shell with accessible active navigation and consistent page context.
 - Added a server-only tenant API client that accepts only a verified server session, enforces organization scoping and expiry, and disables caching/redirects/ambient credentials.
 - Replaced the initial marketing-only landing page with a responsive operations workspace shell.
