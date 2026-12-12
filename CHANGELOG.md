@@ -5,6 +5,7 @@ Notable project changes are recorded here. This is an engineering changelog, not
 ## Unreleased
 
 ### Web workspace
+- Extended CI smoke coverage to all four operations module routes and unknown-route 404 handling.
 - Consolidated overview and module previews on a shared server-rendered shell with accessible active navigation and consistent page context.
 - Added a server-only tenant API client that accepts only a verified server session, enforces organization scoping and expiry, and disables caching/redirects/ambient credentials.
 - Replaced the initial marketing-only landing page with a responsive operations workspace shell.
