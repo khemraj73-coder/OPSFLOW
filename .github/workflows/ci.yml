@@ -62,3 +62,25 @@ jobs:
       - run: pnpm typecheck
       - run: pnpm lint
       - run: pnpm test
+      - name: Build applications
+        run: pnpm build
+      - name: Smoke test API and web servers
+        run: |
+          set -euo pipefail
+          pnpm --filter @opsflow/api start > /tmp/opsflow-api.log 2>&1 &
+          api_pid=$!
+          pnpm --filter @opsflow/web start > /tmp/opsflow-web.log 2>&1 &
+          web_pid=$!
+          cleanup() {
+            kill "$api_pid" "$web_pid" 2>/dev/null || true
+          }
+          trap cleanup EXIT
+          for attempt in $(seq 1 30); do
+            if curl --fail --silent http://127.0.0.1:4000/api/v1/health >/dev/null; then
+              break
+            fi
+            sleep 2
+          done
+          curl --fail --silent http://127.0.0.1:4000/api/v1/health
+          curl --fail --silent http://127.0.0.1:4000/api/v1/health/ready
+          curl --fail --silent http://127.0.0.1:3000/ >/dev/null
