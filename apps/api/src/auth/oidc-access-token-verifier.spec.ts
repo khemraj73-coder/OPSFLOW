@@ -122,13 +122,15 @@ describe('OidcAccessTokenVerifier', () => {
     await expect(verifier.verifyAccessToken(makeToken())).rejects.toThrow();
     expect(fetchSpy).not.toHaveBeenCalled();
   });
-});
 
   it('rejects a token with an invalid signature', async () => {
-    const parts = makeToken().split('.');
-    const alteredSignature = `${parts[2][0] === 'A' ? 'B' : 'A'}${parts[2].slice(1)}`;
+    const [headerSegment, payloadSegment, signatureSegment] = makeToken().split('.');
+    if (!headerSegment || !payloadSegment || !signatureSegment) {
+      throw new Error('Test token was malformed');
+    }
+    const alteredSignature = `${signatureSegment[0] === 'A' ? 'B' : 'A'}${signatureSegment.slice(1)}`;
     await expect(
-      verifier.verifyAccessToken(`${parts[0]}.${parts[1]}.${alteredSignature}`),
+      verifier.verifyAccessToken(`${headerSegment}.${payloadSegment}.${alteredSignature}`),
     ).rejects.toThrow();
   });
 
@@ -148,3 +150,4 @@ describe('OidcAccessTokenVerifier', () => {
     expect(fetchSpy).toHaveBeenCalledTimes(2);
   });
 
+});
