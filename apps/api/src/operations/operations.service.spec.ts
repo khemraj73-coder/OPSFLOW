@@ -1,0 +1,270 @@
+import { BadRequestException, ForbiddenException } from '@nestjs/common';
+import { PrismaService } from '../database/prisma.service';
+import { TenantContext } from '../auth/auth.types';
+import { OperationsService } from './operations.service';
+
+describe('OperationsService', () => {
+  const tenant: TenantContext = {
+    organizationId: 'org-a',
+    membershipId: 'membership-a',
+    userId: 'user-a',
+    permissionKeys: ['tasks:manage', 'handover:manage'],
+  };
+
+  const makeTransaction = () => ({
+    membership: { findFirst: jest.fn() },
+    workItem: {
+      create: jest.fn(),
+      findFirst: jest.fn(),
+      findFirstOrThrow: jest.fn(),
+      updateMany: jest.fn(),
+    },
+    workItemActivity: { create: jest.fn() },
+    workItemComment: { create: jest.fn() },
+    handover: {
+      create: jest.fn(),
+      findFirst: jest.fn(),
+      findMany: jest.fn(),
+      updateMany: jest.fn(),
+      findFirstOrThrow: jest.fn(),
+    },
+    handoverItem: { create: jest.fn(), update: jest.fn() },
+    auditEvent: { create: jest.fn() },
+  });
+
+  let tx: ReturnType<typeof makeTransaction>;
+  let prisma: { $transaction: jest.Mock };
+  let service: OperationsService;
+
+  beforeEach(() => {
+    tx = makeTransaction();
+    tx.membership.findFirst.mockResolvedValue({ id: 'membership-a' });
+    prisma = {
+      $transaction: jest.fn((callback: (client: typeof tx) => unknown) => callback(tx)),
+    };
+    service = new OperationsService(prisma as unknown as PrismaService);
+  });
+
+  it('creates a tenant-owned work item with activity and audit in one transaction', async () => {
+    const created = {
+      id: 'task-a',
+      organizationId: 'org-a',
+      reference: 'WI-12345678',
+      title: 'Check cold-room temperature',
+      status: 'open',
+    };
+    tx.workItem.create.mockResolvedValue(created);
+
+    await expect(
+      service.createWorkItem(tenant, { title: 'Check cold-room temperature' }),
+    ).resolves.toEqual(created);
+
+    expect(tx.workItem.create).toHaveBeenCalledWith(
+      expect.objectContaining({
+        data: expect.objectContaining({
+          organizationId: 'org-a',
+          createdByMembershipId: 'membership-a',
+          status: 'open',
+        }),
+      }),
+    );
+    expect(tx.workItemActivity.create).toHaveBeenCalled();
+    expect(tx.auditEvent.create).toHaveBeenCalled();
+  });
+
+  it('rejects writes when the actor membership is no longer active', async () => {
+    tx.membership.findFirst.mockResolvedValueOnce(null);
+    await expect(
+      service.createWorkItem(tenant, { title: 'Unsafe write' }),
+    ).rejects.toBeInstanceOf(ForbiddenException);
+    expect(tx.workItem.create).not.toHaveBeenCalled();
+  });
+
+  it('uses a tenant and version predicate for status transitions', async () => {
+    tx.workItem.findFirst.mockResolvedValue({
+      id: 'task-a',
+      organizationId: 'org-a',
+      status: 'assigned',
+      version: 1,
+      assignedToMembershipId: 'membership-b',
+    });
+    tx.workItem.updateMany.mockResolvedValue({ count: 1 });
+    tx.workItem.findFirstOrThrow.mockResolvedValue({
+      id: 'task-a',
+      status: 'in_progress',
+      version: 2,
+    });
+
+    await service.transitionWorkItem(tenant, 'task-a', 'in_progress', 1);
+
+    expect(tx.workItem.updateMany).toHaveBeenCalledWith({
+      where: {
+        id: 'task-a',
+        organizationId: 'org-a',
+        version: 1,
+        status: 'assigned',
+      },
+      data: { status: 'in_progress', version: { increment: 1 } },
+    });
+    expect(tx.auditEvent.create).toHaveBeenCalled();
+  });
+
+  it('rejects invalid transitions before updating the work item', async () => {
+    tx.workItem.findFirst.mockResolvedValue({
+      id: 'task-a',
+      organizationId: 'org-a',
+      status: 'closed',
+      version: 2,
+    });
+    await expect(
+      service.transitionWorkItem(tenant, 'task-a', 'in_progress', 2),
+    ).rejects.toBeInstanceOf(BadRequestException);
+    expect(tx.workItem.updateMany).not.toHaveBeenCalled();
+  });
+
+  it('rejects stale optimistic versions without changing the work item', async () => {
+    tx.workItem.findFirst.mockResolvedValue({
+      id: 'task-a',
+      organizationId: 'org-a',
+      status: 'assigned',
+      version: 2,
+    });
+    await expect(
+      service.transitionWorkItem(tenant, 'task-a', 'in_progress', 1),
+    ).rejects.toBeInstanceOf(BadRequestException);
+    expect(tx.workItem.updateMany).not.toHaveBeenCalled();
+  });
+
+  it('rejects cross-tenant work items when adding handover items', async () => {
+    tx.handover.findFirst.mockResolvedValue({ id: 'handover-a', status: 'draft', version: 1 });
+    tx.handover.updateMany.mockResolvedValue({ count: 1 });
+    tx.workItem.findFirst.mockResolvedValue(null);
+
+    await expect(
+      service.addHandoverItem(tenant, 'handover-a', {
+        workItemId: 'task-from-org-b',
+        ownerMembershipId: 'membership-a',
+      }),
+    ).rejects.toBeInstanceOf(Error);
+
+    expect(tx.handoverItem.create).not.toHaveBeenCalled();
+  });
+
+  it('requires every handover item to receive exactly one valid acknowledgement', async () => {
+    tx.handover.findFirst.mockResolvedValue({
+      id: 'handover-a',
+      status: 'submitted',
+      version: 2,
+      items: [{ id: 'item-a' }, { id: 'item-b' }],
+    });
+    await expect(
+      service.acknowledgeHandover(tenant, 'handover-a', [
+        { itemId: 'item-a', status: 'accepted' },
+      ]),
+    ).rejects.toBeInstanceOf(BadRequestException);
+    expect(tx.handover.updateMany).not.toHaveBeenCalled();
+    expect(tx.handoverItem.update).not.toHaveBeenCalled();
+  });
+
+  it('assigns only to an active same-tenant membership with optimistic concurrency', async () => {
+    tx.workItem.findFirst.mockResolvedValue({
+      id: 'task-a',
+      organizationId: 'org-a',
+      status: 'open',
+      version: 3,
+      assignedToMembershipId: null,
+    });
+    tx.workItem.updateMany.mockResolvedValue({ count: 1 });
+    tx.workItem.findFirstOrThrow.mockResolvedValue({
+      id: 'task-a',
+      status: 'assigned',
+      assignedToMembershipId: 'membership-b',
+      version: 4,
+    });
+
+    await service.assignWorkItem(tenant, 'task-a', 'membership-b', 3);
+
+    expect(tx.membership.findFirst).toHaveBeenCalledWith(
+      expect.objectContaining({
+        where: expect.objectContaining({
+          id: 'membership-b',
+          organizationId: 'org-a',
+          status: 'active',
+        }),
+      }),
+    );
+    expect(tx.workItem.updateMany).toHaveBeenCalledWith(
+      expect.objectContaining({
+        where: expect.objectContaining({ id: 'task-a', organizationId: 'org-a', version: 3 }),
+      }),
+    );
+    expect(tx.auditEvent.create).toHaveBeenCalled();
+  });
+
+  it('submits a draft handover only after it has at least one item', async () => {
+    tx.handover.findFirst.mockResolvedValue({
+      id: 'handover-a',
+      status: 'draft',
+      version: 1,
+      items: [{ id: 'handover-item-a' }],
+    });
+    tx.handover.updateMany.mockResolvedValue({ count: 1 });
+    tx.handover.findFirstOrThrow.mockResolvedValue({
+      id: 'handover-a',
+      status: 'submitted',
+      version: 2,
+    });
+
+    await service.submitHandover(tenant, 'handover-a');
+
+    expect(tx.handover.updateMany).toHaveBeenCalledWith(
+      expect.objectContaining({
+        where: expect.objectContaining({
+          id: 'handover-a',
+          organizationId: 'org-a',
+          status: 'draft',
+          version: 1,
+        }),
+      }),
+    );
+    expect(tx.auditEvent.create).toHaveBeenCalled();
+  });
+
+  it('acknowledges all items atomically for the assigned incoming member', async () => {
+    tx.handover.findFirst.mockResolvedValue({
+      id: 'handover-a',
+      status: 'submitted',
+      version: 2,
+      items: [{ id: 'item-a' }],
+    });
+    tx.handover.updateMany.mockResolvedValue({ count: 1 });
+    tx.handover.findFirstOrThrow.mockResolvedValue({
+      id: 'handover-a',
+      status: 'acknowledged',
+      version: 3,
+    });
+
+    await service.acknowledgeHandover(tenant, 'handover-a', [
+      { itemId: 'item-a', status: 'accepted', note: 'Received' },
+    ]);
+
+    expect(tx.handoverItem.update).toHaveBeenCalledWith(
+      expect.objectContaining({
+        where: { id: 'item-a' },
+        data: expect.objectContaining({ acknowledgementStatus: 'accepted' }),
+      }),
+    );
+    expect(tx.handover.updateMany).toHaveBeenCalledWith(
+      expect.objectContaining({
+        where: expect.objectContaining({
+          id: 'handover-a',
+          incomingMembershipId: 'membership-a',
+          status: 'submitted',
+          version: 2,
+        }),
+      }),
+    );
+    expect(tx.auditEvent.create).toHaveBeenCalled();
+  });
+
+});
