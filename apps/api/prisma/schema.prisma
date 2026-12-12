@@ -26,6 +26,9 @@ model Organization {
   workItemActivities WorkItemActivity[]
   handovers         Handover[]
   handoverItems     HandoverItem[]
+  incidents         Incident[]
+  correctiveActions CorrectiveAction[]
+  notifications     Notification[]
 
   @@map("organizations")
 }
@@ -60,6 +63,9 @@ model Membership {
   outgoingHandovers        Handover[] @relation("HandoverOutgoing")
   incomingHandovers        Handover[] @relation("HandoverIncoming")
   ownedHandoverItems       HandoverItem[]
+  reportedIncidents        Incident[] @relation("IncidentReporter")
+  assignedCorrectiveActions CorrectiveAction[]
+  receivedNotifications    Notification[]
 
   @@unique([organizationId, userId])
   @@unique([id, organizationId])
@@ -125,6 +131,7 @@ model Site {
   organization   Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
   departments    Department[]
   locations      Location[]
+  incidents      Incident[]
 
   @@unique([organizationId, code])
   @@unique([id, organizationId])
@@ -140,6 +147,7 @@ model Department {
   organization   Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
   site           Site?        @relation(fields: [siteId, organizationId], references: [id, organizationId], onDelete: Restrict)
   locations      Location[]
+  incidents      Incident[]
 
   @@unique([organizationId, code])
   @@unique([id, organizationId])
@@ -276,6 +284,77 @@ model HandoverItem {
   @@index([organizationId, handoverId])
   @@index([organizationId, workItemId])
   @@map("handover_items")
+}
+
+
+model Incident {
+  id                    String       @id @default(uuid()) @db.Uuid
+  organizationId        String       @map("organization_id") @db.Uuid
+  reference             String       @db.VarChar(40)
+  title                 String       @db.VarChar(200)
+  description           String?      @db.Text
+  category              String       @db.VarChar(80)
+  severity              String       @default("medium") @db.VarChar(24)
+  status                String       @default("open") @db.VarChar(32)
+  siteId                String?      @map("site_id") @db.Uuid
+  departmentId          String?      @map("department_id") @db.Uuid
+  occurredAt            DateTime?    @map("occurred_at") @db.Timestamptz(6)
+  reportedAt            DateTime     @default(now()) @map("reported_at") @db.Timestamptz(6)
+  reporterMembershipId  String       @map("reporter_membership_id") @db.Uuid
+  version               Int          @default(1)
+  createdAt             DateTime     @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt             DateTime     @updatedAt @map("updated_at") @db.Timestamptz(6)
+  organization          Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  site                  Site?        @relation(fields: [siteId, organizationId], references: [id, organizationId], onDelete: Restrict)
+  department            Department?  @relation(fields: [departmentId, organizationId], references: [id, organizationId], onDelete: Restrict)
+  reporter              Membership   @relation("IncidentReporter", fields: [reporterMembershipId, organizationId], references: [id, organizationId], onDelete: Restrict)
+  correctiveActions     CorrectiveAction[]
+
+  @@unique([id, organizationId])
+  @@unique([organizationId, reference])
+  @@index([organizationId, status, createdAt])
+  @@index([organizationId, severity, status])
+  @@index([organizationId, siteId, status])
+  @@map("incidents")
+}
+
+model CorrectiveAction {
+  id                    String       @id @default(uuid()) @db.Uuid
+  organizationId        String       @map("organization_id") @db.Uuid
+  incidentId            String       @map("incident_id") @db.Uuid
+  ownerMembershipId     String       @map("owner_membership_id") @db.Uuid
+  title                 String       @db.VarChar(200)
+  description           String?      @db.Text
+  status                String       @default("open") @db.VarChar(24)
+  dueAt                 DateTime?    @map("due_at") @db.Timestamptz(6)
+  completedAt           DateTime?    @map("completed_at") @db.Timestamptz(6)
+  version               Int          @default(1)
+  createdAt             DateTime     @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt             DateTime     @updatedAt @map("updated_at") @db.Timestamptz(6)
+  organization          Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  incident              Incident     @relation(fields: [incidentId, organizationId], references: [id, organizationId], onDelete: Cascade)
+  owner                 Membership   @relation(fields: [ownerMembershipId, organizationId], references: [id, organizationId], onDelete: Restrict)
+
+  @@index([organizationId, status, dueAt])
+  @@index([organizationId, incidentId])
+  @@map("corrective_actions")
+}
+
+model Notification {
+  id                    String       @id @default(uuid()) @db.Uuid
+  organizationId        String       @map("organization_id") @db.Uuid
+  recipientMembershipId String       @map("recipient_membership_id") @db.Uuid
+  type                  String       @db.VarChar(80)
+  title                 String       @db.VarChar(200)
+  body                  String       @db.VarChar(500)
+  metadata              Json         @default("{}") @db.JsonB
+  readAt                DateTime?    @map("read_at") @db.Timestamptz(6)
+  createdAt             DateTime     @default(now()) @map("created_at") @db.Timestamptz(6)
+  organization          Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  recipient             Membership   @relation(fields: [recipientMembershipId, organizationId], references: [id, organizationId], onDelete: Cascade)
+
+  @@index([organizationId, recipientMembershipId, readAt, createdAt])
+  @@map("notifications")
 }
 
 model AuditEvent {
