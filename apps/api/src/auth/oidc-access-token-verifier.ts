@@ -1,0 +1,206 @@
+import {
+  createPublicKey,
+  KeyObject,
+  verify as verifySignature,
+} from 'node:crypto';
+import {
+  Injectable,
+  ServiceUnavailableException,
+  UnauthorizedException,
+} from '@nestjs/common';
+import { VerifiedIdentityClaims, IdentityProviderAdapter } from './identity-provider.adapter';
+
+interface OidcJwk {
+  kty: string;
+  kid: string;
+  n?: string;
+  e?: string;
+  use?: string;
+  alg?: string;
+  key_ops?: string[];
+}
+
+interface JwksDocument {
+  keys: OidcJwk[];
+}
+
+interface JwtHeader {
+  alg?: string;
+  typ?: string;
+  kid?: string;
+  crit?: unknown;
+  jku?: unknown;
+  x5u?: unknown;
+  jwk?: unknown;
+}
+
+interface JwtPayload {
+  iss?: unknown;
+  sub?: unknown;
+  aud?: unknown;
+  exp?: unknown;
+  nbf?: unknown;
+  iat?: unknown;
+  email?: unknown;
+  name?: unknown;
+}
+
+@Injectable()
+export class OidcAccessTokenVerifier implements IdentityProviderAdapter {
+  private cachedJwks?: JwksDocument;
+  private jwksExpiresAt = 0;
+  private jwksRequest?: Promise<JwksDocument>;
+
+  async verifyAccessToken(token: string): Promise<VerifiedIdentityClaims> {
+    if (token.length > 16_384) {
+      throw new UnauthorizedException('Invalid authentication credentials');
+    }
+
+    const segments = token.split('.');
+    if (segments.length !== 3 || segments.some((segment) => !/^[A-Za-z0-9_-]+$/.test(segment))) {
+      throw new UnauthorizedException('Invalid authentication credentials');
+    }
+
+    const header = this.decodeJson<JwtHeader>(segments[0]);
+    const payload = this.decodeJson<JwtPayload>(segments[1]);
+    if (
+      header.alg !== 'RS256' ||
+      header.typ !== 'at+jwt' ||
+      typeof header.kid !== 'string' ||
+      header.kid.length === 0 ||
+      header.crit !== undefined ||
+      header.jku !== undefined ||
+      header.x5u !== undefined ||
+      header.jwk !== undefined
+    ) {
+      throw new UnauthorizedException('Invalid authentication credentials');
+    }
+
+    const config = this.getConfig();
+    if (payload.iss !== config.issuer) {
+      throw new UnauthorizedException('Invalid authentication credentials');
+    }
+    const audienceMatches =
+      payload.aud === config.audience ||
+      (Array.isArray(payload.aud) && payload.aud.includes(config.audience));
+    if (!audienceMatches) {
+      throw new UnauthorizedException('Invalid authentication credentials');
+    }
+
+    const now = Math.floor(Date.now() / 1000);
+    const skew = 30;
+    if (
+      typeof payload.exp !== 'number' ||
+      !Number.isFinite(payload.exp) ||
+      payload.exp <= now - skew ||
+      (payload.nbf !== undefined &&
+        (typeof payload.nbf !== 'number' || !Number.isFinite(payload.nbf) || payload.nbf > now + skew)) ||
+      (payload.iat !== undefined &&
+        (typeof payload.iat !== 'number' || !Number.isFinite(payload.iat) || payload.iat > now + skew)) ||
+      typeof payload.sub !== 'string' ||
+      payload.sub.length === 0 ||
+      payload.sub.length > 200
+    ) {
+      throw new UnauthorizedException('Invalid authentication credentials');
+    }
+
+    let jwks = await this.loadJwks();
+    let jwk = jwks.keys.find((key) => key.kid === header.kid);
+    if (!jwk) {
+      jwks = await this.loadJwks(true);
+      jwk = jwks.keys.find((key) => key.kid === header.kid);
+    }
+    if (
+      !jwk ||
+      jwk.kty !== 'RSA' ||
+      (jwk.use !== undefined && jwk.use !== 'sig') ||
+      (jwk.alg !== undefined && jwk.alg !== 'RS256') ||
+      (jwk.key_ops !== undefined && !jwk.key_ops.includes('verify'))
+    ) {
+      throw new UnauthorizedException('Invalid authentication credentials');
+    }
+
+    let publicKey: KeyObject;
+    try {
+      publicKey = createPublicKey({
+        key: jwk as JsonWebKey,
+        format: 'jwk',
+      });
+    } catch {
+      throw new UnauthorizedException('Invalid authentication credentials');
+    }
+
+    const signingInput = Buffer.from(`${segments[0]}.${segments[1]}`);
+    const signature = Buffer.from(segments[2], 'base64url');
+    if (!verifySignature('RSA-SHA256', signingInput, publicKey, signature)) {
+      throw new UnauthorizedException('Invalid authentication credentials');
+    }
+
+    return {
+      issuer: config.issuer,
+      subject: payload.sub,
+      audience: payload.aud as string | string[],
+      ...(typeof payload.email === 'string' ? { email: payload.email } : {}),
+      ...(typeof payload.name === 'string' ? { displayName: payload.name } : {}),
+    };
+  }
+
+  private getConfig(): { issuer: string; audience: string; jwksUrl: URL } {
+    const issuer = process.env.OIDC_ISSUER?.trim();
+    const audience = process.env.OIDC_AUDIENCE?.trim();
+    const jwksValue = process.env.OIDC_JWKS_URL?.trim();
+    if (!issuer || !audience || !jwksValue) {
+      throw new ServiceUnavailableException('OIDC authentication is not configured');
+    }
+
+    let jwksUrl: URL;
+    try {
+      jwksUrl = new URL(jwksValue);
+    } catch {
+      throw new ServiceUnavailableException('OIDC authentication is not configured');
+    }
+    if (jwksUrl.protocol !== 'https:') {
+      throw new ServiceUnavailableException('OIDC authentication requires an HTTPS JWKS endpoint');
+    }
+    return { issuer, audience, jwksUrl };
+  }
+
+  private async loadJwks(forceRefresh = false): Promise<JwksDocument> {
+    if (!forceRefresh && this.cachedJwks && Date.now() < this.jwksExpiresAt) {
+      return this.cachedJwks;
+    }
+    if (this.jwksRequest) {
+      return this.jwksRequest;
+    }
+
+    const { jwksUrl } = this.getConfig();
+    this.jwksRequest = (async () => {
+      try {
+        const response = await fetch(jwksUrl, { signal: AbortSignal.timeout(3_000) });
+        if (!response.ok) {
+          throw new Error('JWKS endpoint returned an unsuccessful response');
+        }
+        const document = (await response.json()) as JwksDocument;
+        if (!document || !Array.isArray(document.keys) || document.keys.length === 0) {
+          throw new Error('JWKS document is invalid');
+        }
+        this.cachedJwks = document;
+        this.jwksExpiresAt = Date.now() + 5 * 60 * 1000;
+        return document;
+      } catch {
+        throw new ServiceUnavailableException('Identity verification is temporarily unavailable');
+      } finally {
+        this.jwksRequest = undefined;
+      }
+    })();
+    return this.jwksRequest;
+  }
+
+  private decodeJson<T>(segment: string): T {
+    try {
+      return JSON.parse(Buffer.from(segment, 'base64url').toString('utf8')) as T;
+    } catch {
+      throw new UnauthorizedException('Invalid authentication credentials');
+    }
+  }
+}
