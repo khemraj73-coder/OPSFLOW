@@ -45,8 +45,10 @@ An outgoing member can amend a submitted or acknowledged handover by posting `{ 
 |---|---|---|---|
 | POST | `/incidents` | `incidents:manage` | Report an incident |
 | GET | `/incidents` | `incidents:read` | List incidents and corrective actions |
+| GET | `/incidents/:incidentId` | `incidents:read` | Read one incident and its ordered corrective actions |
 | PATCH | `/incidents/:incidentId/status` | `incidents:manage` | Apply incident status transition |
 | POST | `/incidents/:incidentId/corrective-actions` | `incidents:manage` | Assign a corrective action |
+| GET | `/corrective-actions/:actionId` | `incidents:read` | Read one corrective action with a narrow incident summary |
 | PATCH | `/corrective-actions/:actionId/status` | `incidents:manage` | Update corrective action state |
 
 Incident states: `open → investigating | action_required | closed`; `investigating → action_required | resolved | closed`; `action_required → investigating | resolved | closed`; `resolved → investigating | closed`. Closed incidents are terminal in the initial API.
