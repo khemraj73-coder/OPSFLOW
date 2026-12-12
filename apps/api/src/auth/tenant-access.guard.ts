@@ -26,7 +26,11 @@ export class TenantAccessGuard implements CanActivate {
       throw new UnauthorizedException('Authentication is required');
     }
 
-    const organizationId = request.params.organizationId;
+    const organizationParam = request.params.organizationId;
+    const organizationId = Array.isArray(organizationParam)
+      ? organizationParam[0]
+      : organizationParam;
+
     if (!organizationId) {
       throw new BadRequestException('An organization context is required');
     }
@@ -37,13 +41,16 @@ export class TenantAccessGuard implements CanActivate {
         userId: principal.userId,
         status: 'active',
       },
-      include: {
+      select: {
+        id: true,
         roles: {
-          include: {
+          select: {
             role: {
-              include: {
+              select: {
                 permissions: {
-                  include: { permission: true },
+                  select: {
+                    permission: { select: { key: true } },
+                  },
                 },
               },
             },
@@ -56,7 +63,7 @@ export class TenantAccessGuard implements CanActivate {
       throw new ForbiddenException('Active organization membership is required');
     }
 
-    const permissionKeys = [
+    const permissionKeys: string[] = [
       ...new Set(
         membership.roles.flatMap((membershipRole) =>
           membershipRole.role.permissions.map(
