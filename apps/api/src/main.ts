@@ -9,7 +9,7 @@ async function bootstrap() {
   app.setGlobalPrefix('api/v1');
   const allowedOrigins = parseCorsOrigins(process.env.CORS_ORIGINS, process.env.NODE_ENV);
   app.enableCors({
-    origin: (origin, callback) => {
+    origin: (origin: string | undefined, callback: (error: Error | null, allow?: boolean) => void) => {
       if (!origin) return callback(null, false);
       callback(null, allowedOrigins.includes(origin));
     },
