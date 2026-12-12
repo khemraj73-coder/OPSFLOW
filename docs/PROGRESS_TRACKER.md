@@ -28,6 +28,8 @@
 
 ## In progress
 
+- [ ] Finish tenant administration read API regression coverage and documentation; validate current branch against full CI (PR #59).
+
 - [x] Responsive workspace shell: navigation, operational overview, metric placeholders, workflow cards, activity empty state and responsive layouts (PR #26 merged after full CI success).
 - [x] Add a server-only, tenant-scoped API client boundary that requires a verified server session; actual session resolution remains blocked on issue #24 (PR #31).
 - [x] Add regression tests for server-only enforcement, tenant URL binding, expiry, unsafe paths, API errors and missing sessions (PR #43).
