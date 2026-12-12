@@ -151,3 +151,34 @@ Not implemented and production-blocking:
 - Provider outage and key-rotation integration tests against the selected provider; verifier unit tests cover signature, issuer, audience, time, token type and JWKS outage.
 
 Do not describe OPSFLOW as having production authentication until these items are implemented and independently verified.
+
+
+## 9. Service-owner decisions recorded — 13 December 2026
+
+The service owner has approved the following direction:
+
+- **Data residency:** No strict Qatar/GCC-only residency requirement. EU, US and other provider-supported regions may be considered, subject to privacy, contract and customer obligations.
+- **Operating model:** Prefer a fully managed identity service to reduce infrastructure operations and accelerate delivery. Self-hosted Keycloak/ZITADEL is not the default direction.
+
+These approvals narrow the shortlist but do not select a vendor or authorize a production tenant, paid plan or contract.
+
+### Managed-provider evaluation focus
+
+Prioritize managed options with B2B organizations, hosted sign-in, MFA, secure server-side sessions, OIDC/OAuth support, enterprise SSO/SCIM upgrade path, auditability, clear data-processing terms, and pricing that fits the approved budget.
+
+Current evidence to re-check before selection:
+
+- **WorkOS AuthKit:** Strong B2B organization and Next.js-oriented integration story; its public pricing currently advertises User Management free up to 1 million monthly active users, while SSO and Directory Sync are priced per enterprise connection. Confirm custom-domain and session/token integration details.
+- **ZITADEL Cloud:** Managed multi-organization OIDC service; public Pro pricing currently starts at US$100/month and includes 25,000 daily active users. Published regions include EU, US, Switzerland and Australia. Confirm support SLA and token profile.
+- **Auth0:** Mature managed identity platform with organizations, MFA and enterprise options. Published B2B Essentials pricing currently starts at US$150/month at 500 MAUs; confirm required features, environment and support costs.
+
+Public evidence is not a procurement quote. Feature entitlements, prices, data locations and terms can change.
+
+### Remaining approval gates
+
+1. Confirm whether customer-managed SAML/OIDC SSO and SCIM are required in the first release or can be an enterprise-tier follow-up.
+2. Confirm expected monthly active users and maximum monthly identity-provider budget.
+3. Run a staging proof-of-concept against OPSFLOW's current API trust boundary. The existing verifier requires RS256 access tokens with `typ=at+jwt`; if the selected service does not issue that profile, implement a narrow, explicitly configured provider adapter and retain strict issuer, audience, signature, expiry, subject mapping and JWKS validation. Never weaken verification or treat an ID token as an API access token.
+4. Approve a provider ADR after feature, token-profile, privacy, support and cost evidence is complete.
+
+**Current status:** Managed-service operating model approved; provider selection and production authentication remain pending.
