@@ -28,7 +28,7 @@
 - [x] PostgreSQL-backed HTTP E2E workflow for task → handover → acknowledgement → notification/dashboard verification (PR #22).
 - [x] Repository documentation reconciled with delivered M3/M4 work (PR #25; merged after full CI success).
 
-- [x] Record a provisional identity budget and pilot envelope (100–250 MAU; US$50/month identity-only ceiling), with provider pricing caveats and no paid commitment (docs/IDENTITY_PROVIDER_BUDGET.md).
+- [x] Record a provisional identity budget and pilot envelope (100–250 MAU; US$50/month identity-only ceiling), with provider pricing caveats and no paid commitment (PR #77 merged; `docs/IDENTITY_PROVIDER_BUDGET.md`).
 
 ## In progress
 
@@ -77,7 +77,7 @@
 
 ## Security and verification blockers
 
-- Production login remains disabled until issue #24 is complete. Identity provider cannot be chosen responsibly without approved deployment region, data residency, privacy, enterprise SSO and budget requirements.
+- Production login remains disabled until issue #24 is complete. A provisional budget and MAU planning envelope are recorded in PR #77; provider selection still requires confirmation of data-residency/privacy fit, enterprise SSO/SCIM scope and a staging access-token/JWKS proof-of-concept.
 - Existing verifier accepts RS256 access tokens with `typ=at+jwt`; actual provider profile/JWKS rotation must be confirmed.
 - OIDC callback state/nonce/PKCE, secure cookies/server sessions, refresh rotation, logout/revocation, MFA, CSRF, recovery and rate limits remain.
 - Do not place access or refresh tokens in browser localStorage/sessionStorage or introduce a development authentication bypass.
@@ -87,7 +87,7 @@
 
 ## Next execution sequence
 
-1. Complete production authentication decisions and OIDC/session lifecycle in issue #24; keep protected data disconnected until this is verified.
+1. Complete the remaining identity decisions and provider-neutral OIDC/session lifecycle in issue #24; evaluate WorkOS AuthKit first in staging, without a paid commitment, and keep protected data disconnected until the token profile and security lifecycle are verified.
 2. Build live task, handover, incident and notification screens against the delivered tenant-scoped API contracts.
 3. Add browser E2E for the complete authenticated workflow, including revision lineage and acknowledgement.
 4. Verify clean-clone local startup, migration and app startup on a developer machine.
