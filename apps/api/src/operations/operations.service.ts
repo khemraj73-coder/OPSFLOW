@@ -40,11 +40,11 @@ export class OperationsService {
       assignedToMembershipId?: string;
     },
   ) {
-    if (input.assignedToMembershipId) {
-      await this.requireActiveMembership(tenant.organizationId, input.assignedToMembershipId);
-    }
-
     return this.prisma.$transaction(async (tx) => {
+      await this.assertActorMembership(tx, tenant);
+      if (input.assignedToMembershipId) {
+        await this.requireActiveMembership(tx, tenant.organizationId, input.assignedToMembershipId);
+      }
       const item = await tx.workItem.create({
         data: {
           organizationId: tenant.organizationId,
@@ -114,6 +114,7 @@ export class OperationsService {
     expectedVersion: number,
   ) {
     return this.prisma.$transaction(async (tx) => {
+      await this.assertActorMembership(tx, tenant);
       const item = await tx.workItem.findFirst({
         where: { id: workItemId, organizationId: tenant.organizationId },
       });
@@ -155,6 +156,7 @@ export class OperationsService {
     body: string,
   ) {
     return this.prisma.$transaction(async (tx) => {
+      await this.assertActorMembership(tx, tenant);
       const item = await tx.workItem.findFirst({
         where: { id: workItemId, organizationId: tenant.organizationId },
         select: { id: true },
@@ -188,10 +190,11 @@ export class OperationsService {
     tenant: TenantContext,
     input: { title: string; summary?: string; incomingMembershipId?: string },
   ) {
-    if (input.incomingMembershipId) {
-      await this.requireActiveMembership(tenant.organizationId, input.incomingMembershipId);
-    }
     return this.prisma.$transaction(async (tx) => {
+      await this.assertActorMembership(tx, tenant);
+      if (input.incomingMembershipId) {
+        await this.requireActiveMembership(tx, tenant.organizationId, input.incomingMembershipId);
+      }
       const handover = await tx.handover.create({
         data: {
           organizationId: tenant.organizationId,
@@ -214,8 +217,9 @@ export class OperationsService {
     handoverId: string,
     input: { workItemId: string; ownerMembershipId: string; exceptionDescription?: string },
   ) {
-    await this.requireActiveMembership(tenant.organizationId, input.ownerMembershipId);
     return this.prisma.$transaction(async (tx) => {
+      await this.assertActorMembership(tx, tenant);
+      await this.requireActiveMembership(tx, tenant.organizationId, input.ownerMembershipId);
       const handover = await tx.handover.findFirst({
         where: { id: handoverId, organizationId: tenant.organizationId },
         select: { id: true, status: true },
@@ -251,6 +255,7 @@ export class OperationsService {
 
   async submitHandover(tenant: TenantContext, handoverId: string) {
     return this.prisma.$transaction(async (tx) => {
+      await this.assertActorMembership(tx, tenant);
       const handover = await tx.handover.findFirst({
         where: {
           id: handoverId,
@@ -283,6 +288,7 @@ export class OperationsService {
     acknowledgements: Array<{ itemId: string; status: string; note?: string }>,
   ) {
     return this.prisma.$transaction(async (tx) => {
+      await this.assertActorMembership(tx, tenant);
       const handover = await tx.handover.findFirst({
         where: {
           id: handoverId,
@@ -327,12 +333,49 @@ export class OperationsService {
     });
   }
 
+  async listHandovers(tenant: TenantContext, status?: string) {
+    return this.prisma.handover.findMany({
+      where: {
+        organizationId: tenant.organizationId,
+        ...(status ? { status } : {}),
+      },
+      orderBy: { createdAt: 'desc' },
+      take: 100,
+      include: { items: true },
+    });
+  }
+
+  private async assertActorMembership(
+    tx: Prisma.TransactionClient,
+    tenant: TenantContext,
+  ): Promise<void> {
+    const membership = await tx.membership.findFirst({
+      where: {
+        id: tenant.membershipId,
+        organizationId: tenant.organizationId,
+        userId: tenant.userId,
+        status: 'active',
+        user: { is: { status: 'active' } },
+      },
+      select: { id: true },
+    });
+    if (!membership) {
+      throw new ForbiddenException('An active organization membership is required');
+    }
+  }
+
   private async requireActiveMembership(
+    tx: Prisma.TransactionClient,
     organizationId: string,
     membershipId: string,
   ): Promise<void> {
-    const membership = await this.prisma.membership.findFirst({
-      where: { id: membershipId, organizationId, status: 'active' },
+    const membership = await tx.membership.findFirst({
+      where: {
+        id: membershipId,
+        organizationId,
+        status: 'active',
+        user: { is: { status: 'active' } },
+      },
       select: { id: true },
     });
     if (!membership) {
