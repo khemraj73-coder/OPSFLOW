@@ -128,7 +128,13 @@ export class OperationsController {
     if (typeof version !== 'number' || !Number.isInteger(version) || version < 1) {
       throw new BadRequestException('version must be a positive integer');
     }
-    return this.operations.transitionWorkItem(tenant, workItemId, status, version);
+    return this.operations.transitionWorkItem(
+      tenant,
+      workItemId,
+      status,
+      version,
+      optionalString(body, 'reason', 2_000),
+    );
   }
 
   @Post('tasks/:workItemId/comments')
