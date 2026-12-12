@@ -1,0 +1,73 @@
+# OPSFLOW — Initial Operations API Reference
+
+All routes use `/api/v1/organizations/:organizationId`. The organization path value is only a lookup request; the API resolves the caller's active membership and permissions before services access tenant data.
+
+## Work items
+
+| Method | Route | Permission | Purpose |
+|---|---|---|---|
+| POST | `/tasks` | `tasks:manage` | Create a work item |
+| GET | `/tasks` | `tasks:read` | List tenant work items |
+| GET | `/tasks/:workItemId` | `tasks:read` | Read task, comments and activity |
+| POST | `/tasks/:workItemId/assign` | `tasks:manage` | Assign/reassign active tenant member with expected version |
+| POST | `/tasks/:workItemId/transitions` | `tasks:manage` | Apply allowlisted status transition |
+| POST | `/tasks/:workItemId/comments` | `tasks:manage` | Append a comment |
+
+Task states:
+- `open → assigned | cancelled`
+- `assigned → in_progress | blocked | ready_for_handover | cancelled`
+- `in_progress → blocked | ready_for_handover | closed`
+- `blocked → in_progress | cancelled`
+- `ready_for_handover → in_progress | closed`
+- `closed` and `cancelled` are terminal.
+
+Blocking requires a reason. Status and assignment changes use optimistic `version` checks and append activity plus audit records in the same transaction.
+
+## Digital handover
+
+| Method | Route | Permission | Purpose |
+|---|---|---|---|
+| POST | `/handovers` | `handover:manage` | Create draft with outgoing and incoming members |
+| GET | `/handovers` | `handover:read` | List tenant handovers |
+| GET | `/handovers/:handoverId` | `handover:read` | Read handover and item snapshots |
+| POST | `/handovers/:handoverId/items` | `handover:manage` | Add a work item snapshot to a draft |
+| POST | `/handovers/:handoverId/submit` | `handover:manage` | Submit as the assigned outgoing member |
+| POST | `/handovers/:handoverId/acknowledge` | `handover:manage` | Acknowledge every item as the assigned incoming member |
+
+Handover states in the initial API are `draft → submitted → acknowledged`. Items can only be added to a draft. Submission requires at least one item. Acknowledgement must provide exactly one valid response (`accepted`, `needs_clarification`, `not_accepted`) for every item. Amend/reopen and immutable version history are follow-up requirements before M4 is complete.
+
+## Incidents and corrective actions
+
+| Method | Route | Permission | Purpose |
+|---|---|---|---|
+| POST | `/incidents` | `incidents:manage` | Report an incident |
+| GET | `/incidents` | `incidents:read` | List incidents and corrective actions |
+| PATCH | `/incidents/:incidentId/status` | `incidents:manage` | Apply incident status transition |
+| POST | `/incidents/:incidentId/corrective-actions` | `incidents:manage` | Assign a corrective action |
+| PATCH | `/corrective-actions/:actionId/status` | `incidents:manage` | Update corrective action state |
+
+Incident states: `open → investigating | action_required | closed`; `investigating → action_required | resolved | closed`; `action_required → investigating | resolved | closed`; `resolved → investigating | closed`. Closed incidents are terminal in the initial API.
+
+Corrective action states: `open → in_progress | cancelled`; `in_progress → completed | cancelled`. Completed and cancelled are terminal.
+
+## Notifications and dashboard
+
+| Method | Route | Permission | Purpose |
+|---|---|---|---|
+| GET | `/notifications` | `notifications:read` | Read notifications for current membership |
+| POST | `/notifications/:notificationId/read` | `notifications:read` | Mark own notification as read |
+| GET | `/dashboard/operations` | `dashboard:read` | Read organization-filtered operational counts |
+
+In-app notifications are created transactionally for task assignment, handover submission/acknowledgement, corrective action assignment and incident status updates. Email, push and scheduled reminders are not implemented.
+
+The dashboard returns current counts for open/overdue work, submitted handovers awaiting acknowledgement, open incidents, overdue corrective actions and unread notifications.
+
+## Security invariants
+
+- Controllers use `TenantAccessGuard` and explicit permission metadata.
+- Service methods use server-resolved `TenantContext`; no body-supplied organization ID is trusted.
+- Foreign keys bind operational rows and membership references to the same organization.
+- Mutations recheck active actor/assignee membership in their transaction.
+- Collections and detail reads filter by `organizationId`; notifications additionally filter by `recipientMembershipId`.
+- Audit events are written transactionally for business mutations.
+- The API does not yet provide a complete login/session product; see `docs/IDENTITY_PROVIDER_SELECTION.md`.
