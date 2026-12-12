@@ -33,6 +33,7 @@
 - [ ] Implement live incident and corrective-action screens.
 - [x] Add dedicated notification center preview route.
 - [x] Consolidate overview and module pages on a shared responsive shell with accessible active navigation.
+- [x] Extend CI smoke tests to request all four module routes and verify unknown module paths return 404.
 - [ ] Implement live notification inbox and read-state controls.
 - [x] Persist tenant-scoped immutable snapshots for handover submission and acknowledgement; expose ordered revision history (PR #27 merged after full CI success).
 - [x] Create reasoned successor handovers for amendments; preserve source records, copy item snapshots, notify the incoming owner and require the successor's normal acknowledgement (PR #28 merged after full CI success).
