@@ -94,6 +94,27 @@ export class OperationsController {
     });
   }
 
+
+  @Post('tasks/:workItemId/assign')
+  @RequirePermissions('tasks:manage')
+  assignWorkItem(
+    @CurrentTenant() tenant: TenantContext,
+    @Param('workItemId') workItemId: string,
+    @Body() rawBody: unknown,
+  ) {
+    const body = asRecord(rawBody);
+    const version = body.version;
+    if (typeof version !== 'number' || !Number.isInteger(version) || version < 1) {
+      throw new BadRequestException('version must be a positive integer');
+    }
+    return this.operations.assignWorkItem(
+      tenant,
+      workItemId,
+      requiredString(body, 'assignedToMembershipId', 64),
+      version,
+    );
+  }
+
   @Post('tasks/:workItemId/transitions')
   @RequirePermissions('tasks:manage')
   transitionWorkItem(
@@ -135,7 +156,7 @@ export class OperationsController {
     return this.operations.createHandover(tenant, {
       title: requiredString(body, 'title'),
       summary: optionalString(body, 'summary', 10_000),
-      incomingMembershipId: optionalString(body, 'incomingMembershipId', 64),
+      incomingMembershipId: requiredString(body, 'incomingMembershipId', 64),
     });
   }
 
