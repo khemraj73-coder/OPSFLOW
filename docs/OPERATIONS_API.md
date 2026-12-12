@@ -2,6 +2,21 @@
 
 All routes use `/api/v1/organizations/:organizationId`. The organization path value is only a lookup request; the API resolves the caller's active membership and permissions before services access tenant data.
 
+## Organization administration
+
+| Method | Route | Permission | Purpose |
+|---|---|---|---|
+| GET | `/members` | `members:read` | List tenant memberships with minimal user and role summaries |
+| GET | `/roles` | `roles:read` | List tenant roles and assigned permission descriptions |
+| GET | `/permissions` | `roles:read` | Read the application-owned permission catalog |
+| POST | `/members/:membershipId/roles/:roleId` | `roles:manage` | Assign an existing same-tenant role to a membership |
+| PUT | `/roles/:roleId/permissions` | `roles:manage` | Replace a role's permission composition |
+| PATCH | `/members/:membershipId/status` | `members:manage` | Activate, suspend or remove a membership |
+
+Member lists accept `status` (`active`, `suspended`, `removed`), `limit` (1–100; default 50) and `offset` (0–10,000; default 0). Role lists accept `limit` and `offset` with the same bounds. Member results contain membership ID/status/creation time, minimal user ID/email/display name/account status and assigned role names. Role results include permission keys and descriptions. Collections are organization-filtered and deterministically ordered. The permission catalog is application-owned; organizations may compose roles from known keys but cannot create new permission capabilities.
+
+Role assignment and permission replacement validate all target records against the active organization. Membership status changes are tenant-scoped. Mutations write audit events transactionally. These routes require the trusted server-side principal and active tenant membership; they do not enable production login by themselves.
+
 ## Work items
 
 | Method | Route | Permission | Purpose |
