@@ -3,6 +3,7 @@
 Notable project changes are recorded here. This is an engineering changelog, not a complete commit history.
 
 ## Unreleased
+- Added bounded offset pagination and deterministic ordering to task, handover, incident and notification list APIs.
 - CI now uses read-only repository permissions, frozen lockfile installs and concurrency cancellation; automated lockfile write-back has been removed.
 
 ### Web workspace
