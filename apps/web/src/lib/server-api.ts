@@ -22,13 +22,14 @@ export class AuthenticationRequiredError extends Error {
 }
 
 export class OrganizationApiError extends Error {
-  constructor(
-    message: string,
-    readonly status: number,
-    readonly responseBody?: unknown,
-  ) {
+  readonly status: number;
+  readonly responseBody?: unknown;
+
+  constructor(message: string, status: number, responseBody?: unknown) {
     super(message);
     this.name = 'OrganizationApiError';
+    this.status = status;
+    this.responseBody = responseBody;
   }
 }
 
