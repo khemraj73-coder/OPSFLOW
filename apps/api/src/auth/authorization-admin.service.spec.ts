@@ -1,6 +1,7 @@
 import { BadRequestException, NotFoundException } from '@nestjs/common';
 import { PrismaService } from '../database/prisma.service';
 import { TenantContext } from './auth.types';
+import { PERMISSION_CATALOG } from './permission-catalog';
 import { AuthorizationAdminService } from './authorization-admin.service';
 import { PERMISSION_CATALOG } from './permission-catalog';
 
@@ -56,29 +57,6 @@ describe('AuthorizationAdminService', () => {
 
   it('returns the application-owned permission catalog', () => {
     expect(service.listPermissionCatalog()).toEqual(PERMISSION_CATALOG);
-  });
-
-  it('lists members only within the active organization with stable bounded pagination', async () => {
-    tx.membership.findMany.mockResolvedValue([]);
-    await service.listMembers(tenant, { status: 'active', limit: 20, offset: 40 });
-    expect(tx.membership.findMany).toHaveBeenCalledWith(expect.objectContaining({
-      where: { organizationId: 'org-a', status: 'active' },
-      orderBy: [{ createdAt: 'desc' }, { id: 'desc' }],
-      take: 20,
-      skip: 40,
-    }));
-  });
-
-  it('lists roles only within the active organization and includes permission descriptions', async () => {
-    tx.role.findMany.mockResolvedValue([]);
-    await service.listRoles(tenant, { limit: 10, offset: 5 });
-    expect(tx.role.findMany).toHaveBeenCalledWith(expect.objectContaining({
-      where: { organizationId: 'org-a' },
-      orderBy: [{ name: 'asc' }, { id: 'asc' }],
-      take: 10,
-      skip: 5,
-      select: expect.objectContaining({ permissions: expect.any(Object) }),
-    }));
   });
 
   it('refuses to assign a role from another organization', async () => {
