@@ -14,6 +14,50 @@ const VALID_MEMBERSHIP_STATUSES = new Set(['active', 'suspended', 'removed']);
 export class AuthorizationAdminService {
   constructor(private readonly prisma: PrismaService) {}
 
+  listMembers(
+    tenant: TenantContext,
+    filters: { status?: string; limit?: number; offset?: number } = {},
+  ) {
+    return this.prisma.membership.findMany({
+      where: {
+        organizationId: tenant.organizationId,
+        ...(filters.status ? { status: filters.status } : {}),
+      },
+      select: {
+        id: true,
+        status: true,
+        createdAt: true,
+        user: { select: { id: true, email: true, displayName: true, status: true } },
+        roles: { select: { role: { select: { id: true, name: true } } } },
+      },
+      orderBy: [{ createdAt: 'desc' }, { id: 'desc' }],
+      take: Math.min(Math.max(filters.limit ?? 50, 1), 100),
+      skip: Math.min(Math.max(filters.offset ?? 0, 0), 10_000),
+    });
+  }
+
+  listRoles(tenant: TenantContext, filters: { limit?: number; offset?: number } = {}) {
+    return this.prisma.role.findMany({
+      where: { organizationId: tenant.organizationId },
+      select: {
+        id: true,
+        name: true,
+        description: true,
+        createdAt: true,
+        permissions: {
+          select: { permission: { select: { key: true, description: true } } },
+        },
+      },
+      orderBy: [{ name: 'asc' }, { id: 'asc' }],
+      take: Math.min(Math.max(filters.limit ?? 50, 1), 100),
+      skip: Math.min(Math.max(filters.offset ?? 0, 0), 10_000),
+    });
+  }
+
+  listPermissionCatalog() {
+    return PERMISSION_CATALOG;
+  }
+
   async seedPermissionCatalog(): Promise<number> {
     for (const permission of PERMISSION_CATALOG) {
       await this.prisma.permission.upsert({
