@@ -1,6 +1,5 @@
 import { Prisma } from '@prisma/client';
-import { ConflictException } from '@nestjs/common';
-import { BadRequestException, NotFoundException } from '@nestjs/common';
+import { BadRequestException, ConflictException, NotFoundException } from '@nestjs/common';
 import { PrismaService } from '../database/prisma.service';
 import { TenantContext } from './auth.types';
 import { AuthorizationAdminService } from './authorization-admin.service';
