@@ -9,7 +9,7 @@ Use established authentication standards/provider. Plan MFA for privileged accou
 Deny by default. Enforce permissions in API/domain layers. Scope object queries to verified organization membership. Separate platform and tenant administration. Check access for attachments, exports, reports and background jobs. Test horizontal and vertical privilege escalation.
 
 ## Tenant isolation
-Resolve tenant context from verified membership. Never trust client organization IDs alone. Use composite constraints where possible. Consider PostgreSQL RLS as defense in depth. Automate cross-tenant tests for every module.
+Resolve tenant context from verified membership. Never trust client organization IDs alone. Use composite constraints where possible. Consider PostgreSQL RLS as defense in depth. Automate cross-tenant tests for every module. The API tenant-access guard requires a verified internal principal, resolves an active membership for the organization path parameter, derives permission keys from assigned roles and denies by default. Route handlers must opt in with the guard; health endpoints remain public liveness/readiness probes.
 
 ## Application protection
 Validate inputs, encode outputs, use parameterized queries, protect against CSRF/XSS/SSRF/injection/IDOR. Configure TLS, security headers, CORS allowlists and request limits. Patch dependencies. Scan dependencies and images. Validate uploads, scan malware and use private storage with short-lived signed URLs.
