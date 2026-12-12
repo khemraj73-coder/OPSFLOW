@@ -1,4 +1,5 @@
-import { BadRequestException, NotFoundException } from '@nestjs/common';
+import { Prisma } from '@prisma/client';
+import { BadRequestException, ConflictException, NotFoundException } from '@nestjs/common';
 import { PrismaService } from '../database/prisma.service';
 import { TenantContext } from './auth.types';
 import { AuthorizationAdminService } from './authorization-admin.service';
@@ -13,7 +14,7 @@ describe('AuthorizationAdminService', () => {
   };
   const tx = {
     membership: { findFirst: jest.fn(), findMany: jest.fn(), update: jest.fn() },
-    role: { findFirst: jest.fn(), findMany: jest.fn() },
+    role: { findFirst: jest.fn(), findMany: jest.fn(), create: jest.fn() },
     membershipRole: { findUnique: jest.fn(), create: jest.fn() },
     permission: { findMany: jest.fn(), upsert: jest.fn() },
     rolePermission: { deleteMany: jest.fn(), createMany: jest.fn() },
@@ -140,5 +141,58 @@ describe('AuthorizationAdminService', () => {
         }),
       }),
     );
+  });
+
+  it('creates a tenant role and writes its audit event transactionally', async () => {
+    tx.role.create.mockResolvedValue({
+      id: 'role-new',
+      name: 'Shift Lead',
+      description: 'Operations supervisor',
+      createdAt: new Date('2026-12-12T00:00:00.000Z'),
+    });
+    tx.auditEvent.create.mockResolvedValue({});
+
+    await service.createRole(tenant, {
+      name: ' Shift Lead ',
+      description: ' Operations supervisor ',
+    });
+
+    expect(tx.role.create).toHaveBeenCalledWith({
+      data: {
+        organizationId: 'org-a',
+        name: 'Shift Lead',
+        description: 'Operations supervisor',
+      },
+      select: { id: true, name: true, description: true, createdAt: true },
+    });
+    expect(tx.auditEvent.create).toHaveBeenCalledWith(
+      expect.objectContaining({
+        data: expect.objectContaining({
+          organizationId: 'org-a',
+          actorUserId: 'admin-user',
+          action: 'role.created',
+          targetType: 'role',
+          targetId: 'role-new',
+          metadata: { name: 'Shift Lead' },
+        }),
+      }),
+    );
+  });
+
+  it('rejects invalid role names and descriptions before opening a transaction', async () => {
+    await expect(service.createRole(tenant, { name: '   ' })).rejects.toBeInstanceOf(BadRequestException);
+    await expect(service.createRole(tenant, { name: 'x'.repeat(81) })).rejects.toBeInstanceOf(BadRequestException);
+    await expect(service.createRole(tenant, { name: 'Valid', description: 'x'.repeat(256) })).rejects.toBeInstanceOf(BadRequestException);
+    expect(prisma.$transaction).not.toHaveBeenCalled();
+  });
+
+  it('returns a conflict when a role name already exists in the tenant', async () => {
+    const duplicate = new Prisma.PrismaClientKnownRequestError('Unique constraint failed', {
+      code: 'P2002',
+      clientVersion: 'test',
+    });
+    (prisma.$transaction as jest.Mock).mockRejectedValue(duplicate);
+
+    await expect(service.createRole(tenant, { name: 'Shift Lead' })).rejects.toBeInstanceOf(ConflictException);
   });
 });
