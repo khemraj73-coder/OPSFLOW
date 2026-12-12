@@ -338,6 +338,17 @@ describe('Operations end-to-end HTTP workflow', () => {
     ]);
     expect(amendmentDetail.revisions.map((revision) => revision.revisionNumber)).toEqual([1, 2, 3]);
 
+    const immutableRevision = await prisma.handoverRevision.findFirstOrThrow({
+      where: { handoverId: amendment.id, organizationId },
+      orderBy: { revisionNumber: 'asc' },
+    });
+    await expect(
+      prisma.handoverRevision.update({
+        where: { id: immutableRevision.id },
+        data: { reason: 'Attempted rewrite' },
+      }),
+    ).rejects.toThrow('handover revision records are immutable');
+
     const incomingNotificationsResponse = await callApi(
       '/notifications?unreadOnly=true',
       'incoming',
