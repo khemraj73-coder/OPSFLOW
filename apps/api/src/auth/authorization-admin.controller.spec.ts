@@ -16,12 +16,33 @@ describe('AuthorizationAdminController', () => {
     assignRoleToMembership: jest.fn().mockResolvedValue({ assigned: true }),
     setRolePermissions: jest.fn().mockResolvedValue({ permissionKeys: ['tasks:read'] }),
     updateMembershipStatus: jest.fn().mockResolvedValue({ status: 'suspended' }),
+    listAuditEvents: jest.fn().mockResolvedValue([]),
   };
   const controller = new AuthorizationAdminController(
     service as unknown as AuthorizationAdminService,
   );
 
   beforeEach(() => jest.clearAllMocks());
+
+  it('passes tenant-scoped filters to audit event listing', async () => {
+    await controller.listAuditEvents(tenant, 'work_item.created', 'work_item', 'item-a', '25', '50');
+    expect(service.listAuditEvents).toHaveBeenCalledWith(tenant, {
+      action: 'work_item.created',
+      targetType: 'work_item',
+      targetId: 'item-a',
+      limit: 25,
+      offset: 50,
+    });
+  });
+
+  it('rejects invalid audit pagination and overlong filters', () => {
+    expect(() => controller.listAuditEvents(tenant, undefined, undefined, undefined, '101')).toThrow(
+      'limit must be an integer between 1 and 100',
+    );
+    expect(() => controller.listAuditEvents(tenant, 'x'.repeat(121))).toThrow(
+      'action must not exceed 120 characters',
+    );
+  });
 
   it('applies the tenant access guard to every administrative route', () => {
     expect(Reflect.getMetadata(GUARDS_METADATA, AuthorizationAdminController)).toContain(
@@ -33,6 +54,7 @@ describe('AuthorizationAdminController', () => {
     ['assignRole', 'roles:manage'],
     ['setRolePermissions', 'roles:manage'],
     ['updateMembershipStatus', 'members:manage'],
+    ['listAuditEvents', 'audit:read'],
   ] as const)('requires %s permission', (method, permission) => {
     expect(
       Reflect.getMetadata(
