@@ -18,5 +18,8 @@ The page intentionally displays em dashes and explicit no-live-data messaging. I
 - Add Playwright browser E2E after the secure sign-in/session lifecycle exists.
 - Keep tenant metrics data-backed and scoped to the active organization.
 
+## Server-side API boundary
+The web app now includes `src/lib/server-api.ts`, a server-only, tenant-scoped API client. It accepts only a verified `ServerSession` supplied by a future authentication adapter, checks expiry, binds every request to the session organization, requires HTTPS outside localhost development, disables caching/redirects/credentials, and attaches the access token only to the server-side request. It does not read browser storage or invent a cookie/session format. A real session resolver remains blocked on issue #24.
+
 ## Routes planned
 The current implementation uses in-page workflow anchors as the shell foundation. Dedicated task, handover, incident and notification routes are added alongside their authenticated data integration.
