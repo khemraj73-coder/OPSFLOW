@@ -55,6 +55,10 @@
 - [ ] Add browser UI for viewing version lineage and initiating amendments.
 - [ ] Browser E2E after secure session lifecycle is available.
 
+## Pilot readiness evidence
+
+- [x] Add an evidence-based pilot readiness checklist covering product scope, identity/security, live workflows, browser verification, operations/recovery and go/no-go gates (`docs/PILOT_READINESS_CHECKLIST.md`). This is a checklist only; no pilot gate is claimed complete.
+
 ## Milestone status
 
 | Milestone | Status | Evidence / remaining |
