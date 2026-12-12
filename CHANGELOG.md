@@ -4,16 +4,23 @@ Notable project changes are recorded here. This is an engineering changelog, not
 
 ## Unreleased
 
-### Added
-- Protected tenant directory endpoints for sites, departments and locations.
-- Controller-level tenant authorization guard and explicit permission policy on each directory route.
-- Controller tests covering guard metadata, route permission policies and server-resolved tenant context propagation.
-- Authorization documentation for the protected directory endpoints and their current authentication limitation.
+### Documentation
+- Reconciled the README and development roadmap with the merged tenant authorization and operations API work.
+- Clarified that M4 backend APIs are delivered while responsive UI, handover revisions, browser E2E and pilot validation remain open.
+- Clarified that the RS256 access-token verifier is an authentication foundation, not a complete production login/session lifecycle.
+
+### Delivered foundation
+- Tenant-safe task/work-item APIs with assignment, controlled status transitions, comments and activity history.
+- Digital handover APIs with draft creation, item snapshots, submission and per-item acknowledgement.
+- Incident and corrective-action APIs with controlled status transitions.
+- Tenant-scoped in-app notifications and notification read state.
+- Data-backed operations dashboard counts.
+- PostgreSQL-backed HTTP E2E workflow covering task ownership and updates through handover acknowledgement and dashboard/notification verification.
 
 ### Security
-- Tenant directory reads require a server-resolved TenantContext and remain organization-scoped in the service layer.
 - No development authentication bypass or shared credential was introduced.
-- Real identity-provider verification and request-principal attachment remain unimplemented production blockers.
+- Production login remains disabled until identity-provider selection and the complete OIDC/session lifecycle in issue #24 are implemented and reviewed.
+- No production deployment, compliance certification or pilot validation is claimed.
 
 ## Previously delivered
 - TypeScript monorepo, Next.js web shell, NestJS API and GitHub Actions CI.
