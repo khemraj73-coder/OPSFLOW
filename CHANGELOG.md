@@ -6,8 +6,7 @@ Notable project changes are recorded here. This is an engineering changelog, not
 - Hardened API/web HTTP responses with exact-origin CORS allowlisting, baseline security headers, production HSTS and no-store API responses (PR #44).
 - Added regression tests for the server-only tenant API client boundary, including organization binding, session expiry, path validation, errors and unauthenticated access (PR #43).
 - Added bounded offset pagination and deterministic ordering to task, handover, incident and notification list APIs (PR #42).
-- Added exact-origin CORS allowlisting, baseline API/web security headers, no-store API responses and runtime loading of optional local environment configuration.
-- Added bounded offset pagination and deterministic ordering to task, handover, incident and notification list APIs.
+- Added tenant-safe `q` search filters to task, handover, incident and notification lists, with query length validation and membership/organization predicates retained.
 - CI now uses read-only repository permissions, frozen lockfile installs and concurrency cancellation; automated lockfile write-back has been removed.
 
 ### Web workspace
