@@ -16,6 +16,7 @@ describe('AuthorizationAdminController', () => {
     listMembers: jest.fn().mockResolvedValue([]),
     listRoles: jest.fn().mockResolvedValue([]),
     listPermissionCatalog: jest.fn().mockReturnValue([]),
+    createRole: jest.fn().mockResolvedValue({ id: 'role-new', name: 'Shift Lead' }),
     assignRoleToMembership: jest.fn().mockResolvedValue({ assigned: true }),
     setRolePermissions: jest.fn().mockResolvedValue({ permissionKeys: ['tasks:read'] }),
     updateMembershipStatus: jest.fn().mockResolvedValue({ status: 'suspended' }),
@@ -33,6 +34,7 @@ describe('AuthorizationAdminController', () => {
   });
 
   it.each([
+    ['createRole', 'roles:manage'],
     ['assignRole', 'roles:manage'],
     ['setRolePermissions', 'roles:manage'],
     ['updateMembershipStatus', 'members:manage'],
@@ -115,5 +117,15 @@ describe('AuthorizationAdminController', () => {
       'member-a',
       'suspended',
     );
+  });
+
+  it('validates and forwards tenant role creation payloads', async () => {
+    await controller.createRole(tenant, { name: ' Shift Lead ', description: ' Operations supervisor ' });
+    expect(service.createRole).toHaveBeenCalledWith(tenant, {
+      name: ' Shift Lead ',
+      description: ' Operations supervisor ',
+    });
+    expect(() => controller.createRole(tenant, { name: 42 })).toThrow('name must be a non-empty string');
+    expect(() => controller.createRole(tenant, { name: 'Valid', description: 42 })).toThrow('description must be a string');
   });
 });
