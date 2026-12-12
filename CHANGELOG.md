@@ -3,6 +3,7 @@
 Notable project changes are recorded here. This is an engineering changelog, not a complete commit history.
 
 ## Unreleased
+- Added an `audit:read` permission and tenant-scoped, paginated audit event list endpoint with exact action/target filters and authorization tests.
 - Hardened API/web HTTP responses with exact-origin CORS allowlisting, baseline security headers, production HSTS and no-store API responses (PR #44).
 - Added regression tests for the server-only tenant API client boundary, including organization binding, session expiry, path validation, errors and unauthenticated access (PR #43).
 - Added bounded offset pagination and deterministic ordering to task, handover, incident and notification list APIs (PR #42).
