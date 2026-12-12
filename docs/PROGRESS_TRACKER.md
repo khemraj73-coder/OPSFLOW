@@ -17,6 +17,7 @@
 - [x] Provider-neutral RS256 `typ=at+jwt` verifier and principal middleware (PR #17).
 - [x] Tenant-safe task, assignment, status transition, comment and activity APIs (PR #20).
 - [x] Bounded offset pagination and deterministic ordering for task, handover, incident and notification list APIs (PR #42).
+- [x] Tenant-safe `q` search across task, handover, incident and notification lists, with trimmed 100-character limits and parameterized case-insensitive filters (PR #45).
 - [x] Digital handover draft, item snapshots, submit and per-item acknowledgement APIs (PR #20).
 - [x] Incident, corrective-action, in-app notification and dashboard count APIs (PR #21).
 - [x] Tenant-scoped incident and corrective-action detail read APIs with narrow parent summary and PostgreSQL HTTP E2E coverage (PR #36 merged after full CI success).
@@ -28,8 +29,9 @@
 
 - [x] Responsive workspace shell: navigation, operational overview, metric placeholders, workflow cards, activity empty state and responsive layouts (PR #26 merged after full CI success).
 - [x] Add a server-only, tenant-scoped API client boundary that requires a verified server session; actual session resolution remains blocked on issue #24 (PR #31).
-- [x] Add regression tests for server-only enforcement, tenant URL binding, expiry, unsafe paths, API errors and missing sessions (PR #43).
+- [x] Add native Node regression tests for the server-only API boundary: tenant URL binding, expiry, unsafe paths, API errors and missing sessions (PR #43).
 - [ ] Connect dashboard metrics to protected API through a secure server-side session.
+- [x] Add API-side search query validation and tenant-scoped search for operational list views.
 - [x] Add dedicated task module preview route and navigation; protected data/actions remain gated on secure sessions.
 - [ ] Implement live task list/detail/create/update screens and permission-aware actions.
 - [x] Add dedicated handover module preview route with version/amendment capability outline.
