@@ -16,11 +16,11 @@ describe('Incident, notification and dashboard HTTP authorization', () => {
 
   const prismaMock = {
     membership: { findFirst: membershipFindFirst },
-    incident: { create: incidentCreate, findMany: incidentFindMany, count },
+    incident: { create: incidentCreate, findMany: incidentFindMany, findFirst: jest.fn(), count },
     notification: { findMany: notificationFindMany, count },
     workItem: { count },
     handover: { count },
-    correctiveAction: { count },
+    correctiveAction: { findFirst: jest.fn(), count },
     auditEvent: { create: auditEventCreate },
     $transaction: jest.fn(),
   };
@@ -130,6 +130,29 @@ describe('Incident, notification and dashboard HTTP authorization', () => {
       }),
     );
     expect(auditEventCreate).toHaveBeenCalled();
+  });
+
+  it('denies incident and corrective-action detail reads without incidents:read', async () => {
+    const base = (await app.getUrl()) + '/api/v1/organizations/organization-a';
+    const incidentResponse = await fetch(base + '/incidents/incident-a', { headers: { 'x-test-principal': 'user-a' } });
+    const actionResponse = await fetch(base + '/corrective-actions/action-a', { headers: { 'x-test-principal': 'user-a' } });
+    expect(incidentResponse.status).toBe(403);
+    expect(actionResponse.status).toBe(403);
+    expect(prismaMock.incident.findFirst).not.toHaveBeenCalled();
+    expect(prismaMock.correctiveAction.findFirst).not.toHaveBeenCalled();
+  });
+
+  it('scopes authorized incident and corrective-action detail reads to the active organization', async () => {
+    membershipFindFirst.mockResolvedValue({ id: 'membership-a', roles: [{ role: { permissions: [{ permission: { key: 'incidents:read' } }] } }] });
+    (prismaMock.incident.findFirst as jest.Mock).mockResolvedValue({ id: 'incident-a', organizationId: 'organization-a', correctiveActions: [] });
+    (prismaMock.correctiveAction.findFirst as jest.Mock).mockResolvedValue({ id: 'action-a', organizationId: 'organization-a', incident: { id: 'incident-a', reference: 'IN-123', title: 'Equipment issue', status: 'open', severity: 'high' } });
+    const base = (await app.getUrl()) + '/api/v1/organizations/organization-a';
+    const incidentResponse = await fetch(base + '/incidents/incident-a', { headers: { 'x-test-principal': 'user-a' } });
+    const actionResponse = await fetch(base + '/corrective-actions/action-a', { headers: { 'x-test-principal': 'user-a' } });
+    expect(incidentResponse.status).toBe(200);
+    expect(actionResponse.status).toBe(200);
+    expect(prismaMock.incident.findFirst).toHaveBeenCalledWith(expect.objectContaining({ where: { id: 'incident-a', organizationId: 'organization-a' } }));
+    expect(prismaMock.correctiveAction.findFirst).toHaveBeenCalledWith(expect.objectContaining({ where: { id: 'action-a', organizationId: 'organization-a' } }));
   });
 
   it('returns notifications only for the current tenant membership', async () => {
