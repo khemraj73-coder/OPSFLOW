@@ -36,6 +36,47 @@ Evaluate at least two viable providers using evidence, not brand familiarity. Sc
 
 A provider must pass the security and privacy gates regardless of weighted score. Record the decision, rejected alternatives, assumptions, owner and review date in a new ADR before implementation.
 
+## 2A. Initial provider shortlist and regional fit
+
+**Research snapshot:** 12 December 2026. Pricing, service regions and feature entitlements change; re-check the linked vendor pages and obtain written contractual confirmation before procurement. This shortlist is evidence for a decision, not a provider selection.
+
+| Option | Hosting and data location | B2B capabilities | Published pricing snapshot | Main trade-off |
+|---|---|---|---|---|
+| **Auth0** | Public cloud regions listed by Auth0 include US, UK, Europe, Australia, Japan and Canada. Auth0 describes Private Cloud deployments in 60+ regions, including UAE; private deployment is an enterprise add-on. | Organizations, enterprise SSO, SCIM, MFA, delegated administration and audit-log streaming. | Free plan lists up to 25,000 MAUs. Auth0's FAQ lists B2B Essentials from US$150/month and Professional from US$800/month at 500 MAUs; enterprise/private deployment is custom. | Strong B2B feature set and a possible UAE private-cloud route, but regional private deployment and full data-residency scope require a sales/contract review and likely higher cost. |
+| **ZITADEL Cloud / Self-hosted** | Cloud pricing lists EU, US, Switzerland and Australia data-residency choices. Self-hosted can be deployed in an infrastructure region selected by OPSFLOW. | Multi-organization model, OIDC, SAML, MFA/passkeys, identity brokering and audit trail. | Cloud pricing lists Free with 100 daily active users and Pro at US$100/month with 25,000 daily active users included; enterprise cloud/self-hosted is custom. | Attractive standards-based B2B option and self-hosting flexibility. The managed Cloud region list does not currently list Qatar or UAE; self-hosting transfers operations, backup and availability responsibility to OPSFLOW. |
+| **WorkOS AuthKit** | WorkOS's published security review says AuthKit customer data is stored in AWS us-east-1, with backups replicated to us-west-2. | Hosted sign-in, sessions, MFA, organizations, SAML/OIDC SSO, SCIM and customer self-service setup. | AuthKit lists up to 1 million MAUs free; enterprise SSO and Directory Sync connections are separately charged. The pricing page lists per-connection rates. | Very strong B2B integration experience and low entry price, but the currently published US storage/backup locations may not satisfy Qatar/GCC residency requirements. Obtain a DPA and regional commitment before considering it. |
+| **Keycloak (self-hosted)** | Run in a cloud region or data center selected and operated by OPSFLOW. | Standards-based OIDC, OAuth 2.0 and SAML; supports federation with external identity providers. | Open-source software has no per-MAU SaaS subscription; infrastructure, operations, support and security maintenance are OPSFLOW costs. | Maximum hosting control and portability, but OPSFLOW must operate high availability, upgrades, patching, backups, monitoring, abuse protection and recovery. |
+
+Official references:
+- Auth0 [pricing](https://auth0.com/pricing), [cloud deployment and regions](https://auth0.com/platform/cloud-deployment), and [B2B FAQ](https://auth0.com/faq).
+- ZITADEL [pricing and data residency](https://zitadel.com/pricing), [deployment options](https://zitadel.com/docs), and [features](https://zitadel.com/features).
+- WorkOS [AuthKit environments and pricing](https://workos.com/docs/authkit/environments), [pricing](https://workos.com/pricing), and [published data storage/security review](https://workos.com/blog/workos-security-review).
+- Keycloak [protocol overview](https://www.keycloak.org/securing-apps/overview) and [production/deployment guides](https://www.keycloak.org/guides.html).
+
+### Qatar/GCC residency decision
+
+If OPSFLOW customer identity data, authentication profiles, audit logs or backups must remain in Qatar/GCC, do not assume a provider's general "regional hosting" statement is sufficient. Confirm the exact region, backup/replica locations, support access, telemetry/log locations, subprocessors, deletion timelines and contractual commitments.
+
+Based on the currently published information:
+- Auth0 Private Cloud lists UAE among its possible deployment regions, but the actual tenant region and scope must be confirmed contractually.
+- ZITADEL Cloud lists EU, US, Switzerland and Australia; self-hosting is the route to a customer-selected Qatar/GCC region.
+- WorkOS currently documents US primary storage and US backup replication, so it should be treated as unsuitable if strict local residency is mandatory unless WorkOS confirms a compliant alternative in writing.
+- Keycloak can be hosted in a selected region, but the operational responsibility remains with OPSFLOW.
+
+### Mandatory access-token compatibility gate
+
+The existing OPSFLOW verifier requires an RS256 access token with `typ=at+jwt`, exact issuer/audience, trusted JWKS and a stable `iss|sub` mapping. Do **not** assume that a provider's default access token uses this exact profile. During a staging proof-of-concept, obtain a real access token and verify its header, issuer, audience, scopes, lifetime, JWKS rotation and revocation behavior. If the provider uses a different documented profile, implement and test an explicit provider adapter/profile; never accept an ID token as an API access token or weaken verification to accept arbitrary JWTs.
+
+### Decisions required before implementation
+
+1. **Data residency:** Must all identity data and backups remain in Qatar/GCC, or are named regions such as UAE, EU or US contractually acceptable?
+2. **Operating model:** Is a fully managed identity service required, or can OPSFLOW operate Keycloak/ZITADEL in its own infrastructure?
+3. **Enterprise requirements:** Are customer-managed SAML/OIDC SSO and SCIM provisioning required in the first release, or can they be a later enterprise tier?
+4. **Scale and budget:** What are the expected active users and maximum monthly identity-provider budget, including enterprise connections and support?
+5. **Ownership:** Who will own provider billing, production tenant configuration, security notices and break-glass administration?
+
+No vendor is selected by this document. The implementation remains blocked until the service owner approves the hosting/data-residency model and a provider passes the token-profile proof-of-concept.
+
 ## 3. Required trust boundary
 
 The provider adapter is the only component allowed to interpret provider tokens. It must return verified claims; decoded-but-unverified JWT payloads are never trusted.
