@@ -39,20 +39,22 @@ Record these values before go-live; do not infer them from development defaults.
 
 Use a trusted PostgreSQL client version compatible with the deployed PostgreSQL major version. Run backup jobs from a restricted host or managed backup service with access to the database and encrypted backup destination.
 
+Use a dedicated `BACKUP_DATABASE_URL` in standard PostgreSQL/libpq URI format, supplied by the secrets manager. It must not contain Prisma-only query parameters such as `?schema=public`; keep the normal Prisma `DATABASE_URL` separate.
+
 Example manual logical backup:
 
 ```bash
 set -euo pipefail
 umask 077
 
-: "${DATABASE_URL:?DATABASE_URL must be supplied by the secrets manager}"
+: "${BACKUP_DATABASE_URL:?BACKUP_DATABASE_URL must be supplied by the secrets manager}"
 backup_dir="${BACKUP_WORK_DIR:-/var/backups/opsflow}"
 mkdir -p "$backup_dir"
 
 timestamp="$(date -u +%Y%m%dT%H%M%SZ)"
 backup_file="$backup_dir/opsflow-$timestamp.dump"
 
-pg_dump "$DATABASE_URL" \
+pg_dump "$BACKUP_DATABASE_URL" \
   --format=custom \
   --no-owner \
   --no-acl \
