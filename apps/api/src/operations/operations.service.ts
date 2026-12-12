@@ -107,6 +107,62 @@ export class OperationsService {
     });
   }
 
+
+  async assignWorkItem(
+    tenant: TenantContext,
+    workItemId: string,
+    assignedToMembershipId: string,
+    expectedVersion: number,
+  ) {
+    return this.prisma.$transaction(async (tx) => {
+      await this.assertActorMembership(tx, tenant);
+      await this.requireActiveMembership(tx, tenant.organizationId, assignedToMembershipId);
+      const item = await tx.workItem.findFirst({
+        where: { id: workItemId, organizationId: tenant.organizationId },
+      });
+      if (!item) throw new NotFoundException('Work item was not found');
+      if (item.version !== expectedVersion) {
+        throw new BadRequestException('Work item changed; refresh and retry');
+      }
+      if (['closed', 'cancelled'].includes(item.status)) {
+        throw new BadRequestException('A closed or cancelled work item cannot be assigned');
+      }
+      const updateResult = await tx.workItem.updateMany({
+        where: {
+          id: item.id,
+          organizationId: tenant.organizationId,
+          version: expectedVersion,
+          status: item.status,
+        },
+        data: {
+          assignedToMembershipId,
+          status: item.status === 'open' ? 'assigned' : item.status,
+          version: { increment: 1 },
+        },
+      });
+      if (updateResult.count !== 1) {
+        throw new BadRequestException('Work item changed; refresh and retry');
+      }
+      const updated = await tx.workItem.findFirstOrThrow({
+        where: { id: item.id, organizationId: tenant.organizationId },
+      });
+      await tx.workItemActivity.create({
+        data: {
+          organizationId: tenant.organizationId,
+          workItemId: item.id,
+          actorMembershipId: tenant.membershipId,
+          action: 'work_item.assigned',
+          metadata: { from: item.assignedToMembershipId, to: assignedToMembershipId },
+        },
+      });
+      await this.writeAudit(tx, tenant, 'work_item.assigned', 'work_item', item.id, {
+        from: item.assignedToMembershipId,
+        to: assignedToMembershipId,
+      });
+      return updated;
+    });
+  }
+
   async transitionWorkItem(
     tenant: TenantContext,
     workItemId: string,
@@ -129,9 +185,20 @@ export class OperationsService {
         throw new BadRequestException('Assign an owner before moving the item to assigned');
       }
 
-      const updated = await tx.workItem.update({
-        where: { id: item.id },
+      const updateResult = await tx.workItem.updateMany({
+        where: {
+          id: item.id,
+          organizationId: tenant.organizationId,
+          version: expectedVersion,
+          status: item.status,
+        },
         data: { status: nextStatus, version: { increment: 1 } },
+      });
+      if (updateResult.count !== 1) {
+        throw new BadRequestException('Work item changed; refresh and retry');
+      }
+      const updated = await tx.workItem.findFirstOrThrow({
+        where: { id: item.id, organizationId: tenant.organizationId },
       });
       await tx.workItemActivity.create({
         data: {
@@ -188,13 +255,11 @@ export class OperationsService {
 
   async createHandover(
     tenant: TenantContext,
-    input: { title: string; summary?: string; incomingMembershipId?: string },
+    input: { title: string; summary?: string; incomingMembershipId: string },
   ) {
     return this.prisma.$transaction(async (tx) => {
       await this.assertActorMembership(tx, tenant);
-      if (input.incomingMembershipId) {
-        await this.requireActiveMembership(tx, tenant.organizationId, input.incomingMembershipId);
-      }
+      await this.requireActiveMembership(tx, tenant.organizationId, input.incomingMembershipId);
       const handover = await tx.handover.create({
         data: {
           organizationId: tenant.organizationId,
@@ -271,9 +336,20 @@ export class OperationsService {
       if (handover.items.length === 0) {
         throw new BadRequestException('A handover must contain at least one item');
       }
-      const submitted = await tx.handover.update({
-        where: { id: handover.id },
+      const submitResult = await tx.handover.updateMany({
+        where: {
+          id: handover.id,
+          organizationId: tenant.organizationId,
+          status: 'draft',
+          version: handover.version,
+        },
         data: { status: 'submitted', submittedAt: new Date(), version: { increment: 1 } },
+      });
+      if (submitResult.count !== 1) {
+        throw new BadRequestException('Handover changed; refresh and retry');
+      }
+      const submitted = await tx.handover.findFirstOrThrow({
+        where: { id: handover.id, organizationId: tenant.organizationId },
       });
       await this.writeAudit(tx, tenant, 'handover.submitted', 'handover', handover.id, {
         itemCount: handover.items.length,
@@ -312,6 +388,19 @@ export class OperationsService {
         throw new BadRequestException('Provide exactly one valid acknowledgement for every handover item');
       }
 
+      const acknowledgementResult = await tx.handover.updateMany({
+        where: {
+          id: handover.id,
+          organizationId: tenant.organizationId,
+          status: 'submitted',
+          version: handover.version,
+        },
+        data: { status: 'acknowledged', acknowledgedAt: new Date(), version: { increment: 1 } },
+      });
+      if (acknowledgementResult.count !== 1) {
+        throw new BadRequestException('Handover changed; refresh and retry');
+      }
+
       for (const acknowledgement of acknowledgements) {
         await tx.handoverItem.update({
           where: { id: acknowledgement.itemId },
@@ -322,9 +411,8 @@ export class OperationsService {
           },
         });
       }
-      const acknowledged = await tx.handover.update({
-        where: { id: handover.id },
-        data: { status: 'acknowledged', acknowledgedAt: new Date(), version: { increment: 1 } },
+      const acknowledged = await tx.handover.findFirstOrThrow({
+        where: { id: handover.id, organizationId: tenant.organizationId },
       });
       await this.writeAudit(tx, tenant, 'handover.acknowledged', 'handover', handover.id, {
         itemCount: acknowledgements.length,
