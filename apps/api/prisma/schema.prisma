@@ -1,0 +1,152 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model Organization {
+  id          String       @id @default(uuid()) @db.Uuid
+  name        String       @db.VarChar(160)
+  slug        String       @unique @db.VarChar(80)
+  status      String       @default("active") @db.VarChar(24)
+  timezone    String       @default("UTC") @db.VarChar(64)
+  createdAt   DateTime     @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt   DateTime     @updatedAt @map("updated_at") @db.Timestamptz(6)
+  memberships Membership[]
+  roles       Role[]
+  sites       Site[]
+  departments Department[]
+  locations   Location[]
+
+  @@map("organizations")
+}
+
+model User {
+  id          String       @id @default(uuid()) @db.Uuid
+  email       String       @unique @db.VarChar(320)
+  displayName String       @map("display_name") @db.VarChar(160)
+  authSubject String?      @unique @map("auth_subject") @db.VarChar(255)
+  status      String       @default("active") @db.VarChar(24)
+  createdAt   DateTime     @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt   DateTime     @updatedAt @map("updated_at") @db.Timestamptz(6)
+  memberships Membership[]
+
+  @@map("users")
+}
+
+model Membership {
+  id             String           @id @default(uuid()) @db.Uuid
+  organizationId String           @map("organization_id") @db.Uuid
+  userId         String           @map("user_id") @db.Uuid
+  status         String           @default("active") @db.VarChar(24)
+  createdAt      DateTime         @default(now()) @map("created_at") @db.Timestamptz(6)
+  organization   Organization     @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  user           User             @relation(fields: [userId], references: [id], onDelete: Cascade)
+  roles          MembershipRole[]
+
+  @@unique([organizationId, userId])
+  @@unique([id, organizationId])
+  @@index([userId, status])
+  @@map("organization_memberships")
+}
+
+model Role {
+  id             String           @id @default(uuid()) @db.Uuid
+  organizationId String           @map("organization_id") @db.Uuid
+  name           String           @db.VarChar(80)
+  description    String?          @db.VarChar(255)
+  createdAt      DateTime         @default(now()) @map("created_at") @db.Timestamptz(6)
+  organization   Organization     @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  permissions    RolePermission[]
+  memberships    MembershipRole[]
+
+  @@unique([organizationId, name])
+  @@unique([id, organizationId])
+  @@map("roles")
+}
+
+model Permission {
+  id          String           @id @default(uuid()) @db.Uuid
+  key         String           @unique @db.VarChar(120)
+  description String?          @db.VarChar(255)
+  roles       RolePermission[]
+
+  @@map("permissions")
+}
+
+model RolePermission {
+  organizationId String       @map("organization_id") @db.Uuid
+  roleId         String       @map("role_id") @db.Uuid
+  permissionId   String       @map("permission_id") @db.Uuid
+  role           Role         @relation(fields: [roleId, organizationId], references: [id, organizationId], onDelete: Cascade)
+  permission     Permission  @relation(fields: [permissionId], references: [id], onDelete: Cascade)
+
+  @@id([roleId, permissionId])
+  @@index([organizationId])
+  @@map("role_permissions")
+}
+
+model MembershipRole {
+  organizationId String     @map("organization_id") @db.Uuid
+  membershipId   String     @map("membership_id") @db.Uuid
+  roleId         String     @map("role_id") @db.Uuid
+  membership     Membership @relation(fields: [membershipId, organizationId], references: [id, organizationId], onDelete: Cascade)
+  role           Role       @relation(fields: [roleId, organizationId], references: [id, organizationId], onDelete: Cascade)
+
+  @@id([membershipId, roleId])
+  @@index([organizationId])
+  @@map("membership_roles")
+}
+
+model Site {
+  id             String       @id @default(uuid()) @db.Uuid
+  organizationId String       @map("organization_id") @db.Uuid
+  name           String       @db.VarChar(160)
+  code           String       @db.VarChar(40)
+  timezone       String       @default("UTC") @db.VarChar(64)
+  status         String       @default("active") @db.VarChar(24)
+  organization   Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  departments    Department[]
+  locations      Location[]
+
+  @@unique([organizationId, code])
+  @@unique([id, organizationId])
+  @@map("sites")
+}
+
+model Department {
+  id             String       @id @default(uuid()) @db.Uuid
+  organizationId String       @map("organization_id") @db.Uuid
+  siteId         String?      @map("site_id") @db.Uuid
+  name           String       @db.VarChar(160)
+  code           String       @db.VarChar(40)
+  organization   Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  site           Site?        @relation(fields: [siteId, organizationId], references: [id, organizationId], onDelete: Restrict)
+  locations      Location[]
+
+  @@unique([organizationId, code])
+  @@unique([id, organizationId])
+  @@index([siteId, organizationId])
+  @@map("departments")
+}
+
+model Location {
+  id             String       @id @default(uuid()) @db.Uuid
+  organizationId String       @map("organization_id") @db.Uuid
+  siteId         String       @map("site_id") @db.Uuid
+  departmentId   String?      @map("department_id") @db.Uuid
+  name           String       @db.VarChar(160)
+  code           String       @db.VarChar(40)
+  organization   Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  site           Site         @relation(fields: [siteId, organizationId], references: [id, organizationId], onDelete: Restrict)
+  department     Department?  @relation(fields: [departmentId, organizationId], references: [id, organizationId], onDelete: Restrict)
+
+  @@unique([organizationId, code])
+  @@unique([id, organizationId])
+  @@index([siteId, organizationId])
+  @@index([departmentId, organizationId])
+  @@map("locations")
+}
