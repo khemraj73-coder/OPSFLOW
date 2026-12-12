@@ -17,7 +17,9 @@ Notable project changes are recorded here. This is an engineering changelog, not
 ### Digital handover history
 - Added tenant-scoped immutable JSONB snapshots for handover submission and acknowledgement.
 - Exposed ordered revision history on handover detail; snapshot writes share the state-transition transaction.
-- Explicit amendment/reopen commands and database-level append-only enforcement remain in progress.
+- Added reasoned successor handovers for amendments, preserving the source record and its revisions.
+- The incoming owner is notified; the successor must complete the normal submit/acknowledge lifecycle.
+- Added a database trigger that rejects revision-row updates; retention cascades remain policy-controlled.
 
 ### Delivered operations API foundation
 - Tenant-safe task/work-item APIs with assignment, controlled status transitions, comments and activity history.
