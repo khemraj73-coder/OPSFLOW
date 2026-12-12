@@ -79,4 +79,27 @@ describe('IncidentController', () => {
       }),
     ).toThrow('severity must be low, medium, high or critical');
   });
+
+  it('validates and forwards incident and notification list pagination', () => {
+    controller.listIncidents(tenant, 'open', 'high', '25', '50');
+    expect(service.listIncidents).toHaveBeenCalledWith(tenant, {
+      status: 'open',
+      severity: 'high',
+      limit: 25,
+      offset: 50,
+    });
+
+    controller.listNotifications(tenant, 'true', '10', '30');
+    expect(service.listNotifications).toHaveBeenCalledWith(tenant, {
+      unreadOnly: true,
+      limit: 10,
+      offset: 30,
+    });
+  });
+
+  it.each(['-1', '1.5', '10001', 'invalid'])('rejects invalid list offsets (%s)', (offset) => {
+    expect(() => controller.listIncidents(tenant, undefined, undefined, undefined, offset)).toThrow(
+      'offset must be an integer between 0 and 10000',
+    );
+  });
 });

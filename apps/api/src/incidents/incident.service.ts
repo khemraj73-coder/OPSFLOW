@@ -83,7 +83,7 @@ export class IncidentService {
 
   async listIncidents(
     tenant: TenantContext,
-    filters: { status?: string; severity?: string; limit?: number },
+    filters: { status?: string; severity?: string; limit?: number; offset?: number },
   ) {
     return this.prisma.incident.findMany({
       where: {
@@ -91,8 +91,9 @@ export class IncidentService {
         ...(filters.status ? { status: filters.status } : {}),
         ...(filters.severity ? { severity: filters.severity } : {}),
       },
-      orderBy: { reportedAt: 'desc' },
+      orderBy: [{ reportedAt: 'desc' }, { id: 'desc' }],
       take: Math.min(Math.max(filters.limit ?? 50, 1), 100),
+      skip: Math.min(Math.max(filters.offset ?? 0, 0), 10_000),
       include: { correctiveActions: true },
     });
   }
@@ -268,7 +269,7 @@ export class IncidentService {
 
   async listNotifications(
     tenant: TenantContext,
-    filters: { unreadOnly?: boolean; limit?: number },
+    filters: { unreadOnly?: boolean; limit?: number; offset?: number },
   ) {
     return this.prisma.notification.findMany({
       where: {
@@ -276,8 +277,9 @@ export class IncidentService {
         recipientMembershipId: tenant.membershipId,
         ...(filters.unreadOnly ? { readAt: null } : {}),
       },
-      orderBy: { createdAt: 'desc' },
+      orderBy: [{ createdAt: 'desc' }, { id: 'desc' }],
       take: Math.min(Math.max(filters.limit ?? 50, 1), 100),
+      skip: Math.min(Math.max(filters.offset ?? 0, 0), 10_000),
     });
   }
 

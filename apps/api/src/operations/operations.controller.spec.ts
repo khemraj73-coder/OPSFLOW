@@ -67,4 +67,23 @@ describe('OperationsController', () => {
       'incomingMembershipId',
     );
   });
+
+  it('validates and forwards task and handover list pagination', () => {
+    controller.listWorkItems(tenant, undefined, undefined, '25', '50');
+    expect(operations.listWorkItems).toHaveBeenCalledWith(tenant, {
+      status: undefined,
+      assignedToMembershipId: undefined,
+      limit: 25,
+      offset: 50,
+    });
+
+    controller.listHandovers(tenant, 'submitted', '40', '80');
+    expect(operations.listHandovers).toHaveBeenCalledWith(tenant, 'submitted', 40, 80);
+  });
+
+  it.each(['-1', '1.5', '10001', 'invalid'])('rejects invalid list offsets (%s)', (offset) => {
+    expect(() => controller.listWorkItems(tenant, undefined, undefined, undefined, offset)).toThrow(
+      'offset must be an integer between 0 and 10000',
+    );
+  });
 });

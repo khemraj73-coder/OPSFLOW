@@ -40,8 +40,8 @@ describe('OperationsService', () => {
   let tx: ReturnType<typeof makeTransaction>;
   let prisma: {
     $transaction: jest.Mock;
-    workItem: { findFirst: jest.Mock };
-    handover: { findFirst: jest.Mock };
+    workItem: { findFirst: jest.Mock; findMany: jest.Mock };
+    handover: { findFirst: jest.Mock; findMany: jest.Mock };
   };
   let service: OperationsService;
 
@@ -50,8 +50,8 @@ describe('OperationsService', () => {
     tx.membership.findFirst.mockResolvedValue({ id: 'membership-a' });
     prisma = {
       $transaction: jest.fn((callback: (client: typeof tx) => unknown) => callback(tx)),
-      workItem: { findFirst: jest.fn() },
-      handover: { findFirst: jest.fn() },
+      workItem: { findFirst: jest.fn(), findMany: jest.fn().mockResolvedValue([]) },
+      handover: { findFirst: jest.fn(), findMany: jest.fn().mockResolvedValue([]) },
     };
     service = new OperationsService(prisma as unknown as PrismaService);
   });
@@ -453,4 +453,28 @@ describe('OperationsService', () => {
     );
   });
 
+
+  it('applies tenant-scoped stable pagination to work item lists', async () => {
+    await service.listWorkItems(tenant, { limit: 25, offset: 50 });
+    expect(prisma.workItem.findMany).toHaveBeenCalledWith(
+      expect.objectContaining({
+        where: { organizationId: 'org-a' },
+        orderBy: [{ dueAt: 'asc' }, { createdAt: 'desc' }, { id: 'asc' }],
+        take: 25,
+        skip: 50,
+      }),
+    );
+  });
+
+  it('applies tenant-scoped pagination to handover lists', async () => {
+    await service.listHandovers(tenant, 'submitted', 40, 80);
+    expect(prisma.handover.findMany).toHaveBeenCalledWith(
+      expect.objectContaining({
+        where: { organizationId: 'org-a', status: 'submitted' },
+        orderBy: [{ createdAt: 'desc' }, { id: 'desc' }],
+        take: 40,
+        skip: 80,
+      }),
+    );
+  });
 });
