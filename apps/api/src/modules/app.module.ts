@@ -10,6 +10,7 @@ import { HealthController } from './health.controller';
 @Module({
   imports: [DatabaseModule, AuthModule, TenantModule],
   controllers: [HealthController, TenantDirectoryController, AuthorizationAdminController],
+  providers: [AuthenticationMiddleware],
 })
 export class AppModule implements NestModule {
   configure(consumer: MiddlewareConsumer): void {
