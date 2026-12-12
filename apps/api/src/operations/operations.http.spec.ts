@@ -10,6 +10,8 @@ describe('Operations HTTP authorization', () => {
   const membershipFindFirst = jest.fn();
   const workItemCreate = jest.fn();
   const workItemFindMany = jest.fn();
+  const workItemFindFirst = jest.fn();
+  const handoverFindFirst = jest.fn();
   const workItemActivityCreate = jest.fn();
   const auditEventCreate = jest.fn();
   const handoverCreate = jest.fn();
@@ -19,10 +21,11 @@ describe('Operations HTTP authorization', () => {
     workItem: {
       create: workItemCreate,
       findMany: workItemFindMany,
+      findFirst: workItemFindFirst,
     },
     workItemActivity: { create: workItemActivityCreate },
     auditEvent: { create: auditEventCreate },
-    handover: { create: handoverCreate },
+    handover: { create: handoverCreate, findFirst: handoverFindFirst },
     $transaction: jest.fn(),
   };
 
@@ -72,6 +75,8 @@ describe('Operations HTTP authorization', () => {
       status: 'open',
     });
     workItemFindMany.mockResolvedValue([]);
+    workItemFindFirst.mockResolvedValue({ id: 'task-a', organizationId: 'organization-a', comments: [], activities: [] });
+    handoverFindFirst.mockResolvedValue({ id: 'handover-a', organizationId: 'organization-a', items: [] });
     workItemActivityCreate.mockResolvedValue({});
     auditEventCreate.mockResolvedValue({});
   });
@@ -147,4 +152,43 @@ describe('Operations HTTP authorization', () => {
       }),
     );
   });
+
+  it('returns task details only from the requested tenant', async () => {
+    membershipFindFirst.mockResolvedValue({
+      id: 'membership-a',
+      roles: [{ role: { permissions: [{ permission: { key: 'tasks:read' } }] } }],
+    });
+
+    const response = await fetch(
+      `${await app.getUrl()}/api/v1/organizations/organization-a/tasks/task-a`,
+      { headers: { 'x-test-principal': 'user-a' } },
+    );
+
+    expect(response.status).toBe(200);
+    expect(workItemFindFirst).toHaveBeenCalledWith(
+      expect.objectContaining({
+        where: { id: 'task-a', organizationId: 'organization-a' },
+      }),
+    );
+  });
+
+  it('returns handover details only from the requested tenant', async () => {
+    membershipFindFirst.mockResolvedValue({
+      id: 'membership-a',
+      roles: [{ role: { permissions: [{ permission: { key: 'handover:read' } }] } }],
+    });
+
+    const response = await fetch(
+      `${await app.getUrl()}/api/v1/organizations/organization-a/handovers/handover-a`,
+      { headers: { 'x-test-principal': 'user-a' } },
+    );
+
+    expect(response.status).toBe(200);
+    expect(handoverFindFirst).toHaveBeenCalledWith(
+      expect.objectContaining({
+        where: { id: 'handover-a', organizationId: 'organization-a' },
+      }),
+    );
+  });
+
 });

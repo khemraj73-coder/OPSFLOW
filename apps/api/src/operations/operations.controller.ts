@@ -95,6 +95,16 @@ export class OperationsController {
   }
 
 
+
+  @Get('tasks/:workItemId')
+  @RequirePermissions('tasks:read')
+  getWorkItem(
+    @CurrentTenant() tenant: TenantContext,
+    @Param('workItemId') workItemId: string,
+  ) {
+    return this.operations.getWorkItem(tenant, workItemId);
+  }
+
   @Post('tasks/:workItemId/assign')
   @RequirePermissions('tasks:manage')
   assignWorkItem(
@@ -173,6 +183,16 @@ export class OperationsController {
     @Query('status') status?: string,
   ) {
     return this.operations.listHandovers(tenant, status);
+  }
+
+
+  @Get('handovers/:handoverId')
+  @RequirePermissions('handover:read')
+  getHandover(
+    @CurrentTenant() tenant: TenantContext,
+    @Param('handoverId') handoverId: string,
+  ) {
+    return this.operations.getHandover(tenant, handoverId);
   }
 
   @Post('handovers/:handoverId/items')

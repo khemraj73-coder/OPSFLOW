@@ -71,18 +71,6 @@ export class OperationsService {
           },
         });
       }
-      if (input.assignedToMembershipId && input.assignedToMembershipId !== tenant.membershipId) {
-        await tx.notification.create({
-          data: {
-            organizationId: tenant.organizationId,
-            recipientMembershipId: input.assignedToMembershipId,
-            type: 'work_item.assigned',
-            title: 'Work item assigned',
-            body: item.title,
-            metadata: { workItemId: item.id, reference: item.reference },
-          },
-        });
-      }
       await tx.workItemActivity.create({
         data: {
           organizationId: tenant.organizationId,
@@ -132,6 +120,38 @@ export class OperationsService {
   }
 
 
+
+  async getWorkItem(tenant: TenantContext, workItemId: string) {
+    const item = await this.prisma.workItem.findFirst({
+      where: { id: workItemId, organizationId: tenant.organizationId },
+      include: {
+        comments: {
+          orderBy: { createdAt: 'asc' },
+          take: 100,
+          select: {
+            id: true,
+            authorMembershipId: true,
+            body: true,
+            createdAt: true,
+          },
+        },
+        activities: {
+          orderBy: { createdAt: 'asc' },
+          take: 100,
+          select: {
+            id: true,
+            actorMembershipId: true,
+            action: true,
+            metadata: true,
+            createdAt: true,
+          },
+        },
+      },
+    });
+    if (!item) throw new NotFoundException('Work item was not found');
+    return item;
+  }
+
   async assignWorkItem(
     tenant: TenantContext,
     workItemId: string,
@@ -170,18 +190,6 @@ export class OperationsService {
       const updated = await tx.workItem.findFirstOrThrow({
         where: { id: item.id, organizationId: tenant.organizationId },
       });
-      if (assignedToMembershipId !== tenant.membershipId) {
-        await tx.notification.create({
-          data: {
-            organizationId: tenant.organizationId,
-            recipientMembershipId: assignedToMembershipId,
-            type: 'work_item.assigned',
-            title: 'Work item assigned',
-            body: item.title,
-            metadata: { workItemId: item.id, reference: item.reference },
-          },
-        });
-      }
       if (assignedToMembershipId !== tenant.membershipId) {
         await tx.notification.create({
           data: {
@@ -431,18 +439,6 @@ export class OperationsService {
           },
         });
       }
-      if (handover.incomingMembershipId && handover.incomingMembershipId !== tenant.membershipId) {
-        await tx.notification.create({
-          data: {
-            organizationId: tenant.organizationId,
-            recipientMembershipId: handover.incomingMembershipId,
-            type: 'handover.acknowledgement_requested',
-            title: 'Handover awaiting acknowledgement',
-            body: handover.title,
-            metadata: { handoverId: handover.id, reference: handover.reference },
-          },
-        });
-      }
       await this.writeAudit(tx, tenant, 'handover.submitted', 'handover', handover.id, {
         itemCount: handover.items.length,
       });
@@ -524,6 +520,20 @@ export class OperationsService {
       });
       return acknowledged;
     });
+  }
+
+
+  async getHandover(tenant: TenantContext, handoverId: string) {
+    const handover = await this.prisma.handover.findFirst({
+      where: { id: handoverId, organizationId: tenant.organizationId },
+      include: {
+        items: {
+          orderBy: { createdAt: 'asc' },
+        },
+      },
+    });
+    if (!handover) throw new NotFoundException('Handover was not found');
+    return handover;
   }
 
   async listHandovers(tenant: TenantContext, status?: string) {

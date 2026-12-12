@@ -34,7 +34,11 @@ describe('OperationsService', () => {
   });
 
   let tx: ReturnType<typeof makeTransaction>;
-  let prisma: { $transaction: jest.Mock };
+  let prisma: {
+    $transaction: jest.Mock;
+    workItem: { findFirst: jest.Mock };
+    handover: { findFirst: jest.Mock };
+  };
   let service: OperationsService;
 
   beforeEach(() => {
@@ -42,6 +46,8 @@ describe('OperationsService', () => {
     tx.membership.findFirst.mockResolvedValue({ id: 'membership-a' });
     prisma = {
       $transaction: jest.fn((callback: (client: typeof tx) => unknown) => callback(tx)),
+      workItem: { findFirst: jest.fn() },
+      handover: { findFirst: jest.fn() },
     };
     service = new OperationsService(prisma as unknown as PrismaService);
   });
@@ -200,6 +206,7 @@ describe('OperationsService', () => {
       }),
     );
     expect(tx.auditEvent.create).toHaveBeenCalled();
+    expect(tx.notification.create).toHaveBeenCalledTimes(1);
   });
 
   it('submits a draft handover only after it has at least one item', async () => {
@@ -207,6 +214,9 @@ describe('OperationsService', () => {
       id: 'handover-a',
       status: 'draft',
       version: 1,
+      incomingMembershipId: 'membership-b',
+      title: 'Morning handover',
+      reference: 'HO-123',
       items: [{ id: 'handover-item-a' }],
     });
     tx.handover.updateMany.mockResolvedValue({ count: 1 });
@@ -229,6 +239,7 @@ describe('OperationsService', () => {
       }),
     );
     expect(tx.auditEvent.create).toHaveBeenCalled();
+    expect(tx.notification.create).toHaveBeenCalledTimes(1);
   });
 
   it('acknowledges all items atomically for the assigned incoming member', async () => {
@@ -236,6 +247,9 @@ describe('OperationsService', () => {
       id: 'handover-a',
       status: 'submitted',
       version: 2,
+      outgoingMembershipId: 'membership-b',
+      title: 'Morning handover',
+      reference: 'HO-123',
       items: [{ id: 'item-a' }],
     });
     tx.handover.updateMany.mockResolvedValue({ count: 1 });
@@ -266,6 +280,67 @@ describe('OperationsService', () => {
       }),
     );
     expect(tx.auditEvent.create).toHaveBeenCalled();
+  });
+
+
+  it('returns task details and activity only from the current tenant', async () => {
+    const item = { id: 'task-a', organizationId: 'org-a', comments: [], activities: [] };
+    prisma.workItem.findFirst.mockResolvedValue(item);
+
+    await expect(service.getWorkItem(tenant, 'task-a')).resolves.toEqual(item);
+
+    expect(prisma.workItem.findFirst).toHaveBeenCalledWith(
+      expect.objectContaining({
+        where: { id: 'task-a', organizationId: 'org-a' },
+        include: expect.objectContaining({
+          comments: expect.any(Object),
+          activities: expect.any(Object),
+        }),
+      }),
+    );
+  });
+
+  it('returns handover details only from the current tenant', async () => {
+    const handover = { id: 'handover-a', organizationId: 'org-a', items: [] };
+    prisma.handover.findFirst.mockResolvedValue(handover);
+
+    await expect(service.getHandover(tenant, 'handover-a')).resolves.toEqual(handover);
+
+    expect(prisma.handover.findFirst).toHaveBeenCalledWith(
+      expect.objectContaining({
+        where: { id: 'handover-a', organizationId: 'org-a' },
+        include: { items: { orderBy: { createdAt: 'asc' } } },
+      }),
+    );
+  });
+
+
+  it('creates exactly one assignment notification for a newly assigned task', async () => {
+    tx.membership.findFirst
+      .mockResolvedValueOnce({ id: 'membership-a' })
+      .mockResolvedValueOnce({ id: 'membership-b' });
+    tx.workItem.create.mockResolvedValue({
+      id: 'task-a',
+      organizationId: 'org-a',
+      reference: 'WI-123',
+      title: 'Inspect equipment',
+      status: 'assigned',
+    });
+
+    await service.createWorkItem(tenant, {
+      title: 'Inspect equipment',
+      assignedToMembershipId: 'membership-b',
+    });
+
+    expect(tx.notification.create).toHaveBeenCalledTimes(1);
+    expect(tx.notification.create).toHaveBeenCalledWith(
+      expect.objectContaining({
+        data: expect.objectContaining({
+          recipientMembershipId: 'membership-b',
+          type: 'work_item.assigned',
+        }),
+      }),
+    );
   });
 
 });
