@@ -89,7 +89,7 @@ export class OperationsService {
 
   async listWorkItems(
     tenant: TenantContext,
-    filters: { status?: string; assignedToMembershipId?: string; limit?: number; offset?: number },
+    filters: { status?: string; assignedToMembershipId?: string; limit?: number; offset?: number; search?: string },
   ) {
     return this.prisma.workItem.findMany({
       where: {
@@ -688,7 +688,7 @@ export class OperationsService {
     return handover;
   }
 
-  async listHandovers(tenant: TenantContext, status?: string, limit = 100, offset = 0) {
+  async listHandovers(tenant: TenantContext, status?: string, limit = 100, offset = 0, search?: string) {
     return this.prisma.handover.findMany({
       where: {
         organizationId: tenant.organizationId,
