@@ -22,12 +22,14 @@
 - [x] Incident, corrective-action, in-app notification and dashboard count APIs (PR #21).
 - [x] Tenant-scoped incident and corrective-action detail read APIs with narrow parent summary and PostgreSQL HTTP E2E coverage (PR #36 merged after full CI success).
 - [x] Tenant-scoped audit history API with dedicated `audit:read` permission, bounded pagination, exact filters and authorization tests (PR #49).
-- [x] Permission-guarded member, role and permission-catalog read APIs for organization administration.
+- [ ] Complete and merge permission-guarded member, role and permission-catalog read APIs for organization administration (PR #59; full CI pending).
 - [x] Task/handover detail read APIs and consolidated API documentation (PR #22).
 - [x] PostgreSQL-backed HTTP E2E workflow for task → handover → acknowledgement → notification/dashboard verification (PR #22).
 - [x] Repository documentation reconciled with delivered M3/M4 work (PR #25; merged after full CI success).
 
 ## In progress
+
+- [ ] Finish tenant administration read API regression coverage and documentation; validate current PR head against full CI (PR #59).
 
 - [x] Responsive workspace shell: navigation, operational overview, metric placeholders, workflow cards, activity empty state and responsive layouts (PR #26 merged after full CI success).
 - [x] Add a server-only, tenant-scoped API client boundary that requires a verified server session; actual session resolution remains blocked on issue #24 (PR #31).
