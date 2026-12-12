@@ -47,7 +47,7 @@ The API exposes the following tenant-scoped read endpoints:
 
 The controller applies `TenantAccessGuard` at controller level. Each handler declares its own permission policy and passes only the guard-created `TenantContext` to `TenantDirectoryService`. Controller tests assert guard metadata, each permission policy and tenant-context propagation.
 
-HTTP-level tests exercise the real NestJS request pipeline for the sites route and cover: no principal (401), no active membership (403), missing permission (403), membership absent from the requested organization (403), and authorized access (200) with organization-filtered data. Guard unit tests also verify denial when the internal User account is suspended while membership is otherwise active. Equivalent full HTTP cases for departments and locations, and database-backed suspended-user coverage, remain follow-up work.
+HTTP-level tests exercise the real NestJS request pipeline for all three routes. Sites covers no principal (401), no active membership (403), missing permission (403), membership absent from the requested organization (403), and authorized access (200) with organization-filtered data. Departments and Locations each cover missing-permission denial (403) without a data query and authorized tenant-filtered success (200). Guard unit tests also verify denial when the internal User account is suspended while membership is otherwise active. Database-backed suspended-user coverage remains follow-up work.
 
 These routes are protected but are not yet usable with a real login: a verified identity-provider adapter and request principal attachment are still production blockers. Do not add a runtime test or development authentication bypass to make them appear available.
 
