@@ -19,9 +19,6 @@ describe('AuthorizationAdminController', () => {
     assignRoleToMembership: jest.fn().mockResolvedValue({ assigned: true }),
     setRolePermissions: jest.fn().mockResolvedValue({ permissionKeys: ['tasks:read'] }),
     updateMembershipStatus: jest.fn().mockResolvedValue({ status: 'suspended' }),
-    listMembers: jest.fn().mockResolvedValue([]),
-    listRoles: jest.fn().mockResolvedValue([]),
-    listPermissionCatalog: jest.fn().mockReturnValue([]),
   };
   const controller = new AuthorizationAdminController(
     service as unknown as AuthorizationAdminService,
