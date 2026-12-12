@@ -22,13 +22,13 @@
 
 ## In progress
 
-- [x] Responsive workspace shell: navigation, operational overview, metric placeholders, workflow cards, activity empty state and responsive layouts (current PR branch; awaiting CI and merge).
+- [x] Responsive workspace shell: navigation, operational overview, metric placeholders, workflow cards, activity empty state and responsive layouts (PR #26 merged after full CI success).
 - [ ] Connect dashboard metrics to protected API through a secure server-side session.
 - [ ] Implement task list/detail/create/update screens and permission-aware actions.
 - [ ] Implement handover list/detail/create/add-item/submit/acknowledge screens.
 - [ ] Implement incident and corrective-action screens.
 - [ ] Implement notification inbox and read-state controls.
-- [ ] Add explicit handover amend/reopen workflow with immutable revision snapshots.
+- [x] Persist tenant-scoped immutable snapshot records for handover submission and acknowledgement; expose revision history on handover detail (current PR branch; CI pending).\n- [ ] Add explicit handover amendment/reopen commands with reason, counterpart approval and database-level append-only enforcement.
 - [ ] Browser E2E after secure session lifecycle is available.
 
 ## Milestone status

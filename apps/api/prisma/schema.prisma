@@ -26,6 +26,7 @@ model Organization {
   workItemActivities WorkItemActivity[]
   handovers         Handover[]
   handoverItems     HandoverItem[]
+  handoverRevisions HandoverRevision[]
   incidents         Incident[]
   correctiveActions CorrectiveAction[]
   notifications     Notification[]
@@ -63,6 +64,7 @@ model Membership {
   outgoingHandovers        Handover[] @relation("HandoverOutgoing")
   incomingHandovers        Handover[] @relation("HandoverIncoming")
   ownedHandoverItems       HandoverItem[]
+  authoredHandoverRevisions HandoverRevision[]
   reportedIncidents        Incident[] @relation("IncidentReporter")
   assignedCorrectiveActions CorrectiveAction[]
   receivedNotifications    Notification[]
@@ -253,6 +255,7 @@ model Handover {
   outgoing              Membership   @relation("HandoverOutgoing", fields: [outgoingMembershipId, organizationId], references: [id, organizationId], onDelete: Restrict)
   incoming              Membership?  @relation("HandoverIncoming", fields: [incomingMembershipId, organizationId], references: [id, organizationId], onDelete: Restrict)
   items                 HandoverItem[]
+  revisions             HandoverRevision[]
 
   @@unique([id, organizationId])
   @@unique([organizationId, reference])
@@ -286,6 +289,25 @@ model HandoverItem {
   @@map("handover_items")
 }
 
+
+model HandoverRevision {
+  id                    String       @id @default(uuid()) @db.Uuid
+  organizationId        String       @map("organization_id") @db.Uuid
+  handoverId            String       @map("handover_id") @db.Uuid
+  revisionNumber        Int          @map("revision_number")
+  eventType             String       @map("event_type") @db.VarChar(40)
+  reason                String?      @db.Text
+  snapshot              Json         @db.JsonB
+  actorMembershipId    String       @map("actor_membership_id") @db.Uuid
+  createdAt             DateTime     @default(now()) @map("created_at") @db.Timestamptz(6)
+  organization          Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  handover              Handover     @relation(fields: [handoverId, organizationId], references: [id, organizationId], onDelete: Cascade)
+  actor                 Membership   @relation(fields: [actorMembershipId, organizationId], references: [id, organizationId], onDelete: Restrict)
+
+  @@unique([handoverId, revisionNumber])
+  @@index([organizationId, handoverId, createdAt])
+  @@map("handover_revisions")
+}
 
 model Incident {
   id                    String       @id @default(uuid()) @db.Uuid

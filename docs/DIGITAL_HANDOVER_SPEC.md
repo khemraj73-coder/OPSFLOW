@@ -49,7 +49,7 @@ Each handover item captures:
 - Incoming acknowledgement per item: `accepted`, `needs_clarification`, `not_accepted`.
 - Resolution note and acknowledgement timestamp.
 
-An acknowledged handover is immutable as a historical record. Changes after acknowledgement require an explicit amendment or reopen action with reason, actor, timestamp and version linkage. No silent replacement or deletion.
+An acknowledged handover is immutable as a historical record. The API now appends tenant-scoped JSONB revision snapshots at submission and acknowledgement, including item state and acknowledgement notes. Each revision records a monotonically increasing revision number, event type, actor membership and timestamp; revision rows are exposed on the handover detail read. These snapshots are append-only through the service contract and are created in the same transaction as the corresponding state transition. A database-level append-only trigger and explicit amendment/reopen commands are still pending. Changes after acknowledgement must use a future explicit amendment or reopen action with reason, actor, timestamp and version linkage; existing snapshots must never be silently replaced or deleted.
 
 ### Incident
 An incident is a structured record for an event requiring investigation or corrective action. It may create or link to one or more work items. Severity, category, location, occurrence time, reported time, reporter, status, investigation and corrective actions must be configurable where appropriate.
@@ -114,10 +114,10 @@ Use pagination, validated filters and deterministic ordering for collections. Us
 2. Work begins through an explicit transition; status cannot jump arbitrarily.
 3. A blocked item must include a reason; a ready-for-handover item must have an owner and sufficient summary.
 4. A handover can be submitted only by an authorized outgoing member and only when it has at least one item or a documented no-items declaration.
-5. Submission snapshots item state and records the submitting actor/time.
-6. Only an authorized incoming member can acknowledge; each item must be accepted, clarified or explicitly not accepted.
+5. Submission snapshots item state and records the submitting actor/time; the snapshot is persisted as revision 1 (or the next revision) in the same transaction.
+6. Only an authorized incoming member can acknowledge; each item must be accepted, clarified or explicitly not accepted. A second immutable revision captures the acknowledged item-level result.
 7. Acknowledgement does not automatically close unresolved work items. Ownership transfer and work-item closure are separate, explicit actions.
-8. Amendments after submission require a reason and create a new version. Acknowledged versions remain immutable.
+8. Amendments after submission require a reason and create a new version. Acknowledged versions remain immutable. Snapshot persistence is implemented; amendment/reopen commands and database-level append-only enforcement remain outstanding.
 9. Closure requires all handover items to be resolved, transferred to an explicit owner, or explicitly waived with reason and permission.
 10. Cancel/reopen operations are explicit and audited.
 

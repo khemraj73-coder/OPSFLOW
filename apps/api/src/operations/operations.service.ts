@@ -403,7 +403,7 @@ export class OperationsService {
           organizationId: tenant.organizationId,
           outgoingMembershipId: tenant.membershipId,
         },
-        include: { items: { select: { id: true } } },
+        include: { items: true },
       });
       if (!handover) throw new NotFoundException('Handover was not found');
       if (handover.status !== 'draft') {
@@ -426,6 +426,28 @@ export class OperationsService {
       }
       const submitted = await tx.handover.findFirstOrThrow({
         where: { id: handover.id, organizationId: tenant.organizationId },
+        include: { items: true },
+      });
+      await this.recordHandoverRevision(tx, tenant, submitted.id, 'submitted', {
+        reference: submitted.reference,
+        title: submitted.title,
+        summary: submitted.summary,
+        outgoingMembershipId: submitted.outgoingMembershipId,
+        incomingMembershipId: submitted.incomingMembershipId,
+        status: submitted.status,
+        submittedAt: submitted.submittedAt?.toISOString() ?? null,
+        items: submitted.items.map((item) => ({
+          id: item.id,
+          workItemId: item.workItemId,
+          ownerMembershipId: item.ownerMembershipId,
+          titleSnapshot: item.titleSnapshot,
+          statusSnapshot: item.statusSnapshot,
+          prioritySnapshot: item.prioritySnapshot,
+          exceptionDescription: item.exceptionDescription,
+          acknowledgementStatus: item.acknowledgementStatus,
+          incomingNote: item.incomingNote,
+          acknowledgedAt: item.acknowledgedAt?.toISOString() ?? null,
+        })),
       });
       if (handover.incomingMembershipId && handover.incomingMembershipId !== tenant.membershipId) {
         await tx.notification.create({
@@ -502,6 +524,29 @@ export class OperationsService {
       }
       const acknowledged = await tx.handover.findFirstOrThrow({
         where: { id: handover.id, organizationId: tenant.organizationId },
+        include: { items: true },
+      });
+      await this.recordHandoverRevision(tx, tenant, acknowledged.id, 'acknowledged', {
+        reference: acknowledged.reference,
+        title: acknowledged.title,
+        summary: acknowledged.summary,
+        outgoingMembershipId: acknowledged.outgoingMembershipId,
+        incomingMembershipId: acknowledged.incomingMembershipId,
+        status: acknowledged.status,
+        submittedAt: acknowledged.submittedAt?.toISOString() ?? null,
+        acknowledgedAt: acknowledged.acknowledgedAt?.toISOString() ?? null,
+        items: acknowledged.items.map((item) => ({
+          id: item.id,
+          workItemId: item.workItemId,
+          ownerMembershipId: item.ownerMembershipId,
+          titleSnapshot: item.titleSnapshot,
+          statusSnapshot: item.statusSnapshot,
+          prioritySnapshot: item.prioritySnapshot,
+          exceptionDescription: item.exceptionDescription,
+          acknowledgementStatus: item.acknowledgementStatus,
+          incomingNote: item.incomingNote,
+          acknowledgedAt: item.acknowledgedAt?.toISOString() ?? null,
+        })),
       });
       if (handover.outgoingMembershipId !== tenant.membershipId) {
         await tx.notification.create({
@@ -530,6 +575,7 @@ export class OperationsService {
         items: {
           orderBy: { createdAt: 'asc' },
         },
+        revisions: { orderBy: { revisionNumber: 'asc' } },
       },
     });
     if (!handover) throw new NotFoundException('Handover was not found');
@@ -545,6 +591,30 @@ export class OperationsService {
       orderBy: { createdAt: 'desc' },
       take: 100,
       include: { items: true },
+    });
+  }
+
+
+  private async recordHandoverRevision(
+    tx: Prisma.TransactionClient,
+    tenant: TenantContext,
+    handoverId: string,
+    eventType: string,
+    snapshot: Prisma.InputJsonObject,
+  ): Promise<void> {
+    const latest = await tx.handoverRevision.aggregate({
+      where: { organizationId: tenant.organizationId, handoverId },
+      _max: { revisionNumber: true },
+    });
+    await tx.handoverRevision.create({
+      data: {
+        organizationId: tenant.organizationId,
+        handoverId,
+        revisionNumber: (latest._max.revisionNumber ?? 0) + 1,
+        eventType,
+        snapshot,
+        actorMembershipId: tenant.membershipId,
+      },
     });
   }
 
