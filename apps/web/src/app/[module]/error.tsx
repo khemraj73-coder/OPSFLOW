@@ -3,7 +3,6 @@
 import Link from 'next/link';
 
 export default function ModuleError({
-  error: _error,
   reset,
 }: {
   error: Error & { digest?: string };
