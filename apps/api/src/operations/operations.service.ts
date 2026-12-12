@@ -413,6 +413,7 @@ export class OperationsService {
           id: handover.id,
           organizationId: tenant.organizationId,
           status: 'submitted',
+          incomingMembershipId: tenant.membershipId,
           version: handover.version,
         },
         data: { status: 'acknowledged', acknowledgedAt: new Date(), version: { increment: 1 } },
