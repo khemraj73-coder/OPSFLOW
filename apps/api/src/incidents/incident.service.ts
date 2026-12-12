@@ -97,6 +97,28 @@ export class IncidentService {
     });
   }
 
+  async getIncident(tenant: TenantContext, incidentId: string) {
+    const incident = await this.prisma.incident.findFirst({
+      where: { id: incidentId, organizationId: tenant.organizationId },
+      include: { correctiveActions: { orderBy: { createdAt: 'asc' } } },
+    });
+    if (!incident) throw new NotFoundException('Incident was not found');
+    return incident;
+  }
+
+  async getCorrectiveAction(tenant: TenantContext, actionId: string) {
+    const action = await this.prisma.correctiveAction.findFirst({
+      where: { id: actionId, organizationId: tenant.organizationId },
+      include: {
+        incident: {
+          select: { id: true, reference: true, title: true, status: true, severity: true },
+        },
+      },
+    });
+    if (!action) throw new NotFoundException('Corrective action was not found');
+    return action;
+  }
+
   async updateIncidentStatus(
     tenant: TenantContext,
     incidentId: string,
