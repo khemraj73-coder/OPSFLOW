@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import { readFile } from 'node:fs/promises';
 import { afterEach, test } from 'node:test';
 import {
   AuthenticationRequiredError,
@@ -25,6 +26,11 @@ function configureApi(url = 'https://api.opsflow.example') {
   process.env.OPSFLOW_API_URL = url;
   process.env.NODE_ENV = 'production';
 }
+
+test('server API entry point retains the Next.js server-only marker', async () => {
+  const source = await readFile(new URL('../src/lib/server-api.ts', import.meta.url), 'utf8');
+  assert.match(source, /^import ['"]server-only['"];/);
+});
 
 afterEach(() => {
   globalThis.fetch = originalFetch;
@@ -98,6 +104,7 @@ test('rejects absolute, traversing, encoded-separator and malformed resource pat
 
   for (const path of unsafePaths) {
     await t.test(path, async () => {
+      configureApi();
       await assert.rejects(fetchOrganizationApi(session(), path), /Organization API paths/);
     });
   }
