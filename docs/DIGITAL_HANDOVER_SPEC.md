@@ -155,3 +155,17 @@ Do not hard-code QACC-specific meal batch codes, SPML codes, lounge names, inter
 5. Add responsive web pages for task list/detail and handover submit/acknowledgement.
 6. Add dashboard read model and notification records.
 7. Run the full vertical-slice acceptance journey and update the progress tracker with evidence.
+
+
+## 10. Incident, corrective action and dashboard API extension
+
+The M4 API extension adds tenant-scoped incident intake, allowlisted incident status transitions, corrective action assignment/status, recipient-specific in-app notifications and an operations dashboard summary.
+
+- Incident creation requires category, title and severity; optional site and department references are validated against the active organization.
+- Corrective actions must belong to an incident in the same organization and be assigned to an active organization membership.
+- Corrective action assignment creates a notification in the same transaction.
+- Task assignment, handover submission and handover acknowledgement emit in-app notifications transactionally.
+- Notification reads and read-state updates are scoped to the authenticated membership; clients cannot mark another member's notification as read.
+- Dashboard summary counts are derived from organization-filtered work items, handovers, incidents, corrective actions and notifications.
+- Status transitions use optimistic version checks and audit events.
+- Notification delivery is in-app only; email, push, scheduled reminders and real-time delivery are later integrations.

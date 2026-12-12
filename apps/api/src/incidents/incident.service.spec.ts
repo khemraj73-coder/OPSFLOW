@@ -1,0 +1,194 @@
+import { ForbiddenException } from '@nestjs/common';
+import { PrismaService } from '../database/prisma.service';
+import { TenantContext } from '../auth/auth.types';
+import { IncidentService } from './incident.service';
+
+describe('IncidentService', () => {
+  const tenant: TenantContext = {
+    organizationId: 'org-a',
+    membershipId: 'membership-a',
+    userId: 'user-a',
+    permissionKeys: ['incidents:manage', 'notifications:read', 'dashboard:read'],
+  };
+
+  const makeTx = () => ({
+    membership: { findFirst: jest.fn() },
+    site: { findFirst: jest.fn() },
+    department: { findFirst: jest.fn() },
+    incident: { create: jest.fn(), findFirst: jest.fn(), updateMany: jest.fn(), findFirstOrThrow: jest.fn() },
+    correctiveAction: { create: jest.fn(), findFirst: jest.fn(), updateMany: jest.fn(), findFirstOrThrow: jest.fn() },
+    notification: { create: jest.fn(), findFirst: jest.fn(), updateMany: jest.fn(), findFirstOrThrow: jest.fn() },
+    auditEvent: { create: jest.fn() },
+  });
+
+  let tx: ReturnType<typeof makeTx>;
+  let prisma: Record<string, unknown> & { $transaction: jest.Mock };
+  let service: IncidentService;
+
+  beforeEach(() => {
+    tx = makeTx();
+    tx.membership.findFirst.mockResolvedValue({ id: 'membership-a' });
+    prisma = {
+      $transaction: jest.fn((callback: (client: typeof tx) => unknown) => callback(tx)),
+      workItem: { count: jest.fn().mockResolvedValue(3) },
+      handover: { count: jest.fn().mockResolvedValue(2) },
+      incident: { count: jest.fn().mockResolvedValue(1) },
+      correctiveAction: { count: jest.fn().mockResolvedValue(4) },
+      notification: { count: jest.fn().mockResolvedValue(5) },
+    };
+    service = new IncidentService(prisma as unknown as PrismaService);
+  });
+
+  it('creates a tenant-scoped incident with audit history', async () => {
+    const incident = { id: 'incident-a', organizationId: 'org-a', severity: 'high' };
+    tx.incident.create.mockResolvedValue(incident);
+
+    await expect(
+      service.createIncident(tenant, {
+        title: 'Equipment temperature excursion',
+        category: 'equipment',
+        severity: 'high',
+      }),
+    ).resolves.toEqual(incident);
+
+    expect(tx.incident.create).toHaveBeenCalledWith(
+      expect.objectContaining({
+        data: expect.objectContaining({
+          organizationId: 'org-a',
+          reporterMembershipId: 'membership-a',
+          title: 'Equipment temperature excursion',
+        }),
+      }),
+    );
+    expect(tx.auditEvent.create).toHaveBeenCalled();
+  });
+
+  it('rejects incident creation by a suspended or removed actor membership', async () => {
+    tx.membership.findFirst.mockResolvedValue(null);
+    await expect(
+      service.createIncident(tenant, {
+        title: 'Not allowed',
+        category: 'operations',
+        severity: 'medium',
+      }),
+    ).rejects.toBeInstanceOf(ForbiddenException);
+    expect(tx.incident.create).not.toHaveBeenCalled();
+  });
+
+  it('creates corrective actions and notifies the assigned active member', async () => {
+    tx.incident.findFirst.mockResolvedValue({ id: 'incident-a', reference: 'IN-123' });
+    tx.correctiveAction.create.mockResolvedValue({ id: 'action-a', title: 'Inspect unit' });
+
+    await service.createCorrectiveAction(tenant, 'incident-a', {
+      ownerMembershipId: 'membership-b',
+      title: 'Inspect unit',
+    });
+
+    expect(tx.notification.create).toHaveBeenCalledWith(
+      expect.objectContaining({
+        data: expect.objectContaining({
+          organizationId: 'org-a',
+          recipientMembershipId: 'membership-b',
+          type: 'corrective_action.assigned',
+        }),
+      }),
+    );
+    expect(tx.auditEvent.create).toHaveBeenCalled();
+  });
+
+  it('filters notification reads to the current tenant membership', async () => {
+    const findMany = jest.fn().mockResolvedValue([]);
+    (prisma.notification as { findMany: jest.Mock }).findMany = findMany;
+
+    await service.listNotifications(tenant, { unreadOnly: true, limit: 10 });
+
+    expect(findMany).toHaveBeenCalledWith({
+      where: {
+        organizationId: 'org-a',
+        recipientMembershipId: 'membership-a',
+        readAt: null,
+      },
+      orderBy: { createdAt: 'desc' },
+      take: 10,
+    });
+  });
+
+  it('returns a tenant-scoped operations dashboard summary', async () => {
+    const summary = await service.getDashboardSummary(tenant);
+    expect(summary.workItems.open).toBe(3);
+    expect(summary.handovers.awaitingAcknowledgement).toBe(2);
+    expect(summary.incidents.open).toBe(1);
+    expect(summary.correctiveActions.overdue).toBe(4);
+    expect(summary.notifications.unread).toBe(5);
+    expect(prisma.workItem).toBeDefined();
+  });
+
+  it('enforces incident status transitions with optimistic version checks', async () => {
+    tx.incident.findFirst.mockResolvedValue({
+      id: 'incident-a',
+      organizationId: 'org-a',
+      status: 'open',
+      version: 1,
+    });
+    tx.incident.updateMany.mockResolvedValue({ count: 1 });
+    tx.incident.findFirstOrThrow.mockResolvedValue({
+      id: 'incident-a',
+      status: 'investigating',
+      version: 2,
+    });
+
+    await service.updateIncidentStatus(tenant, 'incident-a', 'investigating', 1);
+
+    expect(tx.incident.updateMany).toHaveBeenCalledWith(
+      expect.objectContaining({
+        where: expect.objectContaining({
+          id: 'incident-a',
+          organizationId: 'org-a',
+          status: 'open',
+          version: 1,
+        }),
+      }),
+    );
+    expect(tx.auditEvent.create).toHaveBeenCalled();
+  });
+
+  it('does not allow reopening a closed incident through an ordinary status update', async () => {
+    tx.incident.findFirst.mockResolvedValue({
+      id: 'incident-a',
+      organizationId: 'org-a',
+      status: 'closed',
+      version: 4,
+    });
+
+    await expect(
+      service.updateIncidentStatus(tenant, 'incident-a', 'investigating', 4),
+    ).rejects.toThrow('Unsupported incident status transition');
+    expect(tx.incident.updateMany).not.toHaveBeenCalled();
+  });
+
+
+  it('marks only a notification owned by the active membership as read', async () => {
+    tx.notification.findFirst.mockResolvedValue({ id: 'notification-a', readAt: null });
+    tx.notification.updateMany.mockResolvedValue({ count: 1 });
+    tx.notification.findFirstOrThrow.mockResolvedValue({
+      id: 'notification-a',
+      organizationId: 'org-a',
+      recipientMembershipId: 'membership-a',
+      readAt: new Date(),
+    });
+
+    const result = await service.markNotificationRead(tenant, 'notification-a');
+
+    expect(tx.notification.findFirst).toHaveBeenCalledWith(
+      expect.objectContaining({
+        where: {
+          id: 'notification-a',
+          organizationId: 'org-a',
+          recipientMembershipId: 'membership-a',
+        },
+      }),
+    );
+    expect(result.recipientMembershipId).toBe('membership-a');
+  });
+
+});

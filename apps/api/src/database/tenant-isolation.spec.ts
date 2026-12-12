@@ -310,4 +310,75 @@ describe('tenant isolation constraints and services', () => {
   });
 
 
+
+  it('rejects cross-tenant incident reporters, corrective actions and notification recipients', async () => {
+    const organizationA = await prisma.organization.create({
+      data: { name: 'Incident Tenant A', slug: `incident-a-${suffix}` },
+    });
+    const organizationB = await prisma.organization.create({
+      data: { name: 'Incident Tenant B', slug: `incident-b-${suffix}` },
+    });
+    organizationIds.push(organizationA.id, organizationB.id);
+
+    const email = `incident-isolation-${suffix}@example.test`;
+    userEmails.push(email);
+    const user = await prisma.user.create({
+      data: { email, displayName: 'Incident Isolation User' },
+    });
+    const [membershipA, membershipB] = await Promise.all([
+      prisma.membership.create({
+        data: { organizationId: organizationA.id, userId: user.id },
+      }),
+      prisma.membership.create({
+        data: { organizationId: organizationB.id, userId: user.id },
+      }),
+    ]);
+
+    await expect(
+      prisma.incident.create({
+        data: {
+          organizationId: organizationA.id,
+          reference: `IN-X-${suffix.slice(0, 8)}`,
+          title: 'Cross-tenant reporter test',
+          category: 'operations',
+          reporterMembershipId: membershipB.id,
+        },
+      }),
+    ).rejects.toMatchObject({ code: 'P2003' });
+
+    const incidentB = await prisma.incident.create({
+      data: {
+        organizationId: organizationB.id,
+        reference: `IN-B-${suffix.slice(0, 8)}`,
+        title: 'Tenant B incident',
+        category: 'operations',
+        reporterMembershipId: membershipB.id,
+      },
+    });
+
+    await expect(
+      prisma.correctiveAction.create({
+        data: {
+          organizationId: organizationA.id,
+          incidentId: incidentB.id,
+          ownerMembershipId: membershipA.id,
+          title: 'Cross-tenant corrective action',
+        },
+      }),
+    ).rejects.toMatchObject({ code: 'P2003' });
+
+    await expect(
+      prisma.notification.create({
+        data: {
+          organizationId: organizationA.id,
+          recipientMembershipId: membershipB.id,
+          type: 'test',
+          title: 'Cross-tenant notification',
+          body: 'This must be rejected',
+        },
+      }),
+    ).rejects.toMatchObject({ code: 'P2003' });
+  });
+
+
 });

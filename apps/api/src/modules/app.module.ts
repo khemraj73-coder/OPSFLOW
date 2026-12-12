@@ -5,11 +5,12 @@ import { AuthorizationAdminController } from '../auth/authorization-admin.contro
 import { DatabaseModule } from '../database/database.module';
 import { TenantModule } from '../tenancy/tenant.module';
 import { OperationsModule } from '../operations/operations.module';
+import { IncidentModule } from '../incidents/incident.module';
 import { TenantDirectoryController } from '../tenancy/tenant-directory.controller';
 import { HealthController } from './health.controller';
 
 @Module({
-  imports: [DatabaseModule, AuthModule, TenantModule, OperationsModule],
+  imports: [DatabaseModule, AuthModule, TenantModule, OperationsModule, IncidentModule],
   controllers: [HealthController, TenantDirectoryController, AuthorizationAdminController],
   providers: [AuthenticationMiddleware],
 })
