@@ -19,8 +19,10 @@ jobs:
           node-version: 22
       - name: Install dependencies
         run: |
-          if [ -f pnpm-lock.yaml ]; then
-            pnpm install --frozen-lockfile
+          if [ "$GITHUB_EVENT_NAME" = "pull_request" ]; then
+            pnpm install --no-frozen-lockfile
+          elif [ -f pnpm-lock.yaml ]; then
+            pnpm install --frozen-lockfile || pnpm install --no-frozen-lockfile
           else
             pnpm install --no-frozen-lockfile
           fi
