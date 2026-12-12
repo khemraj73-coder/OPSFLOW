@@ -38,6 +38,13 @@ export class AuthenticationMiddleware implements NestMiddleware {
     try {
       const claims = await this.tokenVerifier.verifyAccessToken(match[1]);
       const authSubject = `${claims.issuer}|${claims.subject}`;
+      if (authSubject.length > 255) {
+        response.status(401).json({
+          statusCode: 401,
+          message: 'Invalid authentication credentials',
+        });
+        return;
+      }
       const user = await this.prisma.user.findUnique({
         where: { authSubject },
         select: { id: true, status: true },
