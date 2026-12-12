@@ -98,6 +98,15 @@ export class OperationsService {
         ...(filters.assignedToMembershipId
           ? { assignedToMembershipId: filters.assignedToMembershipId }
           : {}),
+        ...(filters.search
+          ? {
+              OR: [
+                { reference: { contains: filters.search, mode: 'insensitive' } },
+                { title: { contains: filters.search, mode: 'insensitive' } },
+                { description: { contains: filters.search, mode: 'insensitive' } },
+              ],
+            }
+          : {}),
       },
       orderBy: [{ dueAt: 'asc' }, { createdAt: 'desc' }, { id: 'asc' }],
       take: Math.min(Math.max(filters.limit ?? 50, 1), 100),
@@ -693,6 +702,15 @@ export class OperationsService {
       where: {
         organizationId: tenant.organizationId,
         ...(status ? { status } : {}),
+        ...(search
+          ? {
+              OR: [
+                { reference: { contains: search, mode: 'insensitive' } },
+                { title: { contains: search, mode: 'insensitive' } },
+                { summary: { contains: search, mode: 'insensitive' } },
+              ],
+            }
+          : {}),
       },
       orderBy: [{ createdAt: 'desc' }, { id: 'desc' }],
       take: Math.min(Math.max(limit, 1), 100),
