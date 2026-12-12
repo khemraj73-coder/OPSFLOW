@@ -11,8 +11,8 @@ describe('AuthorizationAdminService', () => {
     permissionKeys: ['roles:manage', 'members:manage'],
   };
   const tx = {
-    membership: { findFirst: jest.fn(), update: jest.fn() },
-    role: { findFirst: jest.fn() },
+    membership: { findFirst: jest.fn(), findMany: jest.fn(), update: jest.fn() },
+    role: { findFirst: jest.fn(), findMany: jest.fn() },
     membershipRole: { findUnique: jest.fn(), create: jest.fn() },
     permission: { findMany: jest.fn(), upsert: jest.fn() },
     rolePermission: { deleteMany: jest.fn(), createMany: jest.fn() },
