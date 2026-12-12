@@ -3,6 +3,7 @@
 Notable project changes are recorded here. This is an engineering changelog, not a complete commit history.
 
 ## Unreleased
+- Added permission-guarded tenant role creation with validation, duplicate-name conflicts and transactional audit history.
 - Added the organization administration workspace preview and sixth module-route CI smoke check; live member and role data remains protected by explicit permissions and a trusted session (PR #65).
 - Added permission-guarded member and role directory reads plus a read-only permission catalog for organization administrators.
 - Added an evidence-based identity-provider shortlist covering hosting regions, B2B features, indicative pricing and OPSFLOW access-token compatibility requirements.
