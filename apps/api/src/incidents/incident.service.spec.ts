@@ -148,8 +148,9 @@ describe('IncidentService', () => {
         recipientMembershipId: 'membership-a',
         readAt: null,
       },
-      orderBy: { createdAt: 'desc' },
+      orderBy: [{ createdAt: 'desc' }, { id: 'desc' }],
       take: 10,
+      skip: 0,
     });
   });
 
@@ -231,4 +232,28 @@ describe('IncidentService', () => {
     expect(result.recipientMembershipId).toBe('membership-a');
   });
 
+
+  it('applies tenant-scoped stable pagination to incident lists', async () => {
+    await service.listIncidents(tenant, { limit: 20, offset: 40 });
+    expect((prisma.incident as { findMany: jest.Mock }).findMany).toHaveBeenCalledWith(
+      expect.objectContaining({
+        where: { organizationId: 'org-a' },
+        orderBy: [{ reportedAt: 'desc' }, { id: 'desc' }],
+        take: 20,
+        skip: 40,
+      }),
+    );
+  });
+
+  it('applies membership-scoped stable pagination to notification lists', async () => {
+    await service.listNotifications(tenant, { unreadOnly: true, limit: 10, offset: 30 });
+    expect((prisma.notification as { findMany: jest.Mock }).findMany).toHaveBeenCalledWith(
+      expect.objectContaining({
+        where: { organizationId: 'org-a', recipientMembershipId: 'membership-a', readAt: null },
+        orderBy: [{ createdAt: 'desc' }, { id: 'desc' }],
+        take: 10,
+        skip: 30,
+      }),
+    );
+  });
 });
