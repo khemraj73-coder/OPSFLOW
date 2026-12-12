@@ -6,6 +6,7 @@ Notable project changes are recorded here. This is an engineering changelog, not
 
 ### Web workspace
 - Replaced the initial marketing-only landing page with a responsive operations workspace shell.
+- Added dedicated task, handover, incident and notification module preview routes with responsive layouts, capability outlines and explicit secure-connection states.
 - Added desktop sidebar and mobile navigation, overview metrics placeholders, workflow entry points, connection-status banner and activity empty state.
 - Clearly marks the workspace as a preview and does not fabricate tenant metrics or claim live API connectivity.
 - Secure organization sign-in and protected data integration remain blocked on completion of issue #24.
