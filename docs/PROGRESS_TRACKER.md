@@ -2,7 +2,7 @@
 
 **Updated:** 2026-12-12  
 **Overall estimate:** approximately **25–30% of the planned SaaS product**. This is a rough planning estimate, not a measured KPI.  
-**Current focus:** M4 responsive workspace shell, secure data integration and immutable handover revisions.
+**Current focus:** M4 operational UI, secure data integration and browser workflow verification.
 
 ## Verified and merged foundation
 
@@ -28,7 +28,10 @@
 - [ ] Implement handover list/detail/create/add-item/submit/acknowledge screens.
 - [ ] Implement incident and corrective-action screens.
 - [ ] Implement notification inbox and read-state controls.
-- [x] Persist tenant-scoped immutable snapshot records for handover submission and acknowledgement; expose revision history on handover detail (current PR branch; CI pending).\n- [ ] Add explicit handover amendment/reopen commands with reason, counterpart approval and database-level append-only enforcement.
+- [x] Persist tenant-scoped immutable snapshots for handover submission and acknowledgement; expose ordered revision history (PR #27 merged after full CI success).
+- [x] Create reasoned successor handovers for amendments; preserve source records, copy item snapshots, notify the incoming owner and require the successor's normal acknowledgement (current PR branch; CI pending).
+- [x] Reject updates to revision rows with a database trigger; retention-driven deletes remain policy-controlled.
+- [ ] Add browser UI for viewing version lineage and initiating amendments.
 - [ ] Browser E2E after secure session lifecycle is available.
 
 ## Milestone status
@@ -39,7 +42,7 @@
 | M1 Engineering foundation | Substantially complete | CI passes; clean-clone local startup/migration still needs a developer-machine check. |
 | M2 Database/tenant foundation | Complete | Tenant schema, constraints and isolation tests merged. |
 | M3 Identity/authorization | Foundation complete | RS256 access-token verifier exists; provider selection and full login/session lifecycle remain in issue #24. |
-| M4 Core operational workflow | In progress | Backend API slice and PostgreSQL E2E delivered; UI shell underway; secure data integration, handover revisions and browser E2E remain. |
+| M4 Core operational workflow | In progress | Backend task/handover/incident APIs, revision snapshots and successor amendments delivered; workflow screens, secure data integration and browser E2E remain. |
 | M5 Pilot readiness | Not started | Accessibility, deployment, backup/restore, observability and pilot validation. |
 | M6 Operational depth | Not started | Workforce, shifts, inventory, assets and quality. |
 | M7 Mobile/integrations | Not started | Expo/offline workflows and selected integrations. |

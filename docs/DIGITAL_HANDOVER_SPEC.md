@@ -38,8 +38,8 @@ Required attributes:
 - Organization and optional site/department/location/team references.
 - Handover reference, title/summary, shift/window label and configured start/end times.
 - Outgoing owner membership; incoming owner membership may be assigned before submission or selected by policy.
-- Status: `draft`, `submitted`, `acknowledged`, `amendment_requested`, `reopened`, `closed`, `cancelled`.
-- Submitted, acknowledged and closed timestamps plus actor membership references.
+- Status: `draft`, `submitted`, `acknowledged`. Amendments are separate successor handover records linked to their source; the source record is not reopened or overwritten.
+- Submitted and acknowledged timestamps plus actor membership references.
 - Version number and links to prior versions/amendments.
 
 Each handover item captures:
@@ -49,7 +49,7 @@ Each handover item captures:
 - Incoming acknowledgement per item: `accepted`, `needs_clarification`, `not_accepted`.
 - Resolution note and acknowledgement timestamp.
 
-An acknowledged handover is immutable as a historical record. The API now appends tenant-scoped JSONB revision snapshots at submission and acknowledgement, including item state and acknowledgement notes. Each revision records a monotonically increasing revision number, event type, actor membership and timestamp; revision rows are exposed on the handover detail read. These snapshots are append-only through the service contract and are created in the same transaction as the corresponding state transition. A database-level append-only trigger and explicit amendment/reopen commands are still pending. Changes after acknowledgement must use a future explicit amendment or reopen action with reason, actor, timestamp and version linkage; existing snapshots must never be silently replaced or deleted.
+An acknowledged or submitted handover is retained as an immutable historical record. The API appends tenant-scoped JSONB revision snapshots at submission and acknowledgement, including item state and acknowledgement notes. Revision records carry a monotonically increasing number, event type, actor membership and timestamp, and are exposed on the detail read. A database trigger rejects updates to revision rows. An amendment creates a new successor handover linked to the original by `parentHandoverId`, with a required reason and copied item snapshots reset to pending acknowledgement. The incoming owner is notified; the successor then follows the normal submit/acknowledge lifecycle. The original status and snapshots are not changed. Reopening the same record is intentionally not supported; corrections always create a new version.
 
 ### Incident
 An incident is a structured record for an event requiring investigation or corrective action. It may create or link to one or more work items. Severity, category, location, occurrence time, reported time, reporter, status, investigation and corrective actions must be configurable where appropriate.
@@ -117,7 +117,7 @@ Use pagination, validated filters and deterministic ordering for collections. Us
 5. Submission snapshots item state and records the submitting actor/time; the snapshot is persisted as revision 1 (or the next revision) in the same transaction.
 6. Only an authorized incoming member can acknowledge; each item must be accepted, clarified or explicitly not accepted. A second immutable revision captures the acknowledged item-level result.
 7. Acknowledgement does not automatically close unresolved work items. Ownership transfer and work-item closure are separate, explicit actions.
-8. Amendments after submission require a reason and create a new version. Acknowledged versions remain immutable. Snapshot persistence is implemented; amendment/reopen commands and database-level append-only enforcement remain outstanding.
+8. Amendments after submission or acknowledgement create a new successor handover with a mandatory reason, parent link and copied item snapshots. The incoming owner is notified and must acknowledge the successor. The source handover remains unchanged. Revision-row updates are rejected by a database trigger; retention-driven cascade deletion remains governed by organization data-retention policy.
 9. Closure requires all handover items to be resolved, transferred to an explicit owner, or explicitly waived with reason and permission.
 10. Cancel/reopen operations are explicit and audited.
 

@@ -14,7 +14,14 @@ Notable project changes are recorded here. This is an engineering changelog, not
 - Reconciled README and roadmap with delivered M3/M4 work (PR #25).
 - Clarified the distinction between the access-token verifier foundation and complete production login/session lifecycle.
 
-### Digital handover history\n- Added tenant-scoped immutable JSONB snapshots for handover submission and acknowledgement.\n- Exposed ordered revision history on handover detail; snapshot writes share the state-transition transaction.\n- Explicit amendment/reopen commands and database-level append-only enforcement remain in progress.\n\n### Delivered operations API foundation
+### Digital handover history
+- Added tenant-scoped immutable JSONB snapshots for handover submission and acknowledgement.
+- Exposed ordered revision history on handover detail; snapshot writes share the state-transition transaction.
+- Added reasoned successor handovers for amendments, preserving the source record and its revisions.
+- The incoming owner is notified; the successor must complete the normal submit/acknowledge lifecycle.
+- Added a database trigger that rejects revision-row updates; retention cascades remain policy-controlled.
+
+### Delivered operations API foundation
 - Tenant-safe task/work-item APIs with assignment, controlled status transitions, comments and activity history.
 - Digital handover APIs with draft creation, item snapshots, submission and per-item acknowledgement.
 - Incident and corrective-action APIs with controlled status transitions.

@@ -311,6 +311,80 @@ describe('OperationsService', () => {
   });
 
 
+  it('creates an amendment as a new linked handover and preserves the original', async () => {
+    tx.handover.findFirst.mockResolvedValue({
+      id: 'handover-original',
+      organizationId: 'org-a',
+      reference: 'HO-ORIGINAL',
+      title: 'Morning handover',
+      summary: 'Outstanding work',
+      status: 'acknowledged',
+      outgoingMembershipId: 'membership-a',
+      incomingMembershipId: 'membership-b',
+      items: [{
+        id: 'original-item',
+        workItemId: 'task-a',
+        ownerMembershipId: 'membership-b',
+        titleSnapshot: 'Inspect equipment',
+        statusSnapshot: 'ready_for_handover',
+        prioritySnapshot: 'high',
+        exceptionDescription: null,
+      }],
+    });
+    tx.handover.create.mockResolvedValue({
+      id: 'handover-amendment',
+      reference: 'HO-AMENDMENT',
+      title: 'Morning handover',
+      summary: 'Outstanding work',
+      status: 'draft',
+      outgoingMembershipId: 'membership-a',
+      incomingMembershipId: 'membership-b',
+      parentHandoverId: 'handover-original',
+      amendmentReason: 'Add a missing equipment note',
+    });
+    tx.handoverItem.create.mockResolvedValue({
+      id: 'amended-item',
+      workItemId: 'task-a',
+      ownerMembershipId: 'membership-b',
+      titleSnapshot: 'Inspect equipment',
+      statusSnapshot: 'ready_for_handover',
+      prioritySnapshot: 'high',
+      acknowledgementStatus: 'pending',
+    });
+
+    const amendment = await service.createHandoverAmendment(
+      tenant,
+      'handover-original',
+      'Add a missing equipment note',
+    );
+
+    expect(amendment.id).toBe('handover-amendment');
+    expect(amendment.items).toHaveLength(1);
+    expect(tx.handover.create).toHaveBeenCalledWith(expect.objectContaining({
+      data: expect.objectContaining({
+        parentHandoverId: 'handover-original',
+        amendmentReason: 'Add a missing equipment note',
+      }),
+    }));
+    expect(tx.handoverItem.create).toHaveBeenCalledWith(expect.objectContaining({
+      data: expect.objectContaining({
+        handoverId: 'handover-amendment',
+        workItemId: 'task-a',
+        titleSnapshot: 'Inspect equipment',
+      }),
+    }));
+    expect(tx.handoverRevision.create).toHaveBeenCalledWith(expect.objectContaining({
+      data: expect.objectContaining({ eventType: 'amendment_created', handoverId: 'handover-amendment' }),
+    }));
+    expect(tx.notification.create).toHaveBeenCalledWith(expect.objectContaining({
+      data: expect.objectContaining({
+        recipientMembershipId: 'membership-b',
+        type: 'handover.amendment_requested',
+      }),
+    }));
+    expect(tx.auditEvent.create).toHaveBeenCalled();
+  });
+
   it('returns task details and activity only from the current tenant', async () => {
     const item = { id: 'task-a', organizationId: 'org-a', comments: [], activities: [] };
     prisma.workItem.findFirst.mockResolvedValue(item);
@@ -340,6 +414,11 @@ describe('OperationsService', () => {
         include: {
           items: { orderBy: { createdAt: 'asc' } },
           revisions: { orderBy: { revisionNumber: 'asc' } },
+          parentHandover: { select: { id: true, reference: true, status: true } },
+          amendments: {
+            select: { id: true, reference: true, status: true, amendmentReason: true, createdAt: true },
+            orderBy: { createdAt: 'desc' },
+          },
         },
       }),
     );

@@ -29,12 +29,15 @@ Blocking requires a reason. Status and assignment changes use optimistic `versio
 |---|---|---|---|
 | POST | `/handovers` | `handover:manage` | Create draft with outgoing and incoming members |
 | GET | `/handovers` | `handover:read` | List tenant handovers |
-| GET | `/handovers/:handoverId` | `handover:read` | Read handover and item snapshots |
+| GET | `/handovers/:handoverId` | `handover:read` | Read item snapshots, ordered revisions and parent/successor lineage |
 | POST | `/handovers/:handoverId/items` | `handover:manage` | Add a work item snapshot to a draft |
+| POST | `/handovers/:handoverId/amendments` | `handover:manage` | Create a reasoned successor version from a submitted/acknowledged handover |
 | POST | `/handovers/:handoverId/submit` | `handover:manage` | Submit as the assigned outgoing member |
 | POST | `/handovers/:handoverId/acknowledge` | `handover:manage` | Acknowledge every item as the assigned incoming member |
 
-Handover states in the initial API are `draft → submitted → acknowledged`. Items can only be added to a draft. Submission requires at least one item. Acknowledgement must provide exactly one valid response (`accepted`, `needs_clarification`, `not_accepted`) for every item. Amend/reopen and immutable version history are follow-up requirements before M4 is complete.
+Handover states are `draft → submitted → acknowledged`. Items can only be added to a draft. Submission requires at least one item. Acknowledgement must provide exactly one valid response (`accepted`, `needs_clarification`, `not_accepted`) for every item. Submission and acknowledgement append immutable JSON snapshots to `HandoverRevision`; revision-row updates are rejected by a database trigger.
+
+An outgoing member can amend a submitted or acknowledged handover by posting `{ \"reason\": \"...\" }` to `/handovers/:handoverId/amendments`. The API creates a new draft with `parentHandoverId` and `amendmentReason`, copies the source item snapshots with acknowledgement reset to pending, records an `amendment_created` revision and notifies the incoming member. The successor must be submitted and acknowledged through the normal endpoints. The source handover and its revision snapshots remain unchanged; reopening the same record is intentionally not supported.
 
 ## Incidents and corrective actions
 
@@ -58,7 +61,7 @@ Corrective action states: `open → in_progress | cancelled`; `in_progress → c
 | POST | `/notifications/:notificationId/read` | `notifications:read` | Mark own notification as read |
 | GET | `/dashboard/operations` | `dashboard:read` | Read organization-filtered operational counts |
 
-In-app notifications are created transactionally for task assignment, handover submission/acknowledgement, corrective action assignment and incident status updates. Email, push and scheduled reminders are not implemented.
+In-app notifications are created transactionally for task assignment, handover submission/acknowledgement, handover amendment requests, corrective action assignment and incident status updates. Email, push and scheduled reminders are not implemented.
 
 The dashboard returns current counts for open/overdue work, submitted handovers awaiting acknowledgement, open incidents, overdue corrective actions and unread notifications.
 

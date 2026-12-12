@@ -244,6 +244,8 @@ model Handover {
   title                 String       @db.VarChar(200)
   summary               String?      @db.Text
   status                String       @default("draft") @db.VarChar(32)
+  parentHandoverId      String?      @map("parent_handover_id") @db.Uuid
+  amendmentReason       String?      @map("amendment_reason") @db.Text
   outgoingMembershipId  String       @map("outgoing_membership_id") @db.Uuid
   incomingMembershipId  String?      @map("incoming_membership_id") @db.Uuid
   submittedAt           DateTime?    @map("submitted_at") @db.Timestamptz(6)
@@ -252,6 +254,8 @@ model Handover {
   createdAt             DateTime     @default(now()) @map("created_at") @db.Timestamptz(6)
   updatedAt             DateTime     @updatedAt @map("updated_at") @db.Timestamptz(6)
   organization          Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  parentHandover        Handover?    @relation("HandoverAmendments", fields: [parentHandoverId, organizationId], references: [id, organizationId], onDelete: Restrict)
+  amendments            Handover[]  @relation("HandoverAmendments")
   outgoing              Membership   @relation("HandoverOutgoing", fields: [outgoingMembershipId, organizationId], references: [id, organizationId], onDelete: Restrict)
   incoming              Membership?  @relation("HandoverIncoming", fields: [incomingMembershipId, organizationId], references: [id, organizationId], onDelete: Restrict)
   items                 HandoverItem[]
@@ -261,6 +265,7 @@ model Handover {
   @@unique([organizationId, reference])
   @@index([organizationId, status, createdAt])
   @@index([organizationId, incomingMembershipId, status])
+  @@index([organizationId, parentHandoverId])
   @@map("handovers")
 }
 
