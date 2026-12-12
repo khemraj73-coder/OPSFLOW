@@ -432,6 +432,8 @@ export class OperationsService {
         reference: submitted.reference,
         title: submitted.title,
         summary: submitted.summary,
+        outgoingMembershipId: submitted.outgoingMembershipId,
+        incomingMembershipId: submitted.incomingMembershipId,
         status: submitted.status,
         submittedAt: submitted.submittedAt?.toISOString() ?? null,
         items: submitted.items.map((item) => ({
@@ -528,6 +530,8 @@ export class OperationsService {
         reference: acknowledged.reference,
         title: acknowledged.title,
         summary: acknowledged.summary,
+        outgoingMembershipId: acknowledged.outgoingMembershipId,
+        incomingMembershipId: acknowledged.incomingMembershipId,
         status: acknowledged.status,
         submittedAt: acknowledged.submittedAt?.toISOString() ?? null,
         acknowledgedAt: acknowledged.acknowledgedAt?.toISOString() ?? null,
