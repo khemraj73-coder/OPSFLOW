@@ -13,6 +13,9 @@ describe('AuthorizationAdminController', () => {
     permissionKeys: ['roles:manage', 'members:manage'],
   };
   const service = {
+    listMembers: jest.fn().mockResolvedValue([]),
+    listRoles: jest.fn().mockResolvedValue([]),
+    listPermissionCatalog: jest.fn().mockReturnValue([]),
     assignRoleToMembership: jest.fn().mockResolvedValue({ assigned: true }),
     setRolePermissions: jest.fn().mockResolvedValue({ permissionKeys: ['tasks:read'] }),
     updateMembershipStatus: jest.fn().mockResolvedValue({ status: 'suspended' }),
@@ -40,6 +43,39 @@ describe('AuthorizationAdminController', () => {
         AuthorizationAdminController.prototype[method],
       ),
     ).toEqual([permission]);
+  });
+
+  it('passes validated member and role filters to the service', async () => {
+    await controller.listMembers(tenant, 'active', '25', '50');
+    await controller.listRoles(tenant, '20', '10');
+    expect(service.listMembers).toHaveBeenCalledWith(tenant, { status: 'active', limit: 25, offset: 50 });
+    expect(service.listRoles).toHaveBeenCalledWith(tenant, { limit: 20, offset: 10 });
+    expect(controller.listPermissionCatalog()).toEqual([]);
+    expect(service.listPermissionCatalog).toHaveBeenCalled();
+  });
+
+  it('rejects invalid member status and pagination', () => {
+    expect(() => controller.listMembers(tenant, 'deleted')).toThrow(
+      'status must be one of: active, suspended, removed',
+    );
+    expect(() => controller.listRoles(tenant, '101')).toThrow(
+      'limit must be an integer between 1 and 100',
+    );
+  });
+
+  it('validates list query bounds and passes filters to the member service', async () => {
+    await controller.listMembers(tenant, 'active', '20', '40');
+    expect(service.listMembers).toHaveBeenCalledWith(tenant, { status: 'active', limit: 20, offset: 40 });
+    expect(() => controller.listMembers(tenant, undefined, '0')).toThrow('limit must be an integer between 1 and 100');
+    expect(() => controller.listRoles(tenant, undefined, '-1')).toThrow('offset must be an integer between 0 and 10000');
+    expect(() => controller.listMembers(tenant, 'all')).toThrow('status must be one of: active, suspended, removed');
+  });
+
+  it('passes tenant context and bounded pagination to role listing', async () => {
+    await controller.listRoles(tenant, '10', '5');
+    expect(service.listRoles).toHaveBeenCalledWith(tenant, { limit: 10, offset: 5 });
+    expect(controller.listPermissionCatalog()).toEqual([]);
+    expect(service.listPermissionCatalog).toHaveBeenCalled();
   });
 
   it('passes the guard-created tenant context to role assignment', async () => {
