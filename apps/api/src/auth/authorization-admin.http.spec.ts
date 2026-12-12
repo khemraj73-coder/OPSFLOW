@@ -12,6 +12,7 @@ describe('Authorization admin HTTP authorization', () => {
     listMembers: jest.fn().mockResolvedValue([{ id: 'member-a', status: 'active' }]),
     listRoles: jest.fn().mockResolvedValue([{ id: 'role-a', name: 'Supervisor' }]),
     listPermissionCatalog: jest.fn().mockReturnValue([{ key: 'tasks:read' }]),
+    createRole: jest.fn().mockResolvedValue({ id: 'role-new', name: 'Shift Lead' }),
     assignRoleToMembership: jest.fn().mockResolvedValue({ assigned: true }),
     setRolePermissions: jest.fn().mockResolvedValue({ permissionKeys: ['tasks:read'] }),
     updateMembershipStatus: jest.fn().mockResolvedValue({ status: 'suspended' }),
@@ -228,4 +229,36 @@ describe('Authorization admin HTTP authorization', () => {
     expect(admin.updateMembershipStatus).not.toHaveBeenCalled();
   });
 
+
+  it('denies role creation without roles:manage before invoking the service', async () => {
+    const response = await request('roles', 'POST', { name: 'Shift Lead' });
+    expect(response.status).toBe(403);
+    expect(admin.createRole).not.toHaveBeenCalled();
+  });
+
+  it('allows role creation only with roles:manage and passes trusted tenant context', async () => {
+    membershipFindFirst.mockResolvedValue({
+      id: 'membership-a',
+      roles: [{ role: { permissions: [{ permission: { key: 'roles:manage' } }] } }],
+    });
+    const response = await request('roles', 'POST', {
+      name: 'Shift Lead',
+      description: 'Operations supervisor',
+    });
+    expect(response.status).toBe(201);
+    expect(admin.createRole).toHaveBeenCalledWith(
+      expect.objectContaining({ organizationId: 'org-a', membershipId: 'membership-a', userId: 'user-a' }),
+      { name: 'Shift Lead', description: 'Operations supervisor' },
+    );
+  });
+
+  it('rejects malformed role creation payloads before invoking the service', async () => {
+    membershipFindFirst.mockResolvedValue({
+      id: 'membership-a',
+      roles: [{ role: { permissions: [{ permission: { key: 'roles:manage' } }] } }],
+    });
+    const response = await request('roles', 'POST', { name: 123, description: 'bad' });
+    expect(response.status).toBe(400);
+    expect(admin.createRole).not.toHaveBeenCalled();
+  });
 });
