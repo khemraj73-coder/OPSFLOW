@@ -1,4 +1,8 @@
-import { NotFoundException } from '@nestjs/common';
+import { ForbiddenException, NotFoundException } from '@nestjs/common';
+import { ExecutionContext } from '@nestjs/common';
+import { Reflector } from '@nestjs/core';
+import { AuthenticatedRequest } from '../auth/authenticated-request';
+import { TenantAccessGuard } from '../auth/tenant-access.guard';
 import { AuthorizationAdminService } from '../auth/authorization-admin.service';
 import { TenantContext } from '../auth/auth.types';
 import { TenantDirectoryService } from '../tenancy/tenant-directory.service';
@@ -201,4 +205,40 @@ describe('tenant isolation constraints and services', () => {
       }),
     ).toBe(0);
   });
+
+  it('rejects a suspended user with an active membership using the real database', async () => {
+    const organization = await prisma.organization.create({
+      data: { name: 'Suspended User Tenant', slug: `suspended-${suffix}` },
+    });
+    organizationIds.push(organization.id);
+
+    const email = `suspended-user-${suffix}@example.test`;
+    userEmails.push(email);
+    const user = await prisma.user.create({
+      data: { email, displayName: 'Suspended User', status: 'suspended' },
+    });
+    await prisma.membership.create({
+      data: {
+        organizationId: organization.id,
+        userId: user.id,
+        status: 'active',
+      },
+    });
+
+    const guard = new TenantAccessGuard(prisma, new Reflector());
+    const request: Partial<AuthenticatedRequest> = {
+      user: { userId: user.id, authSubject: 'issuer|suspended-subject' },
+      params: { organizationId: organization.id },
+    };
+    const handler = () => undefined;
+    class TestController {}
+    const context = {
+      switchToHttp: () => ({ getRequest: () => request }),
+      getHandler: () => handler,
+      getClass: () => TestController,
+    } as unknown as ExecutionContext;
+
+    await expect(guard.canActivate(context)).rejects.toBeInstanceOf(ForbiddenException);
+  });
+
 });
