@@ -120,6 +120,38 @@ export class OperationsService {
   }
 
 
+
+  async getWorkItem(tenant: TenantContext, workItemId: string) {
+    const item = await this.prisma.workItem.findFirst({
+      where: { id: workItemId, organizationId: tenant.organizationId },
+      include: {
+        comments: {
+          orderBy: { createdAt: 'asc' },
+          take: 100,
+          select: {
+            id: true,
+            authorMembershipId: true,
+            body: true,
+            createdAt: true,
+          },
+        },
+        activities: {
+          orderBy: { createdAt: 'asc' },
+          take: 100,
+          select: {
+            id: true,
+            actorMembershipId: true,
+            action: true,
+            metadata: true,
+            createdAt: true,
+          },
+        },
+      },
+    });
+    if (!item) throw new NotFoundException('Work item was not found');
+    return item;
+  }
+
   async assignWorkItem(
     tenant: TenantContext,
     workItemId: string,
@@ -488,6 +520,20 @@ export class OperationsService {
       });
       return acknowledged;
     });
+  }
+
+
+  async getHandover(tenant: TenantContext, handoverId: string) {
+    const handover = await this.prisma.handover.findFirst({
+      where: { id: handoverId, organizationId: tenant.organizationId },
+      include: {
+        items: {
+          orderBy: { createdAt: 'asc' },
+        },
+      },
+    });
+    if (!handover) throw new NotFoundException('Handover was not found');
+    return handover;
   }
 
   async listHandovers(tenant: TenantContext, status?: string) {
