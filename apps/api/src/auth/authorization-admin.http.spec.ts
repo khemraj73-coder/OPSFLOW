@@ -130,7 +130,7 @@ describe('Authorization admin HTTP authorization', () => {
       roles: [{ role: { permissions: [{ permission: { key: 'roles:manage' } }] } }],
     });
     const response = await request('members/member-b/roles/role-b', 'POST');
-    expect(response.status).toBe(200);
+    expect(response.status).toBe(201);
     expect(admin.assignRoleToMembership).toHaveBeenCalledWith(
       expect.objectContaining({
         organizationId: 'org-a',
