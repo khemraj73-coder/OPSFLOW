@@ -63,8 +63,8 @@ export default async function OperationsModulePage({
   params: Promise<{ module: string }>;
 }) {
   const { module: segment } = await params;
-  const module = modules[segment];
-  if (!module) notFound();
+  const moduleConfig = modules[segment];
+  if (!moduleConfig) notFound();
 
   return (
     <main className="app-shell module-shell">
@@ -86,15 +86,15 @@ export default async function OperationsModulePage({
       </aside>
       <section className="main-panel">
         <header className="topbar">
-          <div className="breadcrumb"><Link href="/">Workspace</Link> <span>/</span> {module.title}</div>
+          <div className="breadcrumb"><Link href="/">Workspace</Link> <span>/</span> {moduleConfig.title}</div>
           <div className="topbar-right"><span className="environment">PREVIEW</span><span className="avatar" aria-label="Guest workspace">G</span></div>
         </header>
         <div className="content module-content">
           <section className="welcome module-welcome">
             <div>
-              <p className="eyebrow">{module.eyebrow}</p>
-              <h1>{module.title.split(' & ')[0]}{module.title.includes(' & ') ? <> <span>&amp; {module.title.split(' & ').slice(1).join(' & ')}</span></> : null}</h1>
-              <p className="welcome-copy">{module.description}</p>
+              <p className="eyebrow">{moduleConfig.eyebrow}</p>
+              <h1>{moduleConfig.title.split(' & ')[0]}{moduleConfig.title.includes(' & ') ? <> <span>&amp; {moduleConfig.title.split(' & ').slice(1).join(' & ')}</span></> : null}</h1>
+              <p className="welcome-copy">{moduleConfig.description}</p>
             </div>
           </section>
           <section className="connection-banner" aria-label="Secure data connection status">
@@ -104,15 +104,15 @@ export default async function OperationsModulePage({
           </section>
           <section className="section-block" aria-labelledby="purpose-title">
             <div className="section-title"><div><p className="eyebrow">MODULE PURPOSE</p><h2 id="purpose-title">What this workspace supports</h2></div><span className="muted-label">API foundation available</span></div>
-            <p className="module-purpose">{module.purpose}</p>
+            <p className="module-purpose">{moduleConfig.purpose}</p>
             <div className="module-capability-grid">
-              {module.capabilities.map((capability, index) => <article className="module-capability" key={capability}><span>{String(index + 1).padStart(2, '0')}</span><strong>{capability}</strong></article>)}
+              {moduleConfig.capabilities.map((capability, index) => <article className="module-capability" key={capability}><span>{String(index + 1).padStart(2, '0')}</span><strong>{capability}</strong></article>)}
             </div>
           </section>
           <section className="section-block" aria-labelledby="activation-title">
             <div className="section-title"><div><p className="eyebrow">ACTIVATION PLAN</p><h2 id="activation-title">Next integration steps</h2></div></div>
             <div className="module-steps">
-              {module.nextSteps.map((step, index) => <div className="module-step" key={step}><span>{index + 1}</span><p>{step}</p></div>)}
+              {moduleConfig.nextSteps.map((step, index) => <div className="module-step" key={step}><span>{index + 1}</span><p>{step}</p></div>)}
             </div>
           </section>
           <div className="module-actions"><Link className="back-link" href="/">← Back to overview</Link><span>Secure sign-in is intentionally not simulated.</span></div>
