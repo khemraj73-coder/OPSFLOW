@@ -4,7 +4,6 @@ import { AppModule } from './modules/app.module';
 import { NextFunction, Request, Response } from 'express';
 import { parseCorsOrigins } from './config/cors-origins';
 
-type CorsStaticOrigin = boolean | string | RegExp | Array<string | RegExp>;
 type CorsOriginCallback = (error: Error | null, origin?: CorsStaticOrigin) => void;
 
 async function bootstrap() {
