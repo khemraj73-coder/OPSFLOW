@@ -1,10 +1,16 @@
+import { NotFoundException } from '@nestjs/common';
+import { AuthorizationAdminService } from '../auth/authorization-admin.service';
+import { TenantContext } from '../auth/auth.types';
+import { TenantDirectoryService } from '../tenancy/tenant-directory.service';
 import { PrismaService } from './prisma.service';
 
-describe('tenant isolation constraints', () => {
+describe('tenant isolation constraints and services', () => {
   const prisma = new PrismaService();
   const suffix = crypto.randomUUID();
   const organizationIds: string[] = [];
   const userEmails: string[] = [];
+  const directory = new TenantDirectoryService(prisma);
+  const authorizationAdmin = new AuthorizationAdminService(prisma);
 
   beforeAll(async () => {
     await prisma.$connect();
@@ -24,7 +30,7 @@ describe('tenant isolation constraints', () => {
     await prisma.$disconnect();
   });
 
-  it('rejects assigning a role from one organization to another organization membership', async () => {
+  it('rejects assigning a role from one organization to another organization membership at the database layer', async () => {
     const organizationA = await prisma.organization.create({
       data: { name: 'Tenant A', slug: `tenant-a-${suffix}` },
     });
@@ -39,16 +45,10 @@ describe('tenant isolation constraints', () => {
       data: { email, displayName: 'Isolation Test' },
     });
     const membershipB = await prisma.membership.create({
-      data: {
-        organizationId: organizationB.id,
-        userId: user.id,
-      },
+      data: { organizationId: organizationB.id, userId: user.id },
     });
     const roleA = await prisma.role.create({
-      data: {
-        organizationId: organizationA.id,
-        name: 'Tenant A Admin',
-      },
+      data: { organizationId: organizationA.id, name: 'Tenant A Admin' },
     });
 
     await expect(
@@ -60,5 +60,145 @@ describe('tenant isolation constraints', () => {
         },
       }),
     ).rejects.toMatchObject({ code: 'P2003' });
+  });
+
+  it('returns only sites, departments and locations owned by the authorized tenant', async () => {
+    const organizationA = await prisma.organization.create({
+      data: { name: 'Directory Tenant A', slug: `directory-a-${suffix}` },
+    });
+    const organizationB = await prisma.organization.create({
+      data: { name: 'Directory Tenant B', slug: `directory-b-${suffix}` },
+    });
+    organizationIds.push(organizationA.id, organizationB.id);
+
+    const [siteA, siteB] = await Promise.all([
+      prisma.site.create({
+        data: {
+          organizationId: organizationA.id,
+          name: 'A Site',
+          code: `A-${suffix}`,
+        },
+      }),
+      prisma.site.create({
+        data: {
+          organizationId: organizationB.id,
+          name: 'B Site',
+          code: `B-${suffix}`,
+        },
+      }),
+    ]);
+    const [departmentA, departmentB] = await Promise.all([
+      prisma.department.create({
+        data: {
+          organizationId: organizationA.id,
+          siteId: siteA.id,
+          name: 'A Department',
+          code: `DA-${suffix}`,
+        },
+      }),
+      prisma.department.create({
+        data: {
+          organizationId: organizationB.id,
+          siteId: siteB.id,
+          name: 'B Department',
+          code: `DB-${suffix}`,
+        },
+      }),
+    ]);
+    await Promise.all([
+      prisma.location.create({
+        data: {
+          organizationId: organizationA.id,
+          siteId: siteA.id,
+          departmentId: departmentA.id,
+          name: 'A Location',
+          code: `LA-${suffix}`,
+        },
+      }),
+      prisma.location.create({
+        data: {
+          organizationId: organizationB.id,
+          siteId: siteB.id,
+          departmentId: departmentB.id,
+          name: 'B Location',
+          code: `LB-${suffix}`,
+        },
+      }),
+    ]);
+
+    const tenantA: TenantContext = {
+      organizationId: organizationA.id,
+      membershipId: 'test-membership-a',
+      userId: 'test-user-a',
+      permissionKeys: ['sites:read', 'departments:read', 'locations:read'],
+    };
+
+    const [sites, departments, locations] = await Promise.all([
+      directory.listSites(tenantA),
+      directory.listDepartments(tenantA),
+      directory.listLocations(tenantA),
+    ]);
+
+    expect(sites.map((site) => site.id)).toEqual([siteA.id]);
+    expect(departments.map((department) => department.id)).toEqual([departmentA.id]);
+    expect(locations).toHaveLength(1);
+    expect(locations[0].code).toBe(`LA-${suffix}`);
+  });
+
+  it('prevents tenant A authorization context from mutating tenant B membership or role', async () => {
+    const organizationA = await prisma.organization.create({
+      data: { name: 'Admin Tenant A', slug: `admin-a-${suffix}` },
+    });
+    const organizationB = await prisma.organization.create({
+      data: { name: 'Admin Tenant B', slug: `admin-b-${suffix}` },
+    });
+    organizationIds.push(organizationA.id, organizationB.id);
+
+    const email = `admin-isolation-${suffix}@example.test`;
+    userEmails.push(email);
+    const user = await prisma.user.create({
+      data: { email, displayName: 'Admin Isolation Test' },
+    });
+    const membershipB = await prisma.membership.create({
+      data: { organizationId: organizationB.id, userId: user.id },
+    });
+    const roleA = await prisma.role.create({
+      data: { organizationId: organizationA.id, name: 'Tenant A Role' },
+    });
+    const roleB = await prisma.role.create({
+      data: { organizationId: organizationB.id, name: 'Tenant B Role' },
+    });
+    const tenantA: TenantContext = {
+      organizationId: organizationA.id,
+      membershipId: 'test-admin-membership-a',
+      userId: user.id,
+      permissionKeys: ['roles:manage', 'members:manage'],
+    };
+
+    await expect(
+      authorizationAdmin.assignRoleToMembership(tenantA, membershipB.id, roleA.id),
+    ).rejects.toBeInstanceOf(NotFoundException);
+    await expect(
+      authorizationAdmin.setRolePermissions(tenantA, roleB.id, ['tasks:read']),
+    ).rejects.toBeInstanceOf(NotFoundException);
+    await expect(
+      authorizationAdmin.updateMembershipStatus(tenantA, membershipB.id, 'suspended'),
+    ).rejects.toBeInstanceOf(NotFoundException);
+
+    const unchanged = await prisma.membership.findUniqueOrThrow({
+      where: { id: membershipB.id },
+      select: { status: true },
+    });
+    expect(unchanged.status).toBe('active');
+    expect(
+      await prisma.membershipRole.count({
+        where: { membershipId: membershipB.id },
+      }),
+    ).toBe(0);
+    expect(
+      await prisma.auditEvent.count({
+        where: { organizationId: organizationA.id },
+      }),
+    ).toBe(0);
   });
 });
