@@ -1,8 +1,9 @@
 import { Module } from '@nestjs/common';
+import { AuthorizationAdminService } from './authorization-admin.service';
 import { TenantAccessGuard } from './tenant-access.guard';
 
 @Module({
-  providers: [TenantAccessGuard],
-  exports: [TenantAccessGuard],
+  providers: [TenantAccessGuard, AuthorizationAdminService],
+  exports: [TenantAccessGuard, AuthorizationAdminService],
 })
 export class AuthModule {}

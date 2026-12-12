@@ -1,35 +1,40 @@
 # OPSFLOW — Progress Tracker
 
 **Updated:** 2026-12-12  
-**Overall:** M1 engineering foundation established; M2 database foundation merged and CI verified  
+**Overall:** M1 engineering foundation established; M2 database foundation merged; M3 authorization guard merged and administration/audit services in progress.  
 **Current milestone:** M3 — Identity and tenant authorization
 
 ## Verified repository work
-- [x] Private GitHub repository and project documentation created.
-- [x] Product charter, agent rules, architecture, conceptual data model, feature specs, security and AI guidance committed.
-- [x] pnpm workspace and Turborepo root configuration committed.
-- [x] Local PostgreSQL Docker Compose configuration committed.
-- [x] Next.js web application shell and responsive landing page committed.
-- [x] NestJS API bootstrap and health endpoint committed.
-- [x] Initial API unit test committed.
-- [x] GitHub Actions CI workflow committed.
-- [x] Local development instructions committed.
 
-## Not yet verified / not implemented
-- [x] Dependency installation and pnpm-lock.yaml generation (committed; CI uses lockfile-aware installation)
-- [x] CI workflow execution and green status — run #10 passed all install, typecheck, lint and test steps
-- [ ] Local web/API runtime verification
-- [x] Prisma schema validation, PostgreSQL migration deployment and tenant-isolation integration test — PR CI run #3 passed
-- [ ] Authentication, active membership authorization and tenant-scoped service layer
-- [ ] Operational task, handover and incident modules
-- [ ] Mobile and desktop clients
-- [ ] Production deployment
+- [x] Private GitHub repository and project documentation created.
+- [x] pnpm workspace and Turborepo foundation committed.
+- [x] Next.js web shell and NestJS API health endpoints committed.
+- [x] GitHub Actions CI with PostgreSQL migration, build and API/Web runtime smoke checks.
+- [x] Prisma tenant foundation: organizations, users, memberships, roles, permissions, sites, departments and locations.
+- [x] Composite tenant-safe foreign keys and cross-organization membership-role constraint test.
+- [x] Provider-neutral principal contract, tenant context decorators and deny-by-default tenant authorization guard.
+- [x] Guard unit tests for unauthenticated requests, missing organization, inactive membership, absent policy, missing permission and success.
+- [x] M3 PR #5 merged after complete CI success: https://github.com/khemraj73-coder/OPSFLOW/pull/5
+- [x] M3 PR CI run #48999359023 passed Prisma validation, PostgreSQL migration, typecheck, lint, tests, builds and API/Web smoke checks.
+
+## Outstanding work
+
+- [ ] Complete and verify role/permission administration services and audit event migration.
+- [ ] Add integration tests proving cross-tenant service reads and writes are denied.
+- [ ] Verify tenant-scoped route/controller wiring and explicit permission policies.
+- [ ] Manually verify local developer runtime.
+- [ ] Complete identity-provider adapter selection criteria and production token-verification plan; do not enable a login bypass.
+- [ ] Operational task, handover and incident modules.
+- [ ] Mobile and desktop clients.
+- [ ] Production deployment.
 
 ## Next actions
-1. Add tenant authorization context and membership-aware access guards before exposing tenant data APIs.
-2. Add cross-tenant tests for site, department and location relationships.
-3. Define an OIDC-compatible identity-provider adapter and document provider selection before production login integration.
-4. Add API build and runtime smoke checks to CI; local developer runtime has not yet been manually verified.
+
+1. Finish M3 administration and audit implementation; run Prisma validation and full CI.
+2. Add cross-tenant service-level tests and ensure every tenant-owned query uses the authorized TenantContext.
+3. Review M3 security docs and acceptance criteria before closing Issue #4.
+4. Keep local runtime verification as a separate M1 follow-up; CI smoke tests do not replace manual developer setup verification.
 
 ## Reporting rule
-Only mark a check complete after its command or workflow has actually passed. Record run links, failures, limitations and follow-up issues. CI run #10: https://github.com/khemraj73-coder/OPSFLOW/actions/runs/48997791738 (initial install/typecheck/lint/test passed). M2 PR CI run #3: https://github.com/khemraj73-coder/OPSFLOW/actions/runs/48998781183 (Prisma validate, client generation, clean PostgreSQL migration, typecheck, lint and tenant-isolation tests passed). Post-merge main CI is running: https://github.com/khemraj73-coder/OPSFLOW/actions/runs/48998913878. Local web/API runtime has not been manually verified.
+
+Only mark a check complete after its command or workflow has actually passed. Record run links, failures and limitations. Local developer runtime has not been manually verified.
