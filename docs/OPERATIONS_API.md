@@ -61,6 +61,14 @@ Incident states: `open → investigating | action_required | closed`; `investiga
 
 Corrective action states: `open → in_progress | cancelled`; `in_progress → completed | cancelled`. Completed and cancelled are terminal.
 
+## Audit events
+
+| Method | Route | Permission | Purpose |
+|---|---|---|---|
+| GET | `/audit-events` | `audit:read` | Read organization audit events |
+
+Audit event lists accept exact `action`, `targetType` and `targetId` filters, `limit` (1–100; default 50) and `offset` (0–10,000; default 0), ordered newest-first with an ID tie-breaker. Results are scoped to the active organization and return event metadata, actor user ID and timestamp; they do not expose full operational records. Access requires the explicit `audit:read` permission.
+
 ## Notifications and dashboard
 
 | Method | Route | Permission | Purpose |
