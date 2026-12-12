@@ -56,12 +56,27 @@ function apiOrigin(): URL {
 }
 
 function safeResourcePath(path: string): string {
-  if (!path.startsWith('/') || path.startsWith('//') || path.includes('\\') || path.includes('://')) {
+  if (
+    !path.startsWith('/') ||
+    path.startsWith('//') ||
+    path.includes('\\') ||
+    path.includes('://') ||
+    path.includes('#')
+  ) {
     throw new Error('Organization API paths must be relative to the active organization');
   }
-  const segments = path.split('/');
-  if (segments.some((segment) => segment === '..' || segment === '.')) {
-    throw new Error('Organization API paths cannot traverse parent segments');
+  const pathname = path.split('?')[0] ?? '';
+  const segments = pathname.split('/');
+  for (const segment of segments) {
+    let decoded: string;
+    try {
+      decoded = decodeURIComponent(segment);
+    } catch {
+      throw new Error('Organization API paths must contain valid URL encoding');
+    }
+    if (decoded === '..' || decoded === '.' || decoded.includes('/') || decoded.includes('\\')) {
+      throw new Error('Organization API paths cannot traverse or escape path segments');
+    }
   }
   return path;
 }
