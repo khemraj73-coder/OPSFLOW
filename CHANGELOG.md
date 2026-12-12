@@ -3,7 +3,8 @@
 Notable project changes are recorded here. This is an engineering changelog, not a complete commit history.
 
 ## Unreleased
-- Added an evidence-based identity-provider shortlist covering hosting regions, B2B features, indicative pricing and OPSFLOW access-token compatibility requirements.
+- Added protected tenant member, role and permission-catalog directory reads with bounded pagination, plus organization-scoped administration API documentation.
+- Added permission-guarded member and role directory reads plus a read-only permission catalog for organization administrators.
 - Added a deployment and backup/restore operations runbook template; production RPO/RTO, backup schedule and restore rehearsal remain deployment-owner decisions (PR #50).
 - Added a tenant-scoped audit history endpoint protected by the dedicated `audit:read` permission, with bounded pagination, filters and authorization tests (PR #49).
 - Added bounded, case-insensitive search filters to task, handover, incident and notification list APIs (PR #45).
@@ -13,8 +14,7 @@ Notable project changes are recorded here. This is an engineering changelog, not
 - CI now uses read-only repository permissions, frozen lockfile installs and concurrency cancellation; automated lockfile write-back has been removed.
 
 ### Web workspace
-- Added an audit trail module preview with `audit:read` activation guidance and CI route smoke coverage (PR #54).
-- Extended CI smoke coverage to all five operations module routes, including audit, with unsupported module slugs returning 404.
+- Extended CI smoke coverage to all four operations module routes and unknown-route 404 handling.
 - Consolidated overview and module previews on a shared server-rendered shell with accessible active navigation and consistent page context.
 - Added a server-only tenant API client that accepts only a verified server session, enforces organization scoping and expiry, and disables caching/redirects/ambient credentials.
 - Replaced the initial marketing-only landing page with a responsive operations workspace shell.
