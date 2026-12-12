@@ -8,6 +8,7 @@
 
 - [x] Product charter, architecture, database, feature, security, AI, roadmap and execution documentation.
 - [x] pnpm/Turborepo TypeScript monorepo, Next.js web application and NestJS API.
+- [x] CI uses a read-only repository token, frozen lockfile installs and cancels superseded runs.
 - [x] PostgreSQL/Prisma schema, migrations and Docker Compose foundation.
 - [x] Organizations, users, memberships, roles, permissions, sites, departments and locations.
 - [x] Tenant-safe composite constraints and cross-tenant tests.
