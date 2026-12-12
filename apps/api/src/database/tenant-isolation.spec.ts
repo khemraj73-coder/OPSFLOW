@@ -241,4 +241,73 @@ describe('tenant isolation constraints and services', () => {
     await expect(guard.canActivate(context)).rejects.toBeInstanceOf(ForbiddenException);
   });
 
+
+  it('rejects cross-tenant work item and handover relations at the PostgreSQL layer', async () => {
+    const organizationA = await prisma.organization.create({
+      data: { name: 'Operations Tenant A', slug: `operations-a-${suffix}` },
+    });
+    const organizationB = await prisma.organization.create({
+      data: { name: 'Operations Tenant B', slug: `operations-b-${suffix}` },
+    });
+    organizationIds.push(organizationA.id, organizationB.id);
+
+    const email = `operations-isolation-${suffix}@example.test`;
+    userEmails.push(email);
+    const user = await prisma.user.create({
+      data: { email, displayName: 'Operations Isolation User' },
+    });
+    const [membershipA, membershipB] = await Promise.all([
+      prisma.membership.create({
+        data: { organizationId: organizationA.id, userId: user.id },
+      }),
+      prisma.membership.create({
+        data: { organizationId: organizationB.id, userId: user.id },
+      }),
+    ]);
+
+    await expect(
+      prisma.workItem.create({
+        data: {
+          organizationId: organizationA.id,
+          reference: `WI-X-${suffix.slice(0, 8)}`,
+          title: 'Cross-tenant creator test',
+          createdByMembershipId: membershipB.id,
+        },
+      }),
+    ).rejects.toMatchObject({ code: 'P2003' });
+
+    const workItemB = await prisma.workItem.create({
+      data: {
+        organizationId: organizationB.id,
+        reference: `WI-B-${suffix.slice(0, 8)}`,
+        title: 'Tenant B work item',
+        createdByMembershipId: membershipB.id,
+      },
+    });
+    const handoverA = await prisma.handover.create({
+      data: {
+        organizationId: organizationA.id,
+        reference: `HO-A-${suffix.slice(0, 8)}`,
+        title: 'Tenant A handover',
+        outgoingMembershipId: membershipA.id,
+        incomingMembershipId: membershipA.id,
+      },
+    });
+
+    await expect(
+      prisma.handoverItem.create({
+        data: {
+          organizationId: organizationA.id,
+          handoverId: handoverA.id,
+          workItemId: workItemB.id,
+          ownerMembershipId: membershipA.id,
+          titleSnapshot: workItemB.title,
+          statusSnapshot: workItemB.status,
+          prioritySnapshot: workItemB.priority,
+        },
+      }),
+    ).rejects.toMatchObject({ code: 'P2003' });
+  });
+
+
 });
