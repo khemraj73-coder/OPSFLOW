@@ -40,6 +40,7 @@ export class TenantAccessGuard implements CanActivate {
         organizationId,
         userId: principal.userId,
         status: 'active',
+        user: { is: { status: 'active' } },
       },
       select: {
         id: true,
