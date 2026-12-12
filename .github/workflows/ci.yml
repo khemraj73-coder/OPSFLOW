@@ -68,7 +68,11 @@ jobs:
           done
           curl --fail --silent http://127.0.0.1:4000/api/v1/health
           curl --fail --silent http://127.0.0.1:4000/api/v1/health/ready
+          curl --silent --show-error --head http://127.0.0.1:4000/api/v1/health | grep -qi '^x-content-type-options: nosniff'
+          curl --silent --show-error --head http://127.0.0.1:4000/api/v1/health | grep -qi '^cache-control: no-store'
           curl --fail --silent http://127.0.0.1:3000/ >/dev/null
+          curl --silent --show-error --head http://127.0.0.1:3000/ | grep -qi '^x-content-type-options: nosniff'
+          curl --silent --show-error --head http://127.0.0.1:3000/ | grep -qi '^x-frame-options: DENY'
           for route in tasks handovers incidents notifications; do
             curl --fail --silent --show-error "http://127.0.0.1:3000/$route" >/dev/null
           done
