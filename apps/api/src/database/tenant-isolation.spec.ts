@@ -269,7 +269,7 @@ describe('tenant isolation constraints and services', () => {
       prisma.workItem.create({
         data: {
           organizationId: organizationA.id,
-          reference: `WI-CROSS-${suffix}`,
+          reference: `WI-X-${suffix.slice(0, 8)}`,
           title: 'Cross-tenant creator test',
           createdByMembershipId: membershipB.id,
         },
@@ -279,7 +279,7 @@ describe('tenant isolation constraints and services', () => {
     const workItemB = await prisma.workItem.create({
       data: {
         organizationId: organizationB.id,
-        reference: `WI-B-${suffix}`,
+        reference: `WI-B-${suffix.slice(0, 8)}`,
         title: 'Tenant B work item',
         createdByMembershipId: membershipB.id,
       },
@@ -287,7 +287,7 @@ describe('tenant isolation constraints and services', () => {
     const handoverA = await prisma.handover.create({
       data: {
         organizationId: organizationA.id,
-        reference: `HO-A-${suffix}`,
+        reference: `HO-A-${suffix.slice(0, 8)}`,
         title: 'Tenant A handover',
         outgoingMembershipId: membershipA.id,
         incomingMembershipId: membershipA.id,
