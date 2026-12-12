@@ -57,7 +57,7 @@ Tracking: [M4 delivery issue #18](https://github.com/khemraj73-coder/OPSFLOW/iss
 
 ## M5 — Pilot readiness
 - [ ] Accessibility and usability review
-- [ ] Search, filters and pagination
+- [x] Tenant-safe search filters and bounded pagination for task, handover, incident and notification APIs (PRs #42, #45)
 - [ ] Browser E2E critical journeys
 - [ ] Backup/restore exercise and deployment runbook
 - [ ] Observability, alerting and support procedures

@@ -17,6 +17,7 @@
 - [x] Provider-neutral RS256 `typ=at+jwt` verifier and principal middleware (PR #17).
 - [x] Tenant-safe task, assignment, status transition, comment and activity APIs (PR #20).
 - [x] Bounded offset pagination and deterministic ordering for task, handover, incident and notification list APIs (PR #42).
+- [x] Case-insensitive, tenant-scoped search filters for task, handover, incident and notification lists (PR #45).
 - [x] Digital handover draft, item snapshots, submit and per-item acknowledgement APIs (PR #20).
 - [x] Incident, corrective-action, in-app notification and dashboard count APIs (PR #21).
 - [x] Tenant-scoped incident and corrective-action detail read APIs with narrow parent summary and PostgreSQL HTTP E2E coverage (PR #36 merged after full CI success).
@@ -29,6 +30,7 @@
 - [x] Responsive workspace shell: navigation, operational overview, metric placeholders, workflow cards, activity empty state and responsive layouts (PR #26 merged after full CI success).
 - [x] Add a server-only, tenant-scoped API client boundary that requires a verified server session; actual session resolution remains blocked on issue #24 (PR #31).
 - [x] Add regression tests for server-only enforcement, tenant URL binding, expiry, unsafe paths, API errors and missing sessions (PR #43).
+- [x] Add tenant-safe search filters to task, handover, incident and notification list APIs (PR #45).
 - [ ] Connect dashboard metrics to protected API through a secure server-side session.
 - [x] Add dedicated task module preview route and navigation; protected data/actions remain gated on secure sessions.
 - [ ] Implement live task list/detail/create/update screens and permission-aware actions.
@@ -56,7 +58,7 @@
 | M2 Database/tenant foundation | Complete | Tenant schema, constraints and isolation tests merged. |
 | M3 Identity/authorization | Foundation complete | RS256 access-token verifier exists; provider selection and full login/session lifecycle remain in issue #24. |
 | M4 Core operational workflow | In progress | Tenant-safe task/handover/incident/corrective-action APIs, detail reads, immutable revisions and successor amendments delivered; route previews and CI smoke coverage added; live workflow screens, secure data integration and browser E2E remain. |
-| M5 Pilot readiness | Not started | Accessibility, deployment, backup/restore, observability and pilot validation. |
+| M5 Pilot readiness | In progress | Search, filters and pagination APIs delivered; full accessibility/usability review, browser E2E, deployment, backup/restore, observability and pilot validation remain. |
 | M6 Operational depth | Not started | Workforce, shifts, inventory, assets and quality. |
 | M7 Mobile/integrations | Not started | Expo/offline workflows and selected integrations. |
 | M8 Intelligence/scale | Not started | Permission-aware AI, evaluations, performance and commercial readiness. |
