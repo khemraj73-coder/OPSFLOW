@@ -44,6 +44,14 @@ const modules: Record<string, ModuleConfig> = {
     capabilities: ['Filter events by action and target type', 'Review event timestamps and actor identifiers', 'Inspect structured event metadata', 'Use bounded pagination with stable newest-first ordering'],
     nextSteps: ['Connect a protected organization session with audit:read', 'Load the tenant-scoped audit event list', 'Enable filters and event detail inspection'],
   },
+  administration: {
+    title: 'Organization administration',
+    eyebrow: 'ACCESS & GOVERNANCE',
+    description: 'Review organization members, roles and the permission catalog through explicit administrative access.',
+    purpose: 'Give authorized administrators a clear view of who belongs to the organization and how operational permissions are composed, while keeping every read and change inside the active tenant.',
+    capabilities: ['Review active, suspended and removed memberships', 'Inspect member role assignments', 'Review organization roles and their permission keys', 'Use the application-owned permission catalog', 'Prepare audited role and membership administration workflows'],
+    nextSteps: ['Connect a protected organization session with members:read and roles:read', 'Load tenant-scoped member, role and permission directories', 'Enable role assignment, permission updates and membership status changes with explicit manage permissions'],
+  },
   notifications: {
     title: 'Notification center',
     eyebrow: 'TEAM AWARENESS',
