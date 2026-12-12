@@ -27,7 +27,8 @@ export class AuthenticationMiddleware implements NestMiddleware {
     }
 
     const match = /^Bearer ([^\s]+)$/i.exec(authorization);
-    if (!match) {
+    const token = match?.[1];
+    if (!token) {
       response.status(401).json({
         statusCode: 401,
         message: 'Invalid authentication credentials',
