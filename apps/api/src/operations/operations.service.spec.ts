@@ -414,6 +414,11 @@ describe('OperationsService', () => {
         include: {
           items: { orderBy: { createdAt: 'asc' } },
           revisions: { orderBy: { revisionNumber: 'asc' } },
+          parentHandover: { select: { id: true, reference: true, status: true } },
+          amendments: {
+            select: { id: true, reference: true, status: true, amendmentReason: true, createdAt: true },
+            orderBy: { createdAt: 'desc' },
+          },
         },
       }),
     );
