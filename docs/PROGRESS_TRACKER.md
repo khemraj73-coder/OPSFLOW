@@ -23,6 +23,7 @@
 ## In progress
 
 - [x] Responsive workspace shell: navigation, operational overview, metric placeholders, workflow cards, activity empty state and responsive layouts (PR #26 merged after full CI success).
+- [x] Add a server-only, tenant-scoped API client boundary that requires a verified server session; actual session resolution remains blocked on issue #24.
 - [ ] Connect dashboard metrics to protected API through a secure server-side session.
 - [ ] Implement task list/detail/create/update screens and permission-aware actions.
 - [ ] Implement handover list/detail/create/add-item/submit/acknowledge screens.
