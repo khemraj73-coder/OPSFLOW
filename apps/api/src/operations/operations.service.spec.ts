@@ -308,6 +308,9 @@ describe('OperationsService', () => {
 
 
   it('creates exactly one assignment notification for a newly assigned task', async () => {
+    tx.membership.findFirst
+      .mockResolvedValueOnce({ id: 'membership-a' })
+      .mockResolvedValueOnce({ id: 'membership-b' });
     tx.workItem.create.mockResolvedValue({
       id: 'task-a',
       organizationId: 'org-a',
