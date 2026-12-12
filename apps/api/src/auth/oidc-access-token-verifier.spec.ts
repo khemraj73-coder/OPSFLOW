@@ -112,6 +112,12 @@ describe('OidcAccessTokenVerifier', () => {
     await expect(verifier.verifyAccessToken(`${input}.${signature}`)).rejects.toThrow();
   });
 
+  it('fails closed when the JWKS response exceeds the size limit', async () => {
+    const oversizedBody = JSON.stringify({ keys: [jwk], padding: 'x'.repeat(256 * 1024) });
+    fetchSpy.mockResolvedValueOnce(new Response(oversizedBody, { status: 200 }));
+    await expect(verifier.verifyAccessToken(makeToken())).rejects.toThrow();
+  });
+
   it('fails closed when the JWKS endpoint is unavailable', async () => {
     fetchSpy.mockRejectedValueOnce(new Error('network unavailable'));
     await expect(verifier.verifyAccessToken(makeToken())).rejects.toThrow();
