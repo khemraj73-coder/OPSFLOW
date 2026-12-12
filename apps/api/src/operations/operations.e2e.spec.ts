@@ -121,9 +121,10 @@ describe('Operations end-to-end HTTP workflow', () => {
       await prisma.organization.deleteMany({ where: { id: organizationId } });
     }
     if (outgoingEmail || incomingEmail) {
-      await prisma.user.deleteMany({
-        where: { email: { in: [outgoingEmail, incomingEmail].filter(Boolean) } },
-      });
+      const emails = [outgoingEmail, incomingEmail].filter(
+        (email): email is string => Boolean(email),
+      );
+      await prisma.user.deleteMany({ where: { email: { in: emails } } });
     }
     await app.close();
   });
