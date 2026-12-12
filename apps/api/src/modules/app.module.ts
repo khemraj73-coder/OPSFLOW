@@ -4,11 +4,12 @@ import { AuthenticationMiddleware } from '../auth/authentication.middleware';
 import { AuthorizationAdminController } from '../auth/authorization-admin.controller';
 import { DatabaseModule } from '../database/database.module';
 import { TenantModule } from '../tenancy/tenant.module';
+import { OperationsModule } from '../operations/operations.module';
 import { TenantDirectoryController } from '../tenancy/tenant-directory.controller';
 import { HealthController } from './health.controller';
 
 @Module({
-  imports: [DatabaseModule, AuthModule, TenantModule],
+  imports: [DatabaseModule, AuthModule, TenantModule, OperationsModule],
   controllers: [HealthController, TenantDirectoryController, AuthorizationAdminController],
   providers: [AuthenticationMiddleware],
 })
