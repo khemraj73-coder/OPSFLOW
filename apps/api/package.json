@@ -4,16 +4,22 @@
   "private": true,
   "scripts": {
     "dev": "nest start --watch",
-    "build": "nest build",
+    "build": "pnpm prisma:generate && nest build",
     "start": "node dist/main.js",
     "lint": "eslint \"src/**/*.ts\"",
-    "typecheck": "tsc --noEmit",
-    "test": "jest --runInBand"
+    "typecheck": "pnpm prisma:generate && tsc --noEmit",
+    "test": "jest --runInBand",
+    "prisma:generate": "prisma generate --schema prisma/schema.prisma",
+    "db:migrate:dev": "prisma migrate dev",
+    "db:migrate:deploy": "prisma migrate deploy",
+    "db:studio": "prisma studio",
+    "prisma:validate": "prisma validate --schema prisma/schema.prisma"
   },
   "dependencies": {
     "@nestjs/common": "11.1.6",
     "@nestjs/core": "11.1.6",
     "@nestjs/platform-express": "11.1.6",
+    "@prisma/client": "6.19.0",
     "reflect-metadata": "0.2.2",
     "rxjs": "7.8.2"
   },
@@ -28,6 +34,7 @@
     "eslint": "9.35.0",
     "globals": "16.4.0",
     "jest": "30.1.3",
+    "prisma": "6.19.0",
     "ts-jest": "29.4.1",
     "ts-node": "10.9.2",
     "typescript": "5.9.2",
