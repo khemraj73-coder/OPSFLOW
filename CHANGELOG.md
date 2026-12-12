@@ -3,6 +3,7 @@
 Notable project changes are recorded here. This is an engineering changelog, not a complete commit history.
 
 ## Unreleased
+- Added permission-guarded tenant role creation with validation, duplicate-name conflicts and transactional audit history.
 - Added permission-guarded member and role directory reads plus a read-only permission catalog for organization administrators.
 - Added an evidence-based identity-provider shortlist covering hosting regions, B2B features, indicative pricing and OPSFLOW access-token compatibility requirements.
 - Added a deployment and backup/restore operations runbook template; production RPO/RTO, backup schedule and restore rehearsal remain deployment-owner decisions (PR #50).
