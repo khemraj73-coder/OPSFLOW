@@ -14,6 +14,32 @@ const VALID_MEMBERSHIP_STATUSES = new Set(['active', 'suspended', 'removed']);
 export class AuthorizationAdminService {
   constructor(private readonly prisma: PrismaService) {}
 
+  async listAuditEvents(
+    tenant: TenantContext,
+    filters: { action?: string; targetType?: string; targetId?: string; limit?: number; offset?: number },
+  ) {
+    return this.prisma.auditEvent.findMany({
+      where: {
+        organizationId: tenant.organizationId,
+        ...(filters.action ? { action: filters.action } : {}),
+        ...(filters.targetType ? { targetType: filters.targetType } : {}),
+        ...(filters.targetId ? { targetId: filters.targetId } : {}),
+      },
+      select: {
+        id: true,
+        action: true,
+        targetType: true,
+        targetId: true,
+        actorUserId: true,
+        metadata: true,
+        createdAt: true,
+      },
+      orderBy: [{ createdAt: 'desc' }, { id: 'desc' }],
+      take: Math.min(Math.max(filters.limit ?? 50, 1), 100),
+      skip: Math.min(Math.max(filters.offset ?? 0, 0), 10_000),
+    });
+  }
+
   async seedPermissionCatalog(): Promise<number> {
     for (const permission of PERMISSION_CATALOG) {
       await this.prisma.permission.upsert({
