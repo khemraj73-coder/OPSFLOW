@@ -166,4 +166,91 @@ describe('Tenant directory HTTP authorization', () => {
       }),
     );
   });
+  const getDirectory = async (resource: string) => {
+    return fetch(
+      `${await app.getUrl()}/api/v1/organizations/organization-a/${resource}`,
+      { headers: { 'x-test-principal': 'user-a' } },
+    );
+  };
+
+  it.each([
+    {
+      resource: 'departments',
+      permission: 'departments:read',
+      findMany: departmentFindMany,
+      row: { id: 'department-a', name: 'Cold Kitchen', code: 'CK', siteId: 'site-a' },
+    },
+    {
+      resource: 'locations',
+      permission: 'locations:read',
+      findMany: locationFindMany,
+      row: {
+        id: 'location-a',
+        name: 'Handover Chiller',
+        code: 'HC03',
+        siteId: 'site-a',
+        departmentId: 'department-a',
+      },
+    },
+  ])(
+    'denies the $resource route when the membership lacks $permission',
+    async ({ resource, findMany }) => {
+      membershipFindFirst.mockResolvedValue({
+        id: 'membership-a',
+        roles: [{ role: { permissions: [] } }],
+      });
+
+      const response = await getDirectory(resource);
+
+      expect(response.status).toBe(403);
+      expect(findMany).not.toHaveBeenCalled();
+    },
+  );
+
+  it.each([
+    {
+      resource: 'departments',
+      permission: 'departments:read',
+      findMany: departmentFindMany,
+      row: { id: 'department-a', name: 'Cold Kitchen', code: 'CK', siteId: 'site-a' },
+    },
+    {
+      resource: 'locations',
+      permission: 'locations:read',
+      findMany: locationFindMany,
+      row: {
+        id: 'location-a',
+        name: 'Handover Chiller',
+        code: 'HC03',
+        siteId: 'site-a',
+        departmentId: 'department-a',
+      },
+    },
+  ])(
+    'returns tenant-filtered $resource after its explicit permission check',
+    async ({ resource, permission, findMany, row }) => {
+      membershipFindFirst.mockResolvedValue({
+        id: 'membership-a',
+        roles: [
+          {
+            role: {
+              permissions: [{ permission: { key: permission } }],
+            },
+          },
+        ],
+      });
+      findMany.mockResolvedValue([row]);
+
+      const response = await getDirectory(resource);
+
+      expect(response.status).toBe(200);
+      await expect(response.json()).resolves.toEqual([row]);
+      expect(findMany).toHaveBeenCalledWith(
+        expect.objectContaining({
+          where: { organizationId: 'organization-a' },
+        }),
+      );
+    },
+  );
+
 });
