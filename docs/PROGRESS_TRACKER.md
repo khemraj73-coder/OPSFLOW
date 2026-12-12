@@ -21,6 +21,7 @@
 - [x] Digital handover draft, item snapshots, submit and per-item acknowledgement APIs (PR #20).
 - [x] Incident, corrective-action, in-app notification and dashboard count APIs (PR #21).
 - [x] Tenant-scoped incident and corrective-action detail read APIs with narrow parent summary and PostgreSQL HTTP E2E coverage (PR #36 merged after full CI success).
+- [x] Tenant-scoped audit history API with dedicated `audit:read` permission, bounded pagination, exact filters and authorization tests (PR #49).
 - [x] Task/handover detail read APIs and consolidated API documentation (PR #22).
 - [x] PostgreSQL-backed HTTP E2E workflow for task → handover → acknowledgement → notification/dashboard verification (PR #22).
 - [x] Repository documentation reconciled with delivered M3/M4 work (PR #25; merged after full CI success).
@@ -30,6 +31,7 @@
 - [x] Responsive workspace shell: navigation, operational overview, metric placeholders, workflow cards, activity empty state and responsive layouts (PR #26 merged after full CI success).
 - [x] Add a server-only, tenant-scoped API client boundary that requires a verified server session; actual session resolution remains blocked on issue #24 (PR #31).
 - [x] Add regression tests for server-only enforcement, tenant URL binding, expiry, unsafe paths, API errors and missing sessions (PR #43).
+- [x] Add a deployment and backup/restore runbook template with explicit RPO/RTO approval gates; no production restore is claimed (PR #50).
 - [x] Add tenant-safe search filters to task, handover, incident and notification list APIs (PR #45).
 - [ ] Connect dashboard metrics to protected API through a secure server-side session.
 - [x] Add dedicated task module preview route and navigation; protected data/actions remain gated on secure sessions.
@@ -57,7 +59,7 @@
 | M1 Engineering foundation | Substantially complete | CI passes; clean-clone local startup/migration still needs a developer-machine check. |
 | M2 Database/tenant foundation | Complete | Tenant schema, constraints and isolation tests merged. |
 | M3 Identity/authorization | Foundation complete | RS256 access-token verifier exists; provider selection and full login/session lifecycle remain in issue #24. |
-| M4 Core operational workflow | In progress | Tenant-safe task/handover/incident/corrective-action APIs, detail reads, immutable revisions and successor amendments delivered; route previews and CI smoke coverage added; live workflow screens, secure data integration and browser E2E remain. |
+| M4 Core operational workflow | In progress | Tenant-safe task/handover/incident/corrective-action APIs, detail reads, immutable revisions, successor amendments, search/pagination and audit history delivered; live workflow screens, secure data integration and browser E2E remain. |
 | M5 Pilot readiness | In progress | Search, filters and pagination APIs delivered; full accessibility/usability review, browser E2E, deployment, backup/restore, observability and pilot validation remain. |
 | M6 Operational depth | Not started | Workforce, shifts, inventory, assets and quality. |
 | M7 Mobile/integrations | Not started | Expo/offline workflows and selected integrations. |
