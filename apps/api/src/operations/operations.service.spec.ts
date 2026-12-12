@@ -477,4 +477,36 @@ describe('OperationsService', () => {
       }),
     );
   });
+
+  it('applies search filters inside the active tenant for work items', async () => {
+    await service.listWorkItems(tenant, { search: 'pump' });
+    expect(prisma.workItem.findMany).toHaveBeenCalledWith(
+      expect.objectContaining({
+        where: {
+          organizationId: 'org-a',
+          OR: [
+            { reference: { contains: 'pump', mode: 'insensitive' } },
+            { title: { contains: 'pump', mode: 'insensitive' } },
+            { description: { contains: 'pump', mode: 'insensitive' } },
+          ],
+        },
+      }),
+    );
+  });
+
+  it('applies search filters inside the active tenant for handovers', async () => {
+    await service.listHandovers(tenant, undefined, 50, 0, 'night shift');
+    expect(prisma.handover.findMany).toHaveBeenCalledWith(
+      expect.objectContaining({
+        where: {
+          organizationId: 'org-a',
+          OR: [
+            { reference: { contains: 'night shift', mode: 'insensitive' } },
+            { title: { contains: 'night shift', mode: 'insensitive' } },
+            { summary: { contains: 'night shift', mode: 'insensitive' } },
+          ],
+        },
+      }),
+    );
+  });
 });
