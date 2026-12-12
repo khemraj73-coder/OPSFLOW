@@ -142,7 +142,7 @@ describe('tenant isolation constraints and services', () => {
     expect(sites.map((site) => site.id)).toEqual([siteA.id]);
     expect(departments.map((department) => department.id)).toEqual([departmentA.id]);
     expect(locations).toHaveLength(1);
-    expect(locations[0].code).toBe(`LA-${suffix}`);
+    expect(locations[0]?.code).toBe(`LA-${suffix}`);
   });
 
   it('prevents tenant A authorization context from mutating tenant B membership or role', async () => {
