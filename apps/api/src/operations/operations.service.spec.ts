@@ -30,6 +30,7 @@ describe('OperationsService', () => {
     },
     handoverItem: { create: jest.fn(), update: jest.fn() },
     auditEvent: { create: jest.fn() },
+    notification: { create: jest.fn() },
   });
 
   let tx: ReturnType<typeof makeTransaction>;
