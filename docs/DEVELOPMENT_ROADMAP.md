@@ -32,6 +32,7 @@ Exit: tenant data model and isolation foundation verified.
 - [x] Protected tenant directory and administration APIs
 - [x] HTTP and PostgreSQL authorization tests
 - [x] Provider-neutral RS256 `typ=at+jwt` access-token verifier and principal middleware (PR #17)
+- [x] Permission-guarded tenant audit-event read API and audit:read permission (PR #49)
 - [ ] Select provider after data-residency, privacy, deployment and cost requirements are approved
 - [ ] Browser/mobile OIDC callback with state, nonce and PKCE
 - [ ] Secure session lifecycle, refresh/revocation, logout, MFA, CSRF, recovery and rate limits
@@ -59,7 +60,8 @@ Tracking: [M4 delivery issue #18](https://github.com/khemraj73-coder/OPSFLOW/iss
 - [ ] Accessibility and usability review
 - [x] Tenant-safe search filters and bounded pagination for task, handover, incident and notification APIs (PRs #42, #45)
 - [ ] Browser E2E critical journeys
-- [ ] Backup/restore exercise and deployment runbook
+- [x] Deployment and backup/restore runbook template (PR #50)
+- [ ] Execute isolated backup/restore rehearsal and validate approved RPO/RTO
 - [ ] Observability, alerting and support procedures
 - [ ] Pilot feedback, bug triage and rollback plan
 
