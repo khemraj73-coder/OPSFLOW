@@ -3,7 +3,6 @@
 Notable project changes are recorded here. This is an engineering changelog, not a complete commit history.
 
 ## Unreleased
-- Added the organization administration workspace preview and sixth module-route CI smoke check; live member and role data remains protected by explicit permissions and a trusted session (PR #65).
 - Added permission-guarded member and role directory reads plus a read-only permission catalog for organization administrators.
 - Added an evidence-based identity-provider shortlist covering hosting regions, B2B features, indicative pricing and OPSFLOW access-token compatibility requirements.
 - Added a deployment and backup/restore operations runbook template; production RPO/RTO, backup schedule and restore rehearsal remain deployment-owner decisions (PR #50).
@@ -15,8 +14,9 @@ Notable project changes are recorded here. This is an engineering changelog, not
 - CI now uses read-only repository permissions, frozen lockfile installs and concurrency cancellation; automated lockfile write-back has been removed.
 
 ### Web workspace
+- Added an organization administration module preview for members, roles and the permission catalog, with six-route CI smoke coverage (PR #65).
 - Added an audit trail module preview with `audit:read` activation guidance and CI route smoke coverage (PR #54).
-- Extended CI smoke coverage to all five operations module routes, including audit, with unsupported module slugs returning 404.
+- Extended CI smoke coverage to all six operations module routes, including audit and administration, with unsupported module slugs returning 404.
 - Consolidated overview and module previews on a shared server-rendered shell with accessible active navigation and consistent page context.
 - Added a server-only tenant API client that accepts only a verified server session, enforces organization scoping and expiry, and disables caching/redirects/ambient credentials.
 - Replaced the initial marketing-only landing page with a responsive operations workspace shell.
