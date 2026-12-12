@@ -29,6 +29,10 @@ describe('OperationsService', () => {
       findFirstOrThrow: jest.fn(),
     },
     handoverItem: { create: jest.fn(), update: jest.fn() },
+    handoverRevision: {
+      aggregate: jest.fn().mockResolvedValue({ _max: { revisionNumber: null } }),
+      create: jest.fn(),
+    },
     auditEvent: { create: jest.fn() },
     notification: { create: jest.fn() },
   });
@@ -224,6 +228,9 @@ describe('OperationsService', () => {
       id: 'handover-a',
       status: 'submitted',
       version: 2,
+      reference: 'HO-123',
+      title: 'Morning handover',
+      items: [{ id: 'handover-item-a' }],
     });
 
     await service.submitHandover(tenant, 'handover-a');
@@ -235,6 +242,15 @@ describe('OperationsService', () => {
           organizationId: 'org-a',
           status: 'draft',
           version: 1,
+        }),
+      }),
+    );
+    expect(tx.handoverRevision.create).toHaveBeenCalledWith(
+      expect.objectContaining({
+        data: expect.objectContaining({
+          handoverId: 'handover-a',
+          revisionNumber: 1,
+          eventType: 'submitted',
         }),
       }),
     );
@@ -257,6 +273,9 @@ describe('OperationsService', () => {
       id: 'handover-a',
       status: 'acknowledged',
       version: 3,
+      reference: 'HO-123',
+      title: 'Morning handover',
+      items: [{ id: 'item-a', acknowledgementStatus: 'accepted', incomingNote: 'Received' }],
     });
 
     await service.acknowledgeHandover(tenant, 'handover-a', [
@@ -276,6 +295,15 @@ describe('OperationsService', () => {
           incomingMembershipId: 'membership-a',
           status: 'submitted',
           version: 2,
+        }),
+      }),
+    );
+    expect(tx.handoverRevision.create).toHaveBeenCalledWith(
+      expect.objectContaining({
+        data: expect.objectContaining({
+          handoverId: 'handover-a',
+          revisionNumber: 1,
+          eventType: 'acknowledged',
         }),
       }),
     );
@@ -309,7 +337,10 @@ describe('OperationsService', () => {
     expect(prisma.handover.findFirst).toHaveBeenCalledWith(
       expect.objectContaining({
         where: { id: 'handover-a', organizationId: 'org-a' },
-        include: { items: { orderBy: { createdAt: 'asc' } } },
+        include: {
+          items: { orderBy: { createdAt: 'asc' } },
+          revisions: { orderBy: { revisionNumber: 'asc' } },
+        },
       }),
     );
   });
