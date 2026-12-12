@@ -40,8 +40,8 @@ describe('OperationsService', () => {
   let tx: ReturnType<typeof makeTransaction>;
   let prisma: {
     $transaction: jest.Mock;
-    workItem: { findFirst: jest.Mock };
-    handover: { findFirst: jest.Mock };
+    workItem: { findFirst: jest.Mock; findMany: jest.Mock };
+    handover: { findFirst: jest.Mock; findMany: jest.Mock };
   };
   let service: OperationsService;
 
@@ -50,8 +50,8 @@ describe('OperationsService', () => {
     tx.membership.findFirst.mockResolvedValue({ id: 'membership-a' });
     prisma = {
       $transaction: jest.fn((callback: (client: typeof tx) => unknown) => callback(tx)),
-      workItem: { findFirst: jest.fn() },
-      handover: { findFirst: jest.fn() },
+      workItem: { findFirst: jest.fn(), findMany: jest.fn().mockResolvedValue([]) },
+      handover: { findFirst: jest.fn(), findMany: jest.fn().mockResolvedValue([]) },
     };
     service = new OperationsService(prisma as unknown as PrismaService);
   });
