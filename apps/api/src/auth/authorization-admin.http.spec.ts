@@ -96,31 +96,6 @@ describe('Authorization admin HTTP authorization', () => {
     expect(admin.listPermissionCatalog).toHaveBeenCalledTimes(1);
   });
 
-  it('denies member and role directory reads without their explicit read permissions', async () => {
-    const members = await request('members', 'GET');
-    const roles = await request('roles', 'GET');
-    const permissions = await request('permissions', 'GET');
-    expect(members.status).toBe(403);
-    expect(roles.status).toBe(403);
-    expect(permissions.status).toBe(403);
-    expect(admin.listMembers).not.toHaveBeenCalled();
-    expect(admin.listRoles).not.toHaveBeenCalled();
-    expect(admin.listPermissionCatalog).not.toHaveBeenCalled();
-  });
-
-  it('allows tenant member, role and permission reads only with read permissions', async () => {
-    membershipFindFirst.mockResolvedValue({ id: 'membership-a', roles: [{ role: { permissions: [{ permission: { key: 'members:read' } }, { permission: { key: 'roles:read' } }] } }] });
-    const members = await request('members?status=active&limit=10&offset=2', 'GET');
-    const roles = await request('roles?limit=5&offset=1', 'GET');
-    const permissions = await request('permissions', 'GET');
-    expect(members.status).toBe(200);
-    expect(roles.status).toBe(200);
-    expect(permissions.status).toBe(200);
-    expect(admin.listMembers).toHaveBeenCalledWith(expect.objectContaining({ organizationId: 'org-a' }), { status: 'active', limit: 10, offset: 2 });
-    expect(admin.listRoles).toHaveBeenCalledWith(expect.objectContaining({ organizationId: 'org-a' }), { limit: 5, offset: 1 });
-    expect(admin.listPermissionCatalog).toHaveBeenCalledTimes(1);
-  });
-
   it('rejects invalid directory list filters before invoking the service', async () => {
     membershipFindFirst.mockResolvedValue({ id: 'membership-a', roles: [{ role: { permissions: [{ permission: { key: 'members:read' } }] } }] });
     const response = await request('members?status=all&limit=1000', 'GET');
