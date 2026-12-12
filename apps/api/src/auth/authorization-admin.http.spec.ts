@@ -12,6 +12,7 @@ describe('Authorization admin HTTP authorization', () => {
     assignRoleToMembership: jest.fn().mockResolvedValue({ assigned: true }),
     setRolePermissions: jest.fn().mockResolvedValue({ permissionKeys: ['tasks:read'] }),
     updateMembershipStatus: jest.fn().mockResolvedValue({ status: 'suspended' }),
+    listAuditEvents: jest.fn().mockResolvedValue([]),
   };
   const prismaMock = {
     membership: { findFirst: membershipFindFirst },
@@ -53,6 +54,25 @@ describe('Authorization admin HTTP authorization', () => {
       headers: { 'content-type': 'application/json' },
       body: body === undefined ? undefined : JSON.stringify(body),
     });
+
+  it('denies audit event reads without audit:read before invoking the service', async () => {
+    const response = await request('audit-events', 'GET');
+    expect(response.status).toBe(403);
+    expect(admin.listAuditEvents).not.toHaveBeenCalled();
+  });
+
+  it('allows audit event reads only with audit:read and passes the active tenant', async () => {
+    membershipFindFirst.mockResolvedValue({
+      id: 'membership-a',
+      roles: [{ role: { permissions: [{ permission: { key: 'audit:read' } }] } }],
+    });
+    const response = await request('audit-events?action=work_item.created&targetType=work_item&limit=25&offset=50', 'GET');
+    expect(response.status).toBe(200);
+    expect(admin.listAuditEvents).toHaveBeenCalledWith(
+      expect.objectContaining({ organizationId: 'org-a', membershipId: 'membership-a' }),
+      { action: 'work_item.created', targetType: 'work_item', targetId: undefined, limit: 25, offset: 50 },
+    );
+  });
 
   it('denies role administration without roles:manage before invoking the service', async () => {
     const response = await request('roles/role-a/permissions', 'PUT', {
