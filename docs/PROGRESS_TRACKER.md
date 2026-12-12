@@ -1,7 +1,7 @@
 # OPSFLOW — Progress Tracker
 
 **Updated:** 2026-12-12  
-**Overall:** M1 engineering foundation established (manual local runtime verification remains); M2 database foundation merged; M3 tenant authorization routes and identity security requirements are implemented/documented, while production authentication and remaining M3 acceptance work are still open.  
+**Overall:** M1 engineering foundation established (manual local runtime verification remains); M2 database foundation merged; M3 tenant authorization foundations and protected routes are implemented, while production authentication and remaining M3 acceptance work are still open.  
 **Current milestone:** M3 — Identity and tenant authorization
 
 ## Verified repository work
@@ -13,14 +13,15 @@
 - [x] Composite tenant-safe foreign keys and cross-organization membership-role constraint test.
 - [x] Provider-neutral principal contract, tenant context decorators and deny-by-default tenant authorization guard.
 - [x] Guard unit tests for missing identity, missing organization, inactive membership, missing policy, missing permission and authorized access.
+- [x] TenantAccessGuard requires both active organization membership and an active internal User account (PR #12).
 - [x] Authorization administration service and stable permission catalog; tenant-validated role assignment, role-permission replacement and membership status updates write audit events transactionally (PR #6).
 - [x] TenantDirectoryService filters site, department and location reads by the server-resolved organization context.
 - [x] PostgreSQL integration coverage for cross-tenant directory isolation and cross-tenant authorization administration mutation denial, including no mutation/audit side effects (PR #7).
 - [x] Protected tenant directory API routes for sites, departments and locations, each with TenantAccessGuard and an explicit read permission (PR #8).
-- [x] PR #8 CI run #49001333329 passed Prisma validation, migration, typecheck, lint, tests, build and API/Web smoke tests; PR merged as 0d93c6e.
+- [x] HTTP-level authorization tests exercise the real Nest HTTP pipeline for the sites route: unauthenticated, inactive membership, missing permission, cross-tenant membership denial and authorized tenant-filtered success (PR #11). Department/location routes currently have controller metadata/delegation tests, not equivalent full HTTP cases.
 - [x] Identity provider selection and production verification plan documented, including token trust boundary, OIDC transaction checks, session security, key rotation, outage handling and adapter test matrix (PR #9).
-- [x] PR #9 CI run #49001471053 passed the full CI workflow; PR merged as b0676ca.
 - [x] Master execution prompt saved at docs/OPSFLOW_MASTER_EXECUTION_PROMPT.md.
+- [x] PR #12 requires the internal User account to be active as well as the organization membership; full CI run #49004632361 passed and PR was squash-merged as 9d029b7.
 
 ## Outstanding work
 
@@ -28,7 +29,7 @@
 - [ ] Implement concrete access-token verification with strict algorithm, issuer, audience, time and token-type validation; handle trusted JWKS and key rotation safely.
 - [ ] Implement authentication flow and request middleware/guard that attaches an internal principal only after successful verification and internal-user mapping.
 - [ ] Define and test session lifecycle, refresh/revocation, logout, MFA, CSRF, recovery, rate limits and provider outage behavior before production login.
-- [ ] Add HTTP-level end-to-end tests for protected routes, including no principal, inactive membership, missing permission, cross-tenant access and successful authorized access.
+- [ ] Extend HTTP-level authorization coverage to departments and locations, and add database-backed suspended-user coverage where practical.
 - [ ] Review tenant-scoped write service coverage, administrative controller permission enforcement, audit schema/indexes and retention.
 - [ ] Re-check every M3 Issue #4 acceptance criterion; close only when all in-scope work is implemented and verified.
 - [ ] Manually verify local developer runtime (M1 follow-up); CI smoke tests do not replace local setup verification.
@@ -37,11 +38,11 @@
 
 ## Next actions
 
-1. Add HTTP-level authorization integration tests for the existing directory routes using a test-only injected principal at the test boundary, without adding any runtime authentication bypass.
-2. Review audit event schema/indexes and ensure every administrative mutation is reachable only through an explicitly permission-guarded controller.
-3. Compare at least two viable identity providers against docs/IDENTITY_PROVIDER_SELECTION.md and actual customer deployment constraints; record the decision in an ADR before implementing a vendor adapter.
+1. Review audit event schema, indexes, lifecycle and retention requirements; do not invent a legal retention duration.
+2. Ensure every administrative mutation is reachable only through an explicitly permission-guarded controller; keep the current service internal until such routes are designed and tested.
+3. Compare viable identity providers against docs/IDENTITY_PROVIDER_SELECTION.md and actual customer deployment constraints; record the decision in an ADR before implementing a vendor adapter.
 4. Implement verified principal attachment and its negative/positive tests; keep production login disabled until the complete trust boundary and session policy are verified.
-5. Reassess Issue #4 and M1 local runtime verification independently.
+5. Extend HTTP tests to departments and locations, then reassess Issue #4 and M1 local runtime verification independently.
 
 ## Reporting rule
 
