@@ -28,6 +28,7 @@ jobs:
           --health-retries 10
     env:
       DATABASE_URL: postgresql://opsflow:opsflow_local_only@localhost:5432/opsflow?schema=public
+      CORS_ORIGINS: http://localhost:3000
     steps:
       - uses: actions/checkout@v4
       - uses: pnpm/action-setup@v4
@@ -68,7 +69,22 @@ jobs:
           done
           curl --fail --silent http://127.0.0.1:4000/api/v1/health
           curl --fail --silent http://127.0.0.1:4000/api/v1/health/ready
+          curl --silent --show-error --head http://127.0.0.1:4000/api/v1/health | grep -qi '^x-content-type-options: nosniff'
+          allowed_cors_headers=$(curl --silent --show-error --dump-header - --output /dev/null --request OPTIONS http://127.0.0.1:4000/api/v1/health --header 'Origin: http://localhost:3000' --header 'Access-Control-Request-Method: GET' --header 'Access-Control-Request-Headers: authorization,content-type')
+          printf '%s' "$allowed_cors_headers" | grep -qi '^access-control-allow-origin: http://localhost:3000'
+          untrusted_cors_headers=$(curl --silent --show-error --dump-header - --output /dev/null --request OPTIONS http://127.0.0.1:4000/api/v1/health --header 'Origin: https://untrusted.example' --header 'Access-Control-Request-Method: GET')
+          if printf '%s' "$untrusted_cors_headers" | grep -qi '^access-control-allow-origin:'; then
+            echo "API unexpectedly allowed an unconfigured CORS origin"
+            exit 1
+          fi
+          curl --silent --show-error --head http://127.0.0.1:4000/api/v1/health | grep -qi '^cache-control: no-store'
+          if curl --silent --show-error --head http://127.0.0.1:4000/api/v1/health | grep -qi '^x-powered-by:'; then
+            echo "API unexpectedly exposes its server framework"
+            exit 1
+          fi
           curl --fail --silent http://127.0.0.1:3000/ >/dev/null
+          curl --silent --show-error --head http://127.0.0.1:3000/ | grep -qi '^x-content-type-options: nosniff'
+          curl --silent --show-error --head http://127.0.0.1:3000/ | grep -qi '^x-frame-options: DENY'
           for route in tasks handovers incidents notifications; do
             curl --fail --silent --show-error "http://127.0.0.1:3000/$route" >/dev/null
           done
