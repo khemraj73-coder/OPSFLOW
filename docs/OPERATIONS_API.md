@@ -84,3 +84,12 @@ The dashboard returns current counts for open/overdue work, submitted handovers 
 - Collections and detail reads filter by `organizationId`; notifications additionally filter by `recipientMembershipId`.
 - Audit events are written transactionally for business mutations.
 - The API does not yet provide a complete login/session product; see `docs/IDENTITY_PROVIDER_SELECTION.md`.
+
+
+## Audit history
+
+| Method | Route | Permission | Purpose |
+|---|---|---|---|
+| GET | `/audit-events` | `audit:read` | List organization audit events |
+
+The audit history list accepts optional exact `action` and `targetType` filters, `limit` (1–100; default 50) and `offset` (0–10,000; default 0). Results are ordered newest-first with a stable ID tie-breaker. Each response exposes the event ID, actor user ID, action, target type/ID, structured metadata and timestamp. Reads are scoped to the server-resolved organization; audit metadata should not be used as an authorization source.
