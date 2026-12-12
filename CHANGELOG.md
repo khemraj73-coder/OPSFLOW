@@ -4,12 +4,17 @@ Notable project changes are recorded here. This is an engineering changelog, not
 
 ## Unreleased
 
-### Documentation
-- Reconciled the README and development roadmap with the merged tenant authorization and operations API work.
-- Clarified that M4 backend APIs are delivered while responsive UI, handover revisions, browser E2E and pilot validation remain open.
-- Clarified that the RS256 access-token verifier is an authentication foundation, not a complete production login/session lifecycle.
+### Web workspace
+- Replaced the initial marketing-only landing page with a responsive operations workspace shell.
+- Added desktop sidebar and mobile navigation, overview metrics placeholders, workflow entry points, connection-status banner and activity empty state.
+- Clearly marks the workspace as a preview and does not fabricate tenant metrics or claim live API connectivity.
+- Secure organization sign-in and protected data integration remain blocked on completion of issue #24.
 
-### Delivered foundation
+### Documentation
+- Reconciled README and roadmap with delivered M3/M4 work (PR #25).
+- Clarified the distinction between the access-token verifier foundation and complete production login/session lifecycle.
+
+### Delivered operations API foundation
 - Tenant-safe task/work-item APIs with assignment, controlled status transitions, comments and activity history.
 - Digital handover APIs with draft creation, item snapshots, submission and per-item acknowledgement.
 - Incident and corrective-action APIs with controlled status transitions.
@@ -23,7 +28,7 @@ Notable project changes are recorded here. This is an engineering changelog, not
 - No production deployment, compliance certification or pilot validation is claimed.
 
 ## Previously delivered
-- TypeScript monorepo, Next.js web shell, NestJS API and GitHub Actions CI.
+- TypeScript monorepo, Next.js web application, NestJS API and GitHub Actions CI.
 - PostgreSQL/Prisma tenant foundation with organizations, users, memberships, roles, permissions, sites, departments and locations.
 - Provider-neutral principal contract, tenant context decorators and deny-by-default tenant authorization guard.
 - Permission catalog, transactional role/membership administration and audit events.
