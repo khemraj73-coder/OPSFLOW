@@ -68,7 +68,7 @@ describe('AuthorizationAdminController', () => {
   it('validates membership status before updating a member', async () => {
     expect(() =>
       controller.updateMembershipStatus(tenant, 'member-a', { status: null }),
-    ).toThrow('status must be a non-empty string');
+    ).toThrow('status must be one of: active, suspended, removed');
     expect(service.updateMembershipStatus).not.toHaveBeenCalled();
   });
 
