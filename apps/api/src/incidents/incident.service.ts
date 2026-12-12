@@ -83,13 +83,19 @@ export class IncidentService {
 
   async listIncidents(
     tenant: TenantContext,
-    filters: { status?: string; severity?: string; limit?: number; offset?: number },
+    filters: { status?: string; severity?: string; limit?: number; offset?: number; search?: string },
   ) {
     return this.prisma.incident.findMany({
       where: {
         organizationId: tenant.organizationId,
         ...(filters.status ? { status: filters.status } : {}),
         ...(filters.severity ? { severity: filters.severity } : {}),
+        ...(filters.search ? { OR: [
+          { reference: { contains: filters.search, mode: 'insensitive' } },
+          { title: { contains: filters.search, mode: 'insensitive' } },
+          { description: { contains: filters.search, mode: 'insensitive' } },
+          { category: { contains: filters.search, mode: 'insensitive' } },
+        ] } : {}),
       },
       orderBy: [{ reportedAt: 'desc' }, { id: 'desc' }],
       take: Math.min(Math.max(filters.limit ?? 50, 1), 100),
@@ -269,13 +275,18 @@ export class IncidentService {
 
   async listNotifications(
     tenant: TenantContext,
-    filters: { unreadOnly?: boolean; limit?: number; offset?: number },
+    filters: { unreadOnly?: boolean; limit?: number; offset?: number; search?: string },
   ) {
     return this.prisma.notification.findMany({
       where: {
         organizationId: tenant.organizationId,
         recipientMembershipId: tenant.membershipId,
         ...(filters.unreadOnly ? { readAt: null } : {}),
+        ...(filters.search ? { OR: [
+          { type: { contains: filters.search, mode: 'insensitive' } },
+          { title: { contains: filters.search, mode: 'insensitive' } },
+          { body: { contains: filters.search, mode: 'insensitive' } },
+        ] } : {}),
       },
       orderBy: [{ createdAt: 'desc' }, { id: 'desc' }],
       take: Math.min(Math.max(filters.limit ?? 50, 1), 100),
