@@ -139,8 +139,9 @@ describe('IncidentService', () => {
         recipientMembershipId: 'membership-a',
         readAt: null,
       },
-      orderBy: { createdAt: 'desc' },
+      orderBy: [{ createdAt: 'desc' }, { id: 'desc' }],
       take: 10,
+      skip: 0,
     });
   });
 
