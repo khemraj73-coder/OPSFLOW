@@ -58,6 +58,7 @@ Tracking: [production authentication issue #24](https://github.com/khemraj73-cod
 Tracking: [M4 delivery issue #18](https://github.com/khemraj73-coder/OPSFLOW/issues/18).
 
 ## M5 — Pilot readiness
+Pilot acceptance gates and required evidence are tracked in [PILOT_READINESS_CHECKLIST.md](./PILOT_READINESS_CHECKLIST.md).
 - [ ] Accessibility and usability review
 - [x] Tenant-safe search filters and bounded pagination for task, handover, incident and notification APIs (PRs #42, #45)
 - [ ] Browser E2E critical journeys
