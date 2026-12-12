@@ -64,6 +64,28 @@ describe('TenantAccessGuard', () => {
     ).rejects.toBeInstanceOf(ForbiddenException);
   });
 
+  it('rejects a suspended user even when the organization membership is active', async () => {
+    // The active-user relation predicate must be part of the database query;
+    // a suspended user therefore cannot produce an authorized membership.
+    findFirst.mockResolvedValue(null);
+
+    await expect(
+      guard.canActivate(
+        createContext({
+          user: { userId: 'user-a', authSubject: 'issuer|subject-a' },
+          params: { organizationId: 'org-a' },
+        }),
+      ),
+    ).rejects.toBeInstanceOf(ForbiddenException);
+    expect(findFirst).toHaveBeenCalledWith(
+      expect.objectContaining({
+        where: expect.objectContaining({
+          user: { is: { status: 'active' } },
+        }),
+      }),
+    );
+  });
+
   it('allows an active member with every required permission and attaches tenant context', async () => {
     findFirst.mockResolvedValue({
       id: 'membership-a',
@@ -98,6 +120,7 @@ describe('TenantAccessGuard', () => {
           organizationId: 'org-a',
           userId: 'user-a',
           status: 'active',
+          user: { is: { status: 'active' } },
         },
       }),
     );
