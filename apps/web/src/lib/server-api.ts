@@ -43,6 +43,8 @@ function apiOrigin(): URL {
     throw new Error('OPSFLOW_API_URL must be an absolute URL');
   }
 
+  if (url.pathname !== '/') throw new Error('OPSFLOW_API_URL must contain only the API origin, without a path');
+
   const localHost = url.hostname === 'localhost' || url.hostname === '127.0.0.1';
   if (url.protocol !== 'https:' && !(process.env.NODE_ENV !== 'production' && localHost && url.protocol === 'http:')) {
     throw new Error('OPSFLOW_API_URL must use HTTPS outside local development');
