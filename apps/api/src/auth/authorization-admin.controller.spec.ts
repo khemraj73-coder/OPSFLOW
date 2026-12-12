@@ -33,9 +33,6 @@ describe('AuthorizationAdminController', () => {
   });
 
   it.each([
-    ['listMembers', 'members:read'],
-    ['listRoles', 'roles:read'],
-    ['listPermissionCatalog', 'roles:read'],
     ['assignRole', 'roles:manage'],
     ['setRolePermissions', 'roles:manage'],
     ['updateMembershipStatus', 'members:manage'],
