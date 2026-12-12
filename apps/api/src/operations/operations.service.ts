@@ -10,7 +10,7 @@ import { TenantContext } from '../auth/auth.types';
 import { PrismaService } from '../database/prisma.service';
 
 const TASK_TRANSITIONS: Record<string, string[]> = {
-  open: ['assigned', 'in_progress', 'cancelled'],
+  open: ['assigned', 'cancelled'],
   assigned: ['in_progress', 'blocked', 'ready_for_handover', 'cancelled'],
   in_progress: ['blocked', 'ready_for_handover', 'closed'],
   blocked: ['in_progress', 'cancelled'],
@@ -113,6 +113,7 @@ export class OperationsService {
     workItemId: string,
     assignedToMembershipId: string,
     expectedVersion: number,
+    reason?: string,
   ) {
     return this.prisma.$transaction(async (tx) => {
       await this.assertActorMembership(tx, tenant);
@@ -181,6 +182,9 @@ export class OperationsService {
       if (!TASK_TRANSITIONS[item.status]?.includes(nextStatus)) {
         throw new BadRequestException('Unsupported work item status transition');
       }
+      if (nextStatus === 'blocked' && !reason?.trim()) {
+        throw new BadRequestException('A reason is required when blocking a work item');
+      }
       if (nextStatus === 'assigned' && !item.assignedToMembershipId) {
         throw new BadRequestException('Assign an owner before moving the item to assigned');
       }
@@ -206,12 +210,13 @@ export class OperationsService {
           workItemId: item.id,
           actorMembershipId: tenant.membershipId,
           action: 'work_item.status_changed',
-          metadata: { from: item.status, to: nextStatus },
+          metadata: { from: item.status, to: nextStatus, ...(reason ? { reason } : {}) },
         },
       });
       await this.writeAudit(tx, tenant, 'work_item.status_changed', 'work_item', item.id, {
         from: item.status,
         to: nextStatus,
+        ...(reason ? { reason } : {}),
       });
       return updated;
     });
@@ -298,6 +303,9 @@ export class OperationsService {
         select: { id: true, title: true, status: true, priority: true },
       });
       if (!workItem) throw new NotFoundException('Work item was not found');
+      if (workItem.status === 'blocked' && !input.exceptionDescription?.trim()) {
+        throw new BadRequestException('A blocker description is required for blocked work items');
+      }
       const item = await tx.handoverItem.create({
         data: {
           organizationId: tenant.organizationId,
