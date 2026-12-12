@@ -84,3 +84,10 @@ jobs:
           curl --fail --silent http://127.0.0.1:4000/api/v1/health
           curl --fail --silent http://127.0.0.1:4000/api/v1/health/ready
           curl --fail --silent http://127.0.0.1:3000/ >/dev/null
+          for route in tasks handovers incidents notifications; do
+            curl --fail --silent --show-error "http://127.0.0.1:3000/$route" >/dev/null
+          done
+          if curl --fail --silent http://127.0.0.1:3000/not-a-real-module >/dev/null; then
+            echo "Unknown module route unexpectedly returned a successful response"
+            exit 1
+          fi
