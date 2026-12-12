@@ -166,4 +166,29 @@ describe('IncidentService', () => {
     expect(tx.incident.updateMany).not.toHaveBeenCalled();
   });
 
+
+  it('marks only a notification owned by the active membership as read', async () => {
+    tx.notification.findFirst.mockResolvedValue({ id: 'notification-a', readAt: null });
+    tx.notification.updateMany.mockResolvedValue({ count: 1 });
+    tx.notification.findFirstOrThrow.mockResolvedValue({
+      id: 'notification-a',
+      organizationId: 'org-a',
+      recipientMembershipId: 'membership-a',
+      readAt: new Date(),
+    });
+
+    const result = await service.markNotificationRead(tenant, 'notification-a');
+
+    expect(tx.notification.findFirst).toHaveBeenCalledWith(
+      expect.objectContaining({
+        where: {
+          id: 'notification-a',
+          organizationId: 'org-a',
+          recipientMembershipId: 'membership-a',
+        },
+      }),
+    );
+    expect(result.recipientMembershipId).toBe('membership-a');
+  });
+
 });
