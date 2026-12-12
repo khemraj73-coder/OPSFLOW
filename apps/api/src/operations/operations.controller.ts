@@ -195,6 +195,21 @@ export class OperationsController {
     return this.operations.getHandover(tenant, handoverId);
   }
 
+  @Post('handovers/:handoverId/amendments')
+  @RequirePermissions('handover:manage')
+  createHandoverAmendment(
+    @CurrentTenant() tenant: TenantContext,
+    @Param('handoverId') handoverId: string,
+    @Body() rawBody: unknown,
+  ) {
+    const body = asRecord(rawBody);
+    return this.operations.createHandoverAmendment(
+      tenant,
+      handoverId,
+      requiredString(body, 'reason', 2_000),
+    );
+  }
+
   @Post('handovers/:handoverId/items')
   @RequirePermissions('handover:manage')
   addHandoverItem(
