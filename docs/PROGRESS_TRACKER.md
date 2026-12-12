@@ -18,7 +18,7 @@
 - [x] TenantDirectoryService filters site, department and location reads by the server-resolved organization context.
 - [x] PostgreSQL integration coverage for cross-tenant directory isolation and cross-tenant authorization administration mutation denial, including no mutation/audit side effects (PR #7).
 - [x] Protected tenant directory API routes for sites, departments and locations, each with TenantAccessGuard and an explicit read permission (PR #8).
-- [x] HTTP-level authorization tests exercise the real Nest HTTP pipeline for the sites route: unauthenticated, inactive membership, missing permission, cross-tenant membership denial and authorized tenant-filtered success (PR #11). Department/location routes currently have controller metadata/delegation tests, not equivalent full HTTP cases.
+- [x] HTTP-level authorization tests exercise the real Nest HTTP pipeline for all three directory routes: Sites, Departments and Locations. Tests cover denial when route permissions are missing and authorized tenant-filtered responses; Sites also covers unauthenticated, inactive membership and cross-tenant membership denial (PR #11 and PR #13).
 - [x] Identity provider selection and production verification plan documented, including token trust boundary, OIDC transaction checks, session security, key rotation, outage handling and adapter test matrix (PR #9).
 - [x] Master execution prompt saved at docs/OPSFLOW_MASTER_EXECUTION_PROMPT.md.
 - [x] Interim audit retention/lifecycle decision framework documented in docs/AUDIT_RETENTION_POLICY.md; no retention duration or compliance claim is invented, and the current organization cascade is explicitly flagged for a future lifecycle decision.
@@ -30,7 +30,7 @@
 - [ ] Implement concrete access-token verification with strict algorithm, issuer, audience, time and token-type validation; handle trusted JWKS and key rotation safely.
 - [ ] Implement authentication flow and request middleware/guard that attaches an internal principal only after successful verification and internal-user mapping.
 - [ ] Define and test session lifecycle, refresh/revocation, logout, MFA, CSRF, recovery, rate limits and provider outage behavior before production login.
-- [ ] Extend HTTP-level authorization coverage to departments and locations, and add database-backed suspended-user coverage where practical.
+- [ ] Add database-backed suspended-user coverage where practical; current unit and HTTP predicate assertions verify the guard's active-user condition.
 - [ ] Review tenant-scoped write service coverage, administrative controller permission enforcement, audit schema/indexes and retention.
 - [ ] Re-check every M3 Issue #4 acceptance criterion; close only when all in-scope work is implemented and verified.
 - [ ] Manually verify local developer runtime (M1 follow-up); CI smoke tests do not replace local setup verification.
@@ -43,7 +43,7 @@
 2. Ensure every administrative mutation is reachable only through an explicitly permission-guarded controller; keep the current service internal until such routes are designed and tested.
 3. Compare viable identity providers against docs/IDENTITY_PROVIDER_SELECTION.md and actual customer deployment constraints; record the decision in an ADR before implementing a vendor adapter.
 4. Implement verified principal attachment and its negative/positive tests; keep production login disabled until the complete trust boundary and session policy are verified.
-5. Extend HTTP tests to departments and locations, then reassess Issue #4 and M1 local runtime verification independently.
+5. Add database-backed suspended-user coverage where practical, then reassess Issue #4 and M1 local runtime verification independently.
 
 ## Reporting rule
 
