@@ -1,9 +1,9 @@
 # OPSFLOW — Development Roadmap
 
-Estimates are planning ranges, not promises. Re-estimate after discovery. Milestone numbering in this document is authoritative; issue numbers may differ.
+Estimates are planning ranges, not promises. Milestone numbering in this document is authoritative; issue numbers may differ. Status reflects merged and verified repository work, not planned work.
 
 ## M0 — Product and repository foundation
-- [x] Private repository and project charter
+- [x] Private repository and product charter
 - [x] Architecture, database, feature, security, AI and execution-plan documents
 - [x] Master execution prompt and agent instructions
 - [ ] Validate first-vertical workflows with users
@@ -35,22 +35,29 @@ Exit: tenant data model and isolation foundation verified.
 - [x] Protected tenant directory APIs
 - [x] Permission-guarded role and membership administration APIs
 - [x] HTTP and PostgreSQL authorization tests
-- [ ] Complete PR #17 generic OIDC access-token verifier and principal middleware after full CI
+- [x] Provider-neutral RS256 `typ=at+jwt` access-token verifier and principal middleware (PR #17)
 - [ ] Select provider after data-residency, privacy, deployment and cost requirements are known
 - [ ] Validate provider-specific access-token profile and JWKS rotation
 - [ ] Browser/mobile OIDC callback with state, nonce and PKCE
 - [ ] Session lifecycle, refresh/revocation, logout, MFA, CSRF, recovery and rate limits
+Tracking: [production authentication issue #24](https://github.com/khemraj73-coder/OPSFLOW/issues/24). Production login remains disabled until this work is complete.
 Exit: trusted identity is established before tenant authorization; no production login bypass exists.
 
 ## M4 — Core operational workflow (MVP vertical slice)
-- [ ] Task/issue CRUD, assignment, priorities, due dates and status transitions
-- [ ] Comments, attachments and immutable activity history
-- [ ] Digital handover with outgoing/incoming owner, items, exceptions and acknowledgement
-- [ ] Incident reporting, severity, investigation and corrective actions
-- [ ] In-app notifications and read state
-- [ ] Data-backed operations dashboard
-- [ ] Tenant isolation, permission and audit tests for every write/read path
-- [ ] End-to-end journey: issue → owner → work → handover → acknowledgement → closure
+- [x] Tenant-safe task/work-item creation, assignment and controlled status transitions
+- [x] Comments and immutable activity history
+- [x] Digital handover draft, item snapshots, submit and item-level acknowledgement
+- [x] Incident reporting, status transitions and corrective actions
+- [x] Tenant-scoped in-app notifications and read state
+- [x] Data-backed operations dashboard counts
+- [x] Tenant isolation, permission and audit tests for delivered API paths
+- [x] PostgreSQL-backed HTTP E2E for task → handover → acknowledgement → notifications/dashboard
+- [ ] Responsive task, handover, incident, notification and dashboard screens
+- [ ] Explicit handover amend/reopen flow with immutable revision snapshots
+- [ ] Browser-level E2E using the completed secure session lifecycle
+- [ ] Notification delivery beyond in-app (email/push/scheduled reminders)
+- [ ] Pilot validation with a real operations team
+Tracking: [M4 delivery issue #18](https://github.com/khemraj73-coder/OPSFLOW/issues/18). The backend API slice is delivered; M4 overall is still in progress.
 Exit: a real operations team can complete and audit the end-to-end workflow.
 
 ## M5 — Pilot readiness
