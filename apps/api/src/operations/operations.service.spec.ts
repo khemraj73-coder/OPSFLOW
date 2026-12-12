@@ -84,9 +84,9 @@ describe('OperationsService', () => {
     tx.workItem.findFirst.mockResolvedValue({
       id: 'task-a',
       organizationId: 'org-a',
-      status: 'open',
+      status: 'assigned',
       version: 1,
-      assignedToMembershipId: null,
+      assignedToMembershipId: 'membership-b',
     });
     tx.workItem.updateMany.mockResolvedValue({ count: 1 });
     tx.workItem.findFirstOrThrow.mockResolvedValue({
@@ -102,7 +102,7 @@ describe('OperationsService', () => {
         id: 'task-a',
         organizationId: 'org-a',
         version: 1,
-        status: 'open',
+        status: 'assigned',
       },
       data: { status: 'in_progress', version: { increment: 1 } },
     });
@@ -126,7 +126,7 @@ describe('OperationsService', () => {
     tx.workItem.findFirst.mockResolvedValue({
       id: 'task-a',
       organizationId: 'org-a',
-      status: 'open',
+      status: 'assigned',
       version: 2,
     });
     await expect(
