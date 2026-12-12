@@ -59,7 +59,7 @@
 | M1 Engineering foundation | Substantially complete | CI passes; clean-clone local startup/migration still needs a developer-machine check. |
 | M2 Database/tenant foundation | Complete | Tenant schema, constraints and isolation tests merged. |
 | M3 Identity/authorization | Foundation complete | RS256 access-token verifier exists; provider selection and full login/session lifecycle remain in issue #24. |
-| M4 Core operational workflow | In progress | Tenant-safe task/handover/incident/corrective-action APIs, detail reads, immutable revisions and successor amendments delivered; route previews and CI smoke coverage added; live workflow screens, secure data integration and browser E2E remain. |
+| M4 Core operational workflow | In progress | Tenant-safe task/handover/incident/corrective-action APIs, detail reads, immutable revisions, successor amendments, search/pagination and audit history delivered; live workflow screens, secure data integration and browser E2E remain. |
 | M5 Pilot readiness | In progress | Search, filters and pagination APIs delivered; full accessibility/usability review, browser E2E, deployment, backup/restore, observability and pilot validation remain. |
 | M6 Operational depth | Not started | Workforce, shifts, inventory, assets and quality. |
 | M7 Mobile/integrations | Not started | Expo/offline workflows and selected integrations. |
