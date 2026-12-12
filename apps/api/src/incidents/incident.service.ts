@@ -9,19 +9,19 @@ import { Prisma } from '@prisma/client';
 import { TenantContext } from '../auth/auth.types';
 import { PrismaService } from '../database/prisma.service';
 
-const INCIDENT_STATUSES = new Set([
-  'open',
-  'investigating',
-  'action_required',
-  'resolved',
-  'closed',
-]);
-const CORRECTIVE_ACTION_STATUSES = new Set([
-  'open',
-  'in_progress',
-  'completed',
-  'cancelled',
-]);
+const INCIDENT_TRANSITIONS: Record<string, string[]> = {
+  open: ['investigating', 'action_required', 'closed'],
+  investigating: ['action_required', 'resolved', 'closed'],
+  action_required: ['investigating', 'resolved', 'closed'],
+  resolved: ['investigating', 'closed'],
+  closed: [],
+};
+const CORRECTIVE_ACTION_TRANSITIONS: Record<string, string[]> = {
+  open: ['in_progress', 'cancelled'],
+  in_progress: ['completed', 'cancelled'],
+  completed: [],
+  cancelled: [],
+};
 
 @Injectable()
 export class IncidentService {
@@ -50,7 +50,11 @@ export class IncidentService {
       }
       if (input.departmentId) {
         const department = await tx.department.findFirst({
-          where: { id: input.departmentId, organizationId: tenant.organizationId },
+          where: {
+            id: input.departmentId,
+            organizationId: tenant.organizationId,
+            ...(input.siteId ? { siteId: input.siteId } : {}),
+          },
           select: { id: true },
         });
         if (!department) throw new NotFoundException('Department was not found');
@@ -99,9 +103,6 @@ export class IncidentService {
     status: string,
     expectedVersion: number,
   ) {
-    if (!INCIDENT_STATUSES.has(status)) {
-      throw new BadRequestException('Unsupported incident status');
-    }
     return this.prisma.$transaction(async (tx) => {
       await this.assertActorMembership(tx, tenant);
       const incident = await tx.incident.findFirst({
@@ -110,6 +111,9 @@ export class IncidentService {
       if (!incident) throw new NotFoundException('Incident was not found');
       if (incident.version !== expectedVersion) {
         throw new BadRequestException('Incident changed; refresh and retry');
+      }
+      if (!INCIDENT_TRANSITIONS[incident.status]?.includes(status)) {
+        throw new BadRequestException('Unsupported incident status transition');
       }
       const result = await tx.incident.updateMany({
         where: {
@@ -148,9 +152,12 @@ export class IncidentService {
       await this.assertActorMembership(tx, tenant);
       const incident = await tx.incident.findFirst({
         where: { id: incidentId, organizationId: tenant.organizationId },
-        select: { id: true, reference: true },
+        select: { id: true, reference: true, status: true },
       });
       if (!incident) throw new NotFoundException('Incident was not found');
+      if (incident.status === 'closed') {
+        throw new BadRequestException('A corrective action cannot be added to a closed incident');
+      }
       await this.requireActiveMembership(tx, tenant.organizationId, input.ownerMembershipId);
       const action = await tx.correctiveAction.create({
         data: {
@@ -186,9 +193,6 @@ export class IncidentService {
     status: string,
     expectedVersion: number,
   ) {
-    if (!CORRECTIVE_ACTION_STATUSES.has(status)) {
-      throw new BadRequestException('Unsupported corrective action status');
-    }
     return this.prisma.$transaction(async (tx) => {
       await this.assertActorMembership(tx, tenant);
       const action = await tx.correctiveAction.findFirst({
@@ -197,6 +201,9 @@ export class IncidentService {
       if (!action) throw new NotFoundException('Corrective action was not found');
       if (action.version !== expectedVersion) {
         throw new BadRequestException('Corrective action changed; refresh and retry');
+      }
+      if (!CORRECTIVE_ACTION_TRANSITIONS[action.status]?.includes(status)) {
+        throw new BadRequestException('Unsupported corrective action status transition');
       }
       const result = await tx.correctiveAction.updateMany({
         where: {
