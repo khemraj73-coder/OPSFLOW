@@ -8,9 +8,10 @@ import { OperationsModule } from '../operations/operations.module';
 import { IncidentModule } from '../incidents/incident.module';
 import { TenantDirectoryController } from '../tenancy/tenant-directory.controller';
 import { HealthController } from './health.controller';
+import { AuditModule } from '../audit/audit.module';
 
 @Module({
-  imports: [DatabaseModule, AuthModule, TenantModule, OperationsModule, IncidentModule],
+  imports: [DatabaseModule, AuthModule, TenantModule, OperationsModule, IncidentModule, AuditModule],
   controllers: [HealthController, TenantDirectoryController, AuthorizationAdminController],
   providers: [AuthenticationMiddleware],
 })
