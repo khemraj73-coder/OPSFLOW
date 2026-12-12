@@ -1,0 +1,71 @@
+import { GUARDS_METADATA } from '@nestjs/common/constants';
+import { TenantContext } from '../auth/auth.types';
+import { REQUIRED_PERMISSIONS } from '../auth/permissions.decorator';
+import { TenantAccessGuard } from '../auth/tenant-access.guard';
+import { IncidentService } from './incident.service';
+import { IncidentController } from './incident.controller';
+
+describe('IncidentController', () => {
+  const tenant: TenantContext = {
+    organizationId: 'org-a',
+    membershipId: 'membership-a',
+    userId: 'user-a',
+    permissionKeys: ['incidents:read', 'incidents:manage', 'notifications:read', 'dashboard:read'],
+  };
+  const service = {
+    createIncident: jest.fn(),
+    listIncidents: jest.fn(),
+    updateIncidentStatus: jest.fn(),
+    createCorrectiveAction: jest.fn(),
+    updateCorrectiveActionStatus: jest.fn(),
+    listNotifications: jest.fn(),
+    markNotificationRead: jest.fn(),
+    getDashboardSummary: jest.fn(),
+  };
+  const controller = new IncidentController(service as unknown as IncidentService);
+
+  beforeEach(() => jest.clearAllMocks());
+
+  it('applies the tenant guard to the controller', () => {
+    expect(Reflect.getMetadata(GUARDS_METADATA, IncidentController)).toContain(
+      TenantAccessGuard,
+    );
+  });
+
+  it.each([
+    ['createIncident', 'incidents:manage'],
+    ['listIncidents', 'incidents:read'],
+    ['updateIncidentStatus', 'incidents:manage'],
+    ['createCorrectiveAction', 'incidents:manage'],
+    ['updateCorrectiveActionStatus', 'incidents:manage'],
+    ['listNotifications', 'notifications:read'],
+    ['markNotificationRead', 'notifications:read'],
+    ['getDashboardSummary', 'dashboard:read'],
+  ] as const)('requires explicit permission for %s', (method, permission) => {
+    expect(
+      Reflect.getMetadata(REQUIRED_PERMISSIONS, IncidentController.prototype[method]),
+    ).toEqual([permission]);
+  });
+
+  it('passes trusted tenant context to incident creation', () => {
+    controller.createIncident(tenant, {
+      title: 'Equipment inspection issue',
+      category: 'equipment',
+      severity: 'high',
+    });
+    expect(service.createIncident).toHaveBeenCalledWith(
+      tenant,
+      expect.objectContaining({ title: 'Equipment inspection issue', severity: 'high' }),
+    );
+  });
+
+  it('rejects invalid severity at the HTTP boundary', () => {
+    expect(() =>
+      controller.createIncident(tenant, {
+        title: 'Incident',
+        category: 'operations',
+        severity: 'extreme',
+      }),
+    ).toThrow('severity must be low, medium, high or critical');
+  });
+});
