@@ -34,7 +34,7 @@
 | M0 Product/repository foundation | Mostly complete | First-vertical workflow validation and final ADR decisions remain. |
 | M1 Engineering foundation | Substantially complete | CI runtime checks pass; clean-clone local developer runtime still needs manual verification. |
 | M2 Database/tenant foundation | Complete | Core tenant schema, constraints and isolation tests merged. |
-| M3 Identity/authorization | Foundation complete | PR #17 merged with provider-neutral RS256 `at+jwt` verifier and trusted principal middleware. Provider-specific confirmation and full login/session lifecycle remain deployment blockers. |
+| M3 Identity/authorization | Foundation complete | PR #17 merged with provider-neutral RS256 `at+jwt` verifier and trusted principal middleware. Production provider selection and full login/session lifecycle are tracked separately in [issue #24](https://github.com/khemraj73-coder/OPSFLOW/issues/24). |
 | M4 Core operational workflow | Backend API slice complete; UI/pilot work in progress | PR #20–#22 deliver tenant-safe task, handover, incident, corrective-action, notification and dashboard APIs plus full PostgreSQL-backed HTTP workflow E2E. Responsive UI, handover amendments/reopen, browser E2E and pilot validation remain. |
 | M5 Pilot readiness | Not started | Responsive UX, E2E, backup/restore, deployment runbook and pilot validation. |
 | M6 Operational depth | Not started | Workforce, shifts, inventory, shortages, assets and quality. |
@@ -43,7 +43,7 @@
 
 ## Current open blockers and limitations
 
-- Identity provider remains unselected because deployment region, data residency, privacy, enterprise SSO needs and budget have not been supplied/approved.
+- Identity provider remains unselected because deployment region, data residency, privacy, enterprise SSO needs and budget have not been supplied/approved. Production authentication is tracked in issue #24 and must remain disabled until that work is complete.
 - PR #17 verifier currently targets RS256 access tokens with `typ=at+jwt`; the selected provider must be confirmed to support this exact profile, or a separate provider-specific adapter is needed.
 - Browser/mobile login callback, state/nonce/PKCE, refresh-token rotation, logout/revocation, MFA, CSRF, recovery and authentication rate limiting are not complete.
 - Production authentication must remain disabled until provider-specific integration and the full session/security lifecycle are implemented and tested.
@@ -55,7 +55,7 @@
 
 1. Complete PR #17 verifier review and CI; merge only if the tested head SHA is current and every CI step passes.
 2. Re-run and record main CI after merges; refresh this tracker.
-3. Finish M3 acceptance criteria without inventing an identity provider or production security policy.
+3. Keep production login disabled and complete issue #24 only after identity-provider requirements are decided; do not invent a vendor or security policy.
 4. Validate local development setup with a clean clone and Docker Compose on a developer machine; close M1 only after evidence.
 5. Complete M4 incident/notification/dashboard APIs, then build responsive task/handover screens.
 6. Complete the vertical-slice workflow: task/issue → owner → work updates → digital handover → acknowledgement → closure, including audit history and tenant tests.
