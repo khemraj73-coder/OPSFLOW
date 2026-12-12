@@ -14,6 +14,7 @@
 - [x] Organizations, users, memberships, roles, permissions, sites, departments and locations.
 - [x] Tenant-safe composite constraints and cross-tenant tests.
 - [x] Deny-by-default tenant authorization, active user/membership enforcement and permission-guarded APIs.
+- [x] Permission-guarded tenant audit-event read API with exact filters, bounded pagination and authorization/tenant-isolation tests (PR #49).
 - [x] Provider-neutral RS256 `typ=at+jwt` verifier and principal middleware (PR #17).
 - [x] Tenant-safe task, assignment, status transition, comment and activity APIs (PR #20).
 - [x] Bounded offset pagination and deterministic ordering for task, handover, incident and notification list APIs (PR #42).
@@ -58,7 +59,7 @@
 | M2 Database/tenant foundation | Complete | Tenant schema, constraints and isolation tests merged. |
 | M3 Identity/authorization | Foundation complete | RS256 access-token verifier exists; provider selection and full login/session lifecycle remain in issue #24. |
 | M4 Core operational workflow | In progress | Tenant-safe task/handover/incident/corrective-action APIs, detail reads, immutable revisions and successor amendments delivered; route previews and CI smoke coverage added; live workflow screens, secure data integration and browser E2E remain. |
-| M5 Pilot readiness | In progress | Search, filters and pagination APIs delivered; full accessibility/usability review, browser E2E, deployment, backup/restore, observability and pilot validation remain. |
+| M5 Pilot readiness | In progress | Search, filters and pagination APIs delivered; deployment/backup-restore runbook template added (PR #50); restore rehearsal, RPO/RTO approval, accessibility/usability review, browser E2E, observability and pilot validation remain. |
 | M6 Operational depth | Not started | Workforce, shifts, inventory, assets and quality. |
 | M7 Mobile/integrations | Not started | Expo/offline workflows and selected integrations. |
 | M8 Intelligence/scale | Not started | Permission-aware AI, evaluations, performance and commercial readiness. |
