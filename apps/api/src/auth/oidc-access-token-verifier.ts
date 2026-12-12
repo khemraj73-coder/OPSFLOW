@@ -24,6 +24,8 @@ interface JwksDocument {
   keys: OidcJwk[];
 }
 
+const MAX_JWKS_RESPONSE_BYTES = 256 * 1024;
+
 interface JwtHeader {
   alg?: string;
   typ?: string;
@@ -206,7 +208,15 @@ export class OidcAccessTokenVerifier implements IdentityProviderAdapter {
         if (!response.ok) {
           throw new Error('JWKS endpoint returned an unsuccessful response');
         }
-        const document = (await response.json()) as JwksDocument;
+        const declaredLength = Number(response.headers.get('content-length'));
+        if (Number.isFinite(declaredLength) && declaredLength > MAX_JWKS_RESPONSE_BYTES) {
+          throw new Error('JWKS response exceeds the configured size limit');
+        }
+        const responseBody = await response.arrayBuffer();
+        if (responseBody.byteLength > MAX_JWKS_RESPONSE_BYTES) {
+          throw new Error('JWKS response exceeds the configured size limit');
+        }
+        const document = JSON.parse(Buffer.from(responseBody).toString('utf8')) as JwksDocument;
         if (
           !document ||
           !Array.isArray(document.keys) ||
