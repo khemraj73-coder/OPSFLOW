@@ -23,7 +23,6 @@
 - [x] Tenant-scoped incident and corrective-action detail read APIs with narrow parent summary and PostgreSQL HTTP E2E coverage (PR #36 merged after full CI success).
 - [x] Tenant-scoped audit history API with dedicated `audit:read` permission, bounded pagination, exact filters and authorization tests (PR #49).
 - [x] Permission-guarded member, role and permission-catalog read APIs for organization administration.
-- [x] Organization administration module preview, overview card, shared navigation and six-route CI smoke coverage (PR #65).
 - [x] Task/handover detail read APIs and consolidated API documentation (PR #22).
 - [x] PostgreSQL-backed HTTP E2E workflow for task → handover → acknowledgement → notification/dashboard verification (PR #22).
 - [x] Repository documentation reconciled with delivered M3/M4 work (PR #25; merged after full CI success).
@@ -45,8 +44,9 @@
 - [x] Add shared accessible module loading and recoverable error states; reduced-motion and focus styles included.
 - [x] Add dedicated notification center preview route.
 - [x] Add dedicated audit trail module preview and navigation; live events remain gated on `audit:read` and a trusted server session (PR #54).
+- [x] Add organization administration preview for members, roles and permissions; live data remains gated on `members:read`/`roles:read` and a trusted session (PR #65).
 - [x] Consolidate overview and module pages on a shared responsive shell with accessible active navigation.
-- [x] Extend CI smoke tests to request all six module routes, including audit, and verify unsupported module slugs are rejected (PR #34, PR #54; strict static route allowlist in PR #35).
+- [x] Extend CI smoke tests to request all six module routes, including audit and administration, and verify unsupported module slugs are rejected (PR #34, PR #54; strict static route allowlist in PR #35).
 - [ ] Implement live notification inbox and read-state controls.
 - [x] Persist tenant-scoped immutable snapshots for handover submission and acknowledgement; expose ordered revision history (PR #27 merged after full CI success).
 - [x] Create reasoned successor handovers for amendments; preserve source records, copy item snapshots, notify the incoming owner and require the successor's normal acknowledgement (PR #28 merged after full CI success).
@@ -62,7 +62,7 @@
 | M1 Engineering foundation | Substantially complete | CI passes; clean-clone local startup/migration still needs a developer-machine check. |
 | M2 Database/tenant foundation | Complete | Tenant schema, constraints and isolation tests merged. |
 | M3 Identity/authorization | Foundation complete | RS256 access-token verifier exists; provider selection and full login/session lifecycle remain in issue #24. |
-| M4 Core operational workflow | In progress | Tenant-safe task/handover/incident/corrective-action APIs, audit history, detail reads, immutable revisions, successor amendments, search/pagination and module previews delivered; live workflow screens, secure data integration and browser E2E remain. |
+| M4 Core operational workflow | In progress | Tenant-safe task/handover/incident/corrective-action APIs, audit history, detail reads, immutable revisions, successor amendments, search/pagination and module previews, including organization administration, delivered; live workflow screens, secure data integration and browser E2E remain. |
 | M5 Pilot readiness | In progress | Search, filters and pagination APIs plus deployment/backup-restore runbook template delivered; restore rehearsal, RPO/RTO approval, full accessibility/usability review, browser E2E, observability and pilot validation remain. |
 | M6 Operational depth | Not started | Workforce, shifts, inventory, assets and quality. |
 | M7 Mobile/integrations | Not started | Expo/offline workflows and selected integrations. |
