@@ -17,10 +17,12 @@ Tenant-scoped routes must include an `organizationId` path parameter and apply `
 
 1. Rejects requests without an authenticated principal.
 2. Requires an organization path parameter.
-3. Resolves an active membership using both organization ID and internal user ID.
+3. Resolves a membership using both organization ID and internal user ID, requiring membership status `active` and related internal User status `active`.
 4. Loads role permissions for that membership.
 5. Requires an explicit non-empty `@RequirePermissions(...)` policy and checks the declared permission(s).
 6. Attaches a `TenantContext` to the request only after authorization succeeds.
+
+A suspended or otherwise non-active internal User cannot gain access merely because an organization membership remains active.
 
 Example route usage:
 
@@ -43,7 +45,9 @@ The API exposes the following tenant-scoped read endpoints:
 - `GET /api/v1/organizations/:organizationId/departments` — requires `departments:read`.
 - `GET /api/v1/organizations/:organizationId/locations` — requires `locations:read`.
 
-The controller applies `TenantAccessGuard` at controller level. Each handler declares its own permission policy and passes only the guard-created `TenantContext` to `TenantDirectoryService`. Controller tests assert guard metadata, each permission policy and tenant-context propagation. Guard tests separately verify missing identity, inactive membership and missing permission are denied. Full HTTP-level end-to-end authorization coverage remains outstanding.
+The controller applies `TenantAccessGuard` at controller level. Each handler declares its own permission policy and passes only the guard-created `TenantContext` to `TenantDirectoryService`. Controller tests assert guard metadata, each permission policy and tenant-context propagation.
+
+HTTP-level tests exercise the real NestJS request pipeline for the sites route and cover: no principal (401), no active membership (403), missing permission (403), membership absent from the requested organization (403), and authorized access (200) with organization-filtered data. Guard unit tests also verify denial when the internal User account is suspended while membership is otherwise active. Equivalent full HTTP cases for departments and locations, and database-backed suspended-user coverage, remain follow-up work.
 
 These routes are protected but are not yet usable with a real login: a verified identity-provider adapter and request principal attachment are still production blockers. Do not add a runtime test or development authentication bypass to make them appear available.
 
