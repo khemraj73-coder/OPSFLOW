@@ -15,6 +15,8 @@ describe('IncidentController', () => {
   const service = {
     createIncident: jest.fn(),
     listIncidents: jest.fn(),
+    getIncident: jest.fn(),
+    getCorrectiveAction: jest.fn(),
     updateIncidentStatus: jest.fn(),
     createCorrectiveAction: jest.fn(),
     updateCorrectiveActionStatus: jest.fn(),
@@ -35,6 +37,8 @@ describe('IncidentController', () => {
   it.each([
     ['createIncident', 'incidents:manage'],
     ['listIncidents', 'incidents:read'],
+    ['getIncident', 'incidents:read'],
+    ['getCorrectiveAction', 'incidents:read'],
     ['updateIncidentStatus', 'incidents:manage'],
     ['createCorrectiveAction', 'incidents:manage'],
     ['updateCorrectiveActionStatus', 'incidents:manage'],
@@ -57,6 +61,13 @@ describe('IncidentController', () => {
       tenant,
       expect.objectContaining({ title: 'Equipment inspection issue', severity: 'high' }),
     );
+  });
+
+  it('passes trusted tenant context to incident and corrective-action detail reads', () => {
+    controller.getIncident(tenant, 'incident-a');
+    controller.getCorrectiveAction(tenant, 'action-a');
+    expect(service.getIncident).toHaveBeenCalledWith(tenant, 'incident-a');
+    expect(service.getCorrectiveAction).toHaveBeenCalledWith(tenant, 'action-a');
   });
 
   it('rejects invalid severity at the HTTP boundary', () => {
