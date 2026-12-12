@@ -12,6 +12,7 @@ describe('PERMISSION_CATALOG', () => {
       'incidents:manage',
       'notifications:read',
       'dashboard:read',
+      'audit:read',
     ]) {
       expect(keys.has(key)).toBe(true);
     }
