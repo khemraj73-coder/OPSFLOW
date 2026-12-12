@@ -126,6 +126,7 @@ describe('Tenant directory HTTP authorization', () => {
           organizationId: 'organization-b',
           userId: 'user-a',
           status: 'active',
+          user: { is: { status: 'active' } },
         },
       }),
     );
