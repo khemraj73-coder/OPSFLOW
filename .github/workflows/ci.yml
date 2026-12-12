@@ -70,6 +70,10 @@ jobs:
           curl --fail --silent http://127.0.0.1:4000/api/v1/health/ready
           curl --silent --show-error --head http://127.0.0.1:4000/api/v1/health | grep -qi '^x-content-type-options: nosniff'
           curl --silent --show-error --head http://127.0.0.1:4000/api/v1/health | grep -qi '^cache-control: no-store'
+          if curl --silent --show-error --head http://127.0.0.1:4000/api/v1/health | grep -qi '^x-powered-by:'; then
+            echo "API unexpectedly exposes its server framework"
+            exit 1
+          fi
           curl --fail --silent http://127.0.0.1:3000/ >/dev/null
           curl --silent --show-error --head http://127.0.0.1:3000/ | grep -qi '^x-content-type-options: nosniff'
           curl --silent --show-error --head http://127.0.0.1:3000/ | grep -qi '^x-frame-options: DENY'
