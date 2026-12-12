@@ -3,6 +3,8 @@
 Notable project changes are recorded here. This is an engineering changelog, not a complete commit history.
 
 ## Unreleased
+- Added permission-guarded tenant audit history with a dedicated `audit:read` permission, idempotent permission migration and HTTP authorization coverage (PR #49).
+- Added a production operations runbook template for deployment, encrypted backups, restore rehearsals, recovery objectives, monitoring and release controls (PR #50); no production rehearsal is claimed complete.
 - Added bounded, case-insensitive search filters to task, handover, incident and notification list APIs (PR #45).
 - Hardened API/web HTTP responses with exact-origin CORS allowlisting, baseline security headers, production HSTS and no-store API responses (PR #44).
 - Added regression tests for the server-only tenant API client boundary, including organization binding, session expiry, path validation, errors and unauthenticated access (PR #43).
