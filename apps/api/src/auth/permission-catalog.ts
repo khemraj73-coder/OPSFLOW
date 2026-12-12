@@ -14,6 +14,7 @@ export const PERMISSION_CATALOG: readonly PermissionDefinition[] = [
   { key: 'members:manage', description: 'Invite, suspend and manage organization members' },
   { key: 'roles:read', description: 'View organization roles and permissions' },
   { key: 'roles:manage', description: 'Create roles and assign permissions or members' },
+  { key: 'audit:read', description: 'View organization audit events and metadata' },
   { key: 'sites:read', description: 'View organization sites' },
   { key: 'sites:manage', description: 'Manage organization sites' },
   { key: 'departments:read', description: 'View organization departments' },
