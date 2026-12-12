@@ -274,6 +274,70 @@ describe('Operations end-to-end HTTP workflow', () => {
     expect(handoverDetail.revisions[1]?.snapshot.status).toBe('acknowledged');
     expect(handoverDetail.revisions[0]?.snapshot.items).toHaveLength(1);
 
+    const amendmentResponse = await callApi(
+      `/handovers/${handover.id}/amendments`,
+      'outgoing',
+      'POST',
+      { reason: 'Add the missing inspection note after the shift review.' },
+    );
+    expect(amendmentResponse.status).toBe(201);
+    const amendment = (await amendmentResponse.json()) as {
+      id: string;
+      parentHandoverId: string;
+      amendmentReason: string;
+      items: Array<{ id: string; acknowledgementStatus: string }>;
+    };
+    expect(amendment.parentHandoverId).toBe(handover.id);
+    expect(amendment.amendmentReason).toBe('Add the missing inspection note after the shift review.');
+    expect(amendment.items).toHaveLength(1);
+    expect(amendment.items[0]?.acknowledgementStatus).toBe('pending');
+
+    const amendmentSubmit = await callApi(
+      `/handovers/${amendment.id}/submit`,
+      'outgoing',
+      'POST',
+    );
+    expect(amendmentSubmit.status).toBe(201);
+    const amendmentAcknowledge = await callApi(
+      `/handovers/${amendment.id}/acknowledge`,
+      'incoming',
+      'POST',
+      { items: [{ itemId: amendment.items[0]?.id, status: 'accepted', note: 'Amended version received.' }] },
+    );
+    expect(amendmentAcknowledge.status).toBe(201);
+
+    const originalAfterAmendment = await callApi(`/handovers/${handover.id}`, 'incoming');
+    expect(originalAfterAmendment.status).toBe(200);
+    const originalStillImmutable = (await originalAfterAmendment.json()) as {
+      status: string;
+      amendments: Array<{ id: string; amendmentReason: string }>;
+      revisions: Array<{ revisionNumber: number; eventType: string }>;
+    };
+    expect(originalStillImmutable.status).toBe('acknowledged');
+    expect(originalStillImmutable.revisions.map((revision) => revision.eventType)).toEqual([
+      'submitted',
+      'acknowledged',
+    ]);
+    expect(originalStillImmutable.amendments).toEqual(expect.arrayContaining([
+      expect.objectContaining({ id: amendment.id, amendmentReason: 'Add the missing inspection note after the shift review.' }),
+    ]));
+
+    const amendmentDetailResponse = await callApi(`/handovers/${amendment.id}`, 'incoming');
+    expect(amendmentDetailResponse.status).toBe(200);
+    const amendmentDetail = (await amendmentDetailResponse.json()) as {
+      status: string;
+      parentHandover: { id: string };
+      revisions: Array<{ eventType: string; revisionNumber: number }>;
+    };
+    expect(amendmentDetail.status).toBe('acknowledged');
+    expect(amendmentDetail.parentHandover.id).toBe(handover.id);
+    expect(amendmentDetail.revisions.map((revision) => revision.eventType)).toEqual([
+      'amendment_created',
+      'submitted',
+      'acknowledged',
+    ]);
+    expect(amendmentDetail.revisions.map((revision) => revision.revisionNumber)).toEqual([1, 2, 3]);
+
     const incomingNotificationsResponse = await callApi(
       '/notifications?unreadOnly=true',
       'incoming',
