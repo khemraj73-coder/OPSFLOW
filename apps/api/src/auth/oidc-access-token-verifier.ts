@@ -134,6 +134,13 @@ export class OidcAccessTokenVerifier implements IdentityProviderAdapter {
       throw new UnauthorizedException('Invalid authentication credentials');
     }
 
+    if (
+      publicKey.asymmetricKeyType !== 'rsa' ||
+      (publicKey.asymmetricKeyDetails?.modulusLength ?? 0) < 2048
+    ) {
+      throw new UnauthorizedException('Invalid authentication credentials');
+    }
+
     const signingInput = Buffer.from(`${headerSegment}.${payloadSegment}`);
     const signature = Buffer.from(signatureSegment, 'base64url');
     let signatureIsValid = false;
