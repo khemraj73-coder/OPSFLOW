@@ -1,3 +1,5 @@
+import Link from 'next/link';
+
 const modules = [
   'Operations overview',
   'Digital handover',
@@ -11,7 +13,7 @@ export default function HomePage() {
   return (
     <main className="shell">
       <nav className="nav">
-        <a className="brand" href="/">OPSFLOW<span>.</span></a>
+        <Link className="brand" href="/">OPSFLOW<span>.</span></Link>
         <span className="nav-note">OPERATIONS INTELLIGENCE PLATFORM</span>
       </nav>
       <section className="hero">
