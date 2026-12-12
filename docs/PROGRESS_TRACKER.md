@@ -1,6 +1,6 @@
 # OPSFLOW — Progress Tracker
 
-**Updated:** 2026-12-12  
+**Updated:** 2026-12-13  
 **Overall estimate:** approximately **25–30% of the planned SaaS product**. This is a rough planning estimate, not a measured KPI.  
 **Current focus:** Convert module previews into protected data-backed workflows after the production session lifecycle is approved and implemented.
 
@@ -27,6 +27,8 @@
 - [x] Task/handover detail read APIs and consolidated API documentation (PR #22).
 - [x] PostgreSQL-backed HTTP E2E workflow for task → handover → acknowledgement → notification/dashboard verification (PR #22).
 - [x] Repository documentation reconciled with delivered M3/M4 work (PR #25; merged after full CI success).
+
+- [x] Record a provisional identity budget and pilot envelope (100–250 MAU; US$50/month identity-only ceiling), with provider pricing caveats and no paid commitment (docs/IDENTITY_PROVIDER_BUDGET.md).
 
 ## In progress
 
