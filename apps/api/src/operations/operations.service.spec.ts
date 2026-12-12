@@ -306,4 +306,30 @@ describe('OperationsService', () => {
     );
   });
 
+
+  it('creates exactly one assignment notification for a newly assigned task', async () => {
+    tx.workItem.create.mockResolvedValue({
+      id: 'task-a',
+      organizationId: 'org-a',
+      reference: 'WI-123',
+      title: 'Inspect equipment',
+      status: 'assigned',
+    });
+
+    await service.createWorkItem(tenant, {
+      title: 'Inspect equipment',
+      assignedToMembershipId: 'membership-b',
+    });
+
+    expect(tx.notification.create).toHaveBeenCalledTimes(1);
+    expect(tx.notification.create).toHaveBeenCalledWith(
+      expect.objectContaining({
+        data: expect.objectContaining({
+          recipientMembershipId: 'membership-b',
+          type: 'work_item.assigned',
+        }),
+      }),
+    );
+  });
+
 });
