@@ -21,6 +21,7 @@
 - [x] HTTP-level authorization tests exercise the real Nest HTTP pipeline for the sites route: unauthenticated, inactive membership, missing permission, cross-tenant membership denial and authorized tenant-filtered success (PR #11). Department/location routes currently have controller metadata/delegation tests, not equivalent full HTTP cases.
 - [x] Identity provider selection and production verification plan documented, including token trust boundary, OIDC transaction checks, session security, key rotation, outage handling and adapter test matrix (PR #9).
 - [x] Master execution prompt saved at docs/OPSFLOW_MASTER_EXECUTION_PROMPT.md.
+- [x] Interim audit retention/lifecycle decision framework documented in docs/AUDIT_RETENTION_POLICY.md; no retention duration or compliance claim is invented, and the current organization cascade is explicitly flagged for a future lifecycle decision.
 - [x] PR #12 requires the internal User account to be active as well as the organization membership; full CI run #49004632361 passed and PR was squash-merged as 9d029b7.
 
 ## Outstanding work
