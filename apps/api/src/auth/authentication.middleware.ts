@@ -36,7 +36,7 @@ export class AuthenticationMiddleware implements NestMiddleware {
     }
 
     try {
-      const claims = await this.tokenVerifier.verifyAccessToken(match[1]);
+      const claims = await this.tokenVerifier.verifyAccessToken(token);
       const authSubject = `${claims.issuer}|${claims.subject}`;
       if (authSubject.length > 255) {
         response.status(401).json({
