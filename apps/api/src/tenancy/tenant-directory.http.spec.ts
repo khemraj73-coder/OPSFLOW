@@ -70,7 +70,9 @@ describe('Tenant directory HTTP authorization', () => {
     organizationId = 'organization-a',
     authenticated = false,
   ) => {
-    const headers = authenticated ? { 'x-test-principal': 'user-a' } : {};
+    const headers: Record<string, string> = authenticated
+      ? { 'x-test-principal': 'user-a' }
+      : {};
     return fetch(
       `${await app.getUrl()}/api/v1/organizations/${organizationId}/sites`,
       { headers },
