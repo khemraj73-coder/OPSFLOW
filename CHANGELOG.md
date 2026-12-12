@@ -26,6 +26,10 @@ Notable project changes are recorded here. This is an engineering changelog, not
 - The incoming owner is notified; the successor must complete the normal submit/acknowledge lifecycle.
 - Added a database trigger that rejects revision-row updates; retention cascades remain policy-controlled.
 
+### Incident detail APIs
+- Added tenant-scoped incident detail reads with ordered corrective actions and corrective-action detail reads with a narrow incident summary.
+- Added unit and PostgreSQL HTTP E2E coverage for incident/action detail and status lifecycle.
+
 ### Delivered operations API foundation
 - Tenant-safe task/work-item APIs with assignment, controlled status transitions, comments and activity history.
 - Digital handover APIs with draft creation, item snapshots, submission and per-item acknowledgement.

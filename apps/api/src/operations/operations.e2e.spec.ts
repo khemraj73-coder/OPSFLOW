@@ -94,6 +94,8 @@ describe('Operations end-to-end HTTP workflow', () => {
       'handover:manage',
       'notifications:read',
       'dashboard:read',
+      'incidents:read',
+      'incidents:manage',
     ];
     const permissions = await prisma.permission.findMany({
       where: { key: { in: requiredKeys } },
@@ -337,6 +339,58 @@ describe('Operations end-to-end HTTP workflow', () => {
       'acknowledged',
     ]);
     expect(amendmentDetail.revisions.map((revision) => revision.revisionNumber)).toEqual([1, 2, 3]);
+
+    const incidentCreateResponse = await callApi(
+      '/incidents',
+      'outgoing',
+      'POST',
+      { title: 'Equipment temperature excursion', category: 'equipment', severity: 'high' },
+    );
+    expect(incidentCreateResponse.status).toBe(201);
+    const incident = (await incidentCreateResponse.json()) as { id: string; version: number; status: string };
+    expect(incident.status).toBe('open');
+
+    const incidentDetailResponse = await callApi(`/incidents/${incident.id}`, 'incoming');
+    expect(incidentDetailResponse.status).toBe(200);
+    const incidentDetail = (await incidentDetailResponse.json()) as {
+      id: string;
+      correctiveActions: Array<{ id: string; title: string }>;
+    };
+    expect(incidentDetail.id).toBe(incident.id);
+    expect(incidentDetail.correctiveActions).toHaveLength(0);
+
+    const correctiveActionResponse = await callApi(
+      `/incidents/${incident.id}/corrective-actions`,
+      'outgoing',
+      'POST',
+      { ownerMembershipId: incomingMembershipId, title: 'Inspect and calibrate probe' },
+    );
+    expect(correctiveActionResponse.status).toBe(201);
+    const correctiveAction = (await correctiveActionResponse.json()) as { id: string; status: string };
+    expect(correctiveAction.status).toBe('open');
+
+    const correctiveActionDetailResponse = await callApi(
+      `/corrective-actions/${correctiveAction.id}`,
+      'incoming',
+    );
+    expect(correctiveActionDetailResponse.status).toBe(200);
+    const correctiveActionDetail = (await correctiveActionDetailResponse.json()) as {
+      title: string;
+      incident: { id: string; reference: string };
+    };
+    expect(correctiveActionDetail.title).toBe('Inspect and calibrate probe');
+    expect(correctiveActionDetail.incident.id).toBe(incident.id);
+
+    const incidentStatusResponse = await callApi(
+      `/incidents/${incident.id}/status`,
+      'incoming',
+      'PATCH',
+      { status: 'investigating', version: 1 },
+    );
+    expect(incidentStatusResponse.status).toBe(200);
+    const incidentAfterStatusChange = await callApi(`/incidents/${incident.id}`, 'outgoing');
+    expect(incidentAfterStatusChange.status).toBe(200);
+    expect(((await incidentAfterStatusChange.json()) as { status: string }).status).toBe('investigating');
 
     const immutableRevision = await prisma.handoverRevision.findFirstOrThrow({
       where: { handoverId: amendment.id, organizationId },

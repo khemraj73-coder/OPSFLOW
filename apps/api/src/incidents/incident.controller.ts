@@ -97,6 +97,12 @@ export class IncidentController {
     return this.incidents.listIncidents(tenant, { status, severity, limit: parsedLimit });
   }
 
+  @Get('incidents/:incidentId')
+  @RequirePermissions('incidents:read')
+  getIncident(@CurrentTenant() tenant: TenantContext, @Param('incidentId') incidentId: string) {
+    return this.incidents.getIncident(tenant, incidentId);
+  }
+
   @Patch('incidents/:incidentId/status')
   @RequirePermissions('incidents:manage')
   updateIncidentStatus(
@@ -127,6 +133,12 @@ export class IncidentController {
       description: optionalString(body, 'description', 10_000),
       dueAt: optionalDate(body, 'dueAt'),
     });
+  }
+
+  @Get('corrective-actions/:actionId')
+  @RequirePermissions('incidents:read')
+  getCorrectiveAction(@CurrentTenant() tenant: TenantContext, @Param('actionId') actionId: string) {
+    return this.incidents.getCorrectiveAction(tenant, actionId);
   }
 
   @Patch('corrective-actions/:actionId/status')

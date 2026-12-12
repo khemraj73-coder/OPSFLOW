@@ -32,8 +32,8 @@ describe('IncidentService', () => {
       $transaction: jest.fn((callback: (client: typeof tx) => unknown) => callback(tx)),
       workItem: { count: jest.fn().mockResolvedValue(3) },
       handover: { count: jest.fn().mockResolvedValue(2) },
-      incident: { count: jest.fn().mockResolvedValue(1) },
-      correctiveAction: { count: jest.fn().mockResolvedValue(4) },
+      incident: { count: jest.fn().mockResolvedValue(1), findFirst: jest.fn() },
+      correctiveAction: { count: jest.fn().mockResolvedValue(4), findFirst: jest.fn() },
       notification: { count: jest.fn().mockResolvedValue(5) },
     };
     service = new IncidentService(prisma as unknown as PrismaService);
@@ -73,6 +73,37 @@ describe('IncidentService', () => {
       }),
     ).rejects.toBeInstanceOf(ForbiddenException);
     expect(tx.incident.create).not.toHaveBeenCalled();
+  });
+
+  it('returns an incident and its corrective actions within the active tenant', async () => {
+    const incident = { id: 'incident-a', organizationId: 'org-a', correctiveActions: [] };
+    (prisma.incident as { findFirst: jest.Mock }).findFirst.mockResolvedValue(incident);
+
+    await expect(service.getIncident(tenant, 'incident-a')).resolves.toEqual(incident);
+    expect((prisma.incident as { findFirst: jest.Mock }).findFirst).toHaveBeenCalledWith({
+      where: { id: 'incident-a', organizationId: 'org-a' },
+      include: { correctiveActions: { orderBy: { createdAt: 'asc' } } },
+    });
+  });
+
+  it('does not reveal incidents outside the active tenant', async () => {
+    (prisma.incident as { findFirst: jest.Mock }).findFirst.mockResolvedValue(null);
+    await expect(service.getIncident(tenant, 'incident-other')).rejects.toThrow('Incident was not found');
+  });
+
+  it('returns a corrective action with a narrow incident summary inside the active tenant', async () => {
+    const action = {
+      id: 'action-a',
+      organizationId: 'org-a',
+      incident: { id: 'incident-a', reference: 'IN-123', title: 'Broken equipment', status: 'open', severity: 'high' },
+    };
+    (prisma.correctiveAction as { findFirst: jest.Mock }).findFirst.mockResolvedValue(action);
+
+    await expect(service.getCorrectiveAction(tenant, 'action-a')).resolves.toEqual(action);
+    expect((prisma.correctiveAction as { findFirst: jest.Mock }).findFirst).toHaveBeenCalledWith({
+      where: { id: 'action-a', organizationId: 'org-a' },
+      include: { incident: { select: { id: true, reference: true, title: true, status: true, severity: true } } },
+    });
   });
 
   it('creates corrective actions and notifies the assigned active member', async () => {
