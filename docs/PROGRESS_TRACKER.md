@@ -25,7 +25,7 @@
 - [ ] Provider-specific interoperability confirmation after the actual identity provider and token profile are selected.
 - [x] M4 tenant-safe work item and digital handover API foundation (PR #20 merged after full CI success).
 - [x] M4 incident, corrective-action, notification and dashboard APIs (PR #21 merged after full CI success).
-- [ ] M4 task/handover detail read APIs and consolidated operations API reference (PR #22 open; full CI required).
+- [x] M4 task/handover detail read APIs, consolidated operations API reference and full PostgreSQL-backed API workflow E2E test (PR #22 merged after full CI success).
 
 ## Milestone status
 
@@ -35,7 +35,7 @@
 | M1 Engineering foundation | Substantially complete | CI runtime checks pass; clean-clone local developer runtime still needs manual verification. |
 | M2 Database/tenant foundation | Complete | Core tenant schema, constraints and isolation tests merged. |
 | M3 Identity/authorization | Foundation complete | PR #17 merged with provider-neutral RS256 `at+jwt` verifier and trusted principal middleware. Provider-specific confirmation and full login/session lifecycle remain deployment blockers. |
-| M4 Core operational workflow | In progress | PR #20 delivered task/handover API; PR #21 delivered incident, corrective-action, notification and dashboard APIs. PR #22 adds detail read models/API documentation. Responsive UI, amendments/reopen and full E2E acceptance remain. |
+| M4 Core operational workflow | Backend API slice complete; UI/pilot work in progress | PR #20–#22 deliver tenant-safe task, handover, incident, corrective-action, notification and dashboard APIs plus full PostgreSQL-backed HTTP workflow E2E. Responsive UI, handover amendments/reopen, browser E2E and pilot validation remain. |
 | M5 Pilot readiness | Not started | Responsive UX, E2E, backup/restore, deployment runbook and pilot validation. |
 | M6 Operational depth | Not started | Workforce, shifts, inventory, shortages, assets and quality. |
 | M7 Mobile/integrations | Not started | Expo app, offline/sync design and selected integrations. |
@@ -49,7 +49,7 @@
 - Production authentication must remain disabled until provider-specific integration and the full session/security lifecycle are implemented and tested.
 - M1 clean-clone local startup and migration have not been manually verified on a developer machine. CI smoke tests do not substitute for that check.
 - Audit events currently have an organization cascade-delete relationship; retention, archive/export and legal deletion policy need an explicit customer/jurisdiction decision before production compliance claims.
-- M4 is underway but not complete. PR #20 and PR #21 delivered the initial task/handover/incident/notification/dashboard API foundations. Responsive UI, amendments/reopen flow, full E2E browser acceptance, notifications delivery beyond in-app and pilot validation remain.
+- M4 backend API slice is complete and covered by full CI plus a PostgreSQL-backed HTTP workflow E2E test. M4 overall is not complete: responsive UI, handover amendments/reopen, browser-level E2E, notification delivery beyond in-app and pilot validation remain.
 
 ## Next execution sequence
 
