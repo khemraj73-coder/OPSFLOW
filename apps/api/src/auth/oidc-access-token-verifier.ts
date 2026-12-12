@@ -60,9 +60,13 @@ export class OidcAccessTokenVerifier implements IdentityProviderAdapter {
     if (segments.length !== 3 || segments.some((segment) => !/^[A-Za-z0-9_-]+$/.test(segment))) {
       throw new UnauthorizedException('Invalid authentication credentials');
     }
+    const [headerSegment, payloadSegment, signatureSegment] = segments;
+    if (!headerSegment || !payloadSegment || !signatureSegment) {
+      throw new UnauthorizedException('Invalid authentication credentials');
+    }
 
-    const header = this.decodeJson<JwtHeader>(segments[0]);
-    const payload = this.decodeJson<JwtPayload>(segments[1]);
+    const header = this.decodeJson<JwtHeader>(headerSegment);
+    const payload = this.decodeJson<JwtPayload>(payloadSegment);
     if (
       header.alg !== 'RS256' ||
       header.typ !== 'at+jwt' ||
@@ -123,16 +127,22 @@ export class OidcAccessTokenVerifier implements IdentityProviderAdapter {
     let publicKey: KeyObject;
     try {
       publicKey = createPublicKey({
-        key: jwk as JsonWebKey,
+        key: jwk as unknown as import('node:crypto').JsonWebKey,
         format: 'jwk',
       });
     } catch {
       throw new UnauthorizedException('Invalid authentication credentials');
     }
 
-    const signingInput = Buffer.from(`${segments[0]}.${segments[1]}`);
-    const signature = Buffer.from(segments[2], 'base64url');
-    if (!verifySignature('RSA-SHA256', signingInput, publicKey, signature)) {
+    const signingInput = Buffer.from(`${headerSegment}.${payloadSegment}`);
+    const signature = Buffer.from(signatureSegment, 'base64url');
+    let signatureIsValid = false;
+    try {
+      signatureIsValid = verifySignature('RSA-SHA256', signingInput, publicKey, signature);
+    } catch {
+      throw new UnauthorizedException('Invalid authentication credentials');
+    }
+    if (!signatureIsValid) {
       throw new UnauthorizedException('Invalid authentication credentials');
     }
 
