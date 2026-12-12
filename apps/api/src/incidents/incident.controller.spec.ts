@@ -102,4 +102,18 @@ describe('IncidentController', () => {
       'offset must be an integer between 0 and 10000',
     );
   });
+
+  it('forwards trimmed search queries for incidents and notifications', () => {
+    controller.listIncidents(tenant, 'open', 'high', '25', '50', 'equipment fault');
+    expect(service.listIncidents).toHaveBeenCalledWith(tenant, expect.objectContaining({ search: 'equipment fault' }));
+
+    controller.listNotifications(tenant, 'true', '10', '30', 'handover');
+    expect(service.listNotifications).toHaveBeenCalledWith(tenant, expect.objectContaining({ search: 'handover' }));
+  });
+
+  it('rejects overlong incident search queries', () => {
+    expect(() => controller.listIncidents(tenant, undefined, undefined, undefined, undefined, 'x'.repeat(101))).toThrow(
+      'q must not exceed 100 characters',
+    );
+  });
 });

@@ -13,7 +13,7 @@ All routes use `/api/v1/organizations/:organizationId`. The organization path va
 | POST | `/tasks/:workItemId/transitions` | `tasks:manage` | Apply allowlisted status transition |
 | POST | `/tasks/:workItemId/comments` | `tasks:manage` | Append a comment |
 
-The task list accepts `limit` (1–100; default 50) and `offset` (0–10,000; default 0). Results use a stable due-date/creation/ID ordering.
+The task list accepts `q` (case-insensitive match on reference, title or description; maximum 100 characters), `limit` (1–100; default 50) and `offset` (0–10,000; default 0). Results use a stable due-date/creation/ID ordering.
 
 Task states:
 - `open → assigned | cancelled`
@@ -37,7 +37,7 @@ Blocking requires a reason. Status and assignment changes use optimistic `versio
 | POST | `/handovers/:handoverId/submit` | `handover:manage` | Submit as the assigned outgoing member |
 | POST | `/handovers/:handoverId/acknowledge` | `handover:manage` | Acknowledge every item as the assigned incoming member |
 
-The handover list accepts `status`, `limit` (1–100; default 100) and `offset` (0–10,000; default 0), with stable creation-time/ID ordering.
+The handover list accepts `status`, `q` (case-insensitive match on reference, title or summary; maximum 100 characters), `limit` (1–100; default 100) and `offset` (0–10,000; default 0), with stable creation-time/ID ordering.
 
 Handover states are `draft → submitted → acknowledged`. Items can only be added to a draft. Submission requires at least one item. Acknowledgement must provide exactly one valid response (`accepted`, `needs_clarification`, `not_accepted`) for every item. Submission and acknowledgement append immutable JSON snapshots to `HandoverRevision`; revision-row updates are rejected by a database trigger.
 
@@ -55,7 +55,7 @@ An outgoing member can amend a submitted or acknowledged handover by posting `{ 
 | GET | `/corrective-actions/:actionId` | `incidents:read` | Read one corrective action with a narrow incident summary |
 | PATCH | `/corrective-actions/:actionId/status` | `incidents:manage` | Update corrective action state |
 
-Incident lists accept `status`, `severity`, `limit` (1–100; default 50) and `offset` (0–10,000; default 0), with stable report-time/ID ordering.
+Incident lists accept `status`, `severity`, `q` (case-insensitive match on reference, title, description or category; maximum 100 characters), `limit` (1–100; default 50) and `offset` (0–10,000; default 0), with stable report-time/ID ordering.
 
 Incident states: `open → investigating | action_required | closed`; `investigating → action_required | resolved | closed`; `action_required → investigating | resolved | closed`; `resolved → investigating | closed`. Closed incidents are terminal in the initial API.
 
@@ -69,7 +69,7 @@ Corrective action states: `open → in_progress | cancelled`; `in_progress → c
 | POST | `/notifications/:notificationId/read` | `notifications:read` | Mark own notification as read |
 | GET | `/dashboard/operations` | `dashboard:read` | Read organization-filtered operational counts |
 
-Notification lists accept `unreadOnly`, `limit` (1–100; default 50) and `offset` (0–10,000; default 0), with stable creation-time/ID ordering. Responses remain scoped to the current tenant membership.
+Notification lists accept `unreadOnly`, `q` (case-insensitive match on type, title or body; maximum 100 characters), `limit` (1–100; default 50) and `offset` (0–10,000; default 0), with stable creation-time/ID ordering. Responses remain scoped to the current tenant membership.
 
 In-app notifications are created transactionally for task assignment, handover submission/acknowledgement, handover amendment requests, corrective action assignment and incident status updates. Email, push and scheduled reminders are not implemented.
 

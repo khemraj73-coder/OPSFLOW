@@ -40,6 +40,13 @@ function optionalString(body: JsonRecord, key: string, maxLength = 200): string 
   return value.trim();
 }
 
+function parseSearch(value?: string): string | undefined {
+  if (value === undefined) return undefined;
+  const search = value.trim();
+  if (search.length > 100) throw new BadRequestException('q must not exceed 100 characters');
+  return search || undefined;
+}
+
 function parseOffset(value?: string): number {
   const offset = value === undefined ? 0 : Number(value);
   if (!Number.isSafeInteger(offset) || offset < 0 || offset > 10_000) {
@@ -91,6 +98,7 @@ export class OperationsController {
     @Query('assignedToMembershipId') assignedToMembershipId?: string,
     @Query('limit') limit?: string,
     @Query('offset') offset?: string,
+    @Query('q') query?: string,
   ) {
     const parsedLimit = limit === undefined ? 50 : Number(limit);
     if (!Number.isInteger(parsedLimit) || parsedLimit < 1 || parsedLimit > 100) {
@@ -101,6 +109,7 @@ export class OperationsController {
       assignedToMembershipId,
       limit: parsedLimit,
       offset: parseOffset(offset),
+      search: parseSearch(query),
     });
   }
 
@@ -193,12 +202,13 @@ export class OperationsController {
     @Query('status') status?: string,
     @Query('limit') limit?: string,
     @Query('offset') offset?: string,
+    @Query('q') query?: string,
   ) {
     const parsedLimit = limit === undefined ? 100 : Number(limit);
     if (!Number.isInteger(parsedLimit) || parsedLimit < 1 || parsedLimit > 100) {
       throw new BadRequestException('limit must be an integer between 1 and 100');
     }
-    return this.operations.listHandovers(tenant, status, parsedLimit, parseOffset(offset));
+    return this.operations.listHandovers(tenant, status, parsedLimit, parseOffset(offset), parseSearch(query));
   }
 
 

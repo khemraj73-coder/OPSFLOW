@@ -78,12 +78,26 @@ describe('OperationsController', () => {
     });
 
     controller.listHandovers(tenant, 'submitted', '40', '80');
-    expect(operations.listHandovers).toHaveBeenCalledWith(tenant, 'submitted', 40, 80);
+    expect(operations.listHandovers).toHaveBeenCalledWith(tenant, 'submitted', 40, 80, undefined);
   });
 
   it.each(['-1', '1.5', '10001', 'invalid'])('rejects invalid list offsets (%s)', (offset) => {
     expect(() => controller.listWorkItems(tenant, undefined, undefined, undefined, offset)).toThrow(
       'offset must be an integer between 0 and 10000',
+    );
+  });
+
+  it('forwards trimmed search queries for tasks and handovers', () => {
+    controller.listWorkItems(tenant, undefined, undefined, '25', '50', ' pump inspection ');
+    expect(operations.listWorkItems).toHaveBeenCalledWith(tenant, expect.objectContaining({ search: 'pump inspection' }));
+
+    controller.listHandovers(tenant, 'submitted', '40', '80', 'night shift');
+    expect(operations.listHandovers).toHaveBeenCalledWith(tenant, 'submitted', 40, 80, 'night shift');
+  });
+
+  it('rejects overlong task search queries', () => {
+    expect(() => controller.listWorkItems(tenant, undefined, undefined, undefined, undefined, 'x'.repeat(101))).toThrow(
+      'q must not exceed 100 characters',
     );
   });
 });

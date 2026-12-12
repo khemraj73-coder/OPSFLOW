@@ -256,4 +256,38 @@ describe('IncidentService', () => {
       }),
     );
   });
+
+  it('applies search filters inside the active tenant for incidents', async () => {
+    await service.listIncidents(tenant, { search: 'equipment' });
+    expect((prisma.incident as { findMany: jest.Mock }).findMany).toHaveBeenCalledWith(
+      expect.objectContaining({
+        where: {
+          organizationId: 'org-a',
+          OR: [
+            { reference: { contains: 'equipment', mode: 'insensitive' } },
+            { title: { contains: 'equipment', mode: 'insensitive' } },
+            { description: { contains: 'equipment', mode: 'insensitive' } },
+            { category: { contains: 'equipment', mode: 'insensitive' } },
+          ],
+        },
+      }),
+    );
+  });
+
+  it('applies search filters inside the active membership for notifications', async () => {
+    await service.listNotifications(tenant, { search: 'handover' });
+    expect((prisma.notification as { findMany: jest.Mock }).findMany).toHaveBeenCalledWith(
+      expect.objectContaining({
+        where: {
+          organizationId: 'org-a',
+          recipientMembershipId: 'membership-a',
+          OR: [
+            { type: { contains: 'handover', mode: 'insensitive' } },
+            { title: { contains: 'handover', mode: 'insensitive' } },
+            { body: { contains: 'handover', mode: 'insensitive' } },
+          ],
+        },
+      }),
+    );
+  });
 });

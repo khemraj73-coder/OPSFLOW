@@ -89,7 +89,7 @@ export class OperationsService {
 
   async listWorkItems(
     tenant: TenantContext,
-    filters: { status?: string; assignedToMembershipId?: string; limit?: number; offset?: number },
+    filters: { status?: string; assignedToMembershipId?: string; limit?: number; offset?: number; search?: string },
   ) {
     return this.prisma.workItem.findMany({
       where: {
@@ -97,6 +97,15 @@ export class OperationsService {
         ...(filters.status ? { status: filters.status } : {}),
         ...(filters.assignedToMembershipId
           ? { assignedToMembershipId: filters.assignedToMembershipId }
+          : {}),
+        ...(filters.search
+          ? {
+              OR: [
+                { reference: { contains: filters.search, mode: 'insensitive' } },
+                { title: { contains: filters.search, mode: 'insensitive' } },
+                { description: { contains: filters.search, mode: 'insensitive' } },
+              ],
+            }
           : {}),
       },
       orderBy: [{ dueAt: 'asc' }, { createdAt: 'desc' }, { id: 'asc' }],
@@ -688,11 +697,20 @@ export class OperationsService {
     return handover;
   }
 
-  async listHandovers(tenant: TenantContext, status?: string, limit = 100, offset = 0) {
+  async listHandovers(tenant: TenantContext, status?: string, limit = 100, offset = 0, search?: string) {
     return this.prisma.handover.findMany({
       where: {
         organizationId: tenant.organizationId,
         ...(status ? { status } : {}),
+        ...(search
+          ? {
+              OR: [
+                { reference: { contains: search, mode: 'insensitive' } },
+                { title: { contains: search, mode: 'insensitive' } },
+                { summary: { contains: search, mode: 'insensitive' } },
+              ],
+            }
+          : {}),
       },
       orderBy: [{ createdAt: 'desc' }, { id: 'desc' }],
       take: Math.min(Math.max(limit, 1), 100),
