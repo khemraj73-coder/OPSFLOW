@@ -13,7 +13,7 @@ All routes use `/api/v1/organizations/:organizationId`. The organization path va
 | POST | `/tasks/:workItemId/transitions` | `tasks:manage` | Apply allowlisted status transition |
 | POST | `/tasks/:workItemId/comments` | `tasks:manage` | Append a comment |
 
-List endpoints accept `limit` (1–100) and `offset` (0–10,000); omitted values default to 50 and 0. Work-item results use a stable due-date/creation/ID ordering.
+The task list accepts `limit` (1–100; default 50) and `offset` (0–10,000; default 0). Results use a stable due-date/creation/ID ordering.
 
 Task states:
 - `open → assigned | cancelled`
