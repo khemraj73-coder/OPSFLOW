@@ -46,6 +46,8 @@ const modules: Record<string, ModuleConfig> = {
   },
 };
 
+export const dynamicParams = false;
+
 export function generateStaticParams() {
   return Object.keys(modules).map((module) => ({ module }));
 }
