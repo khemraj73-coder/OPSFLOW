@@ -32,9 +32,9 @@ describe('IncidentService', () => {
       $transaction: jest.fn((callback: (client: typeof tx) => unknown) => callback(tx)),
       workItem: { count: jest.fn().mockResolvedValue(3) },
       handover: { count: jest.fn().mockResolvedValue(2) },
-      incident: { count: jest.fn().mockResolvedValue(1), findFirst: jest.fn() },
+      incident: { count: jest.fn().mockResolvedValue(1), findFirst: jest.fn(), findMany: jest.fn().mockResolvedValue([]) },
       correctiveAction: { count: jest.fn().mockResolvedValue(4), findFirst: jest.fn() },
-      notification: { count: jest.fn().mockResolvedValue(5) },
+      notification: { count: jest.fn().mockResolvedValue(5), findMany: jest.fn().mockResolvedValue([]) },
     };
     service = new IncidentService(prisma as unknown as PrismaService);
   });
