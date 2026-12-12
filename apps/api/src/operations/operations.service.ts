@@ -676,6 +676,11 @@ export class OperationsService {
           orderBy: { createdAt: 'asc' },
         },
         revisions: { orderBy: { revisionNumber: 'asc' } },
+        parentHandover: { select: { id: true, reference: true, status: true } },
+        amendments: {
+          select: { id: true, reference: true, status: true, amendmentReason: true, createdAt: true },
+          orderBy: { createdAt: 'desc' },
+        },
       },
     });
     if (!handover) throw new NotFoundException('Handover was not found');
