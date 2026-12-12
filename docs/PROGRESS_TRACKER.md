@@ -23,6 +23,7 @@
 - [x] Tenant-scoped incident and corrective-action detail read APIs with narrow parent summary and PostgreSQL HTTP E2E coverage (PR #36 merged after full CI success).
 - [x] Tenant-scoped audit history API with dedicated `audit:read` permission, bounded pagination, exact filters and authorization tests (PR #49).
 - [x] Permission-guarded member, role and permission-catalog read APIs for organization administration.
+- [x] Organization administration module preview, overview card, shared navigation and six-route CI smoke coverage (PR #65).
 - [x] Task/handover detail read APIs and consolidated API documentation (PR #22).
 - [x] PostgreSQL-backed HTTP E2E workflow for task → handover → acknowledgement → notification/dashboard verification (PR #22).
 - [x] Repository documentation reconciled with delivered M3/M4 work (PR #25; merged after full CI success).
@@ -45,7 +46,7 @@
 - [x] Add dedicated notification center preview route.
 - [x] Add dedicated audit trail module preview and navigation; live events remain gated on `audit:read` and a trusted server session (PR #54).
 - [x] Consolidate overview and module pages on a shared responsive shell with accessible active navigation.
-- [x] Extend CI smoke tests to request all five module routes, including audit, and verify unsupported module slugs are rejected (PR #34, PR #54; strict static route allowlist in PR #35).
+- [x] Extend CI smoke tests to request all six module routes, including audit, and verify unsupported module slugs are rejected (PR #34, PR #54; strict static route allowlist in PR #35).
 - [ ] Implement live notification inbox and read-state controls.
 - [x] Persist tenant-scoped immutable snapshots for handover submission and acknowledgement; expose ordered revision history (PR #27 merged after full CI success).
 - [x] Create reasoned successor handovers for amendments; preserve source records, copy item snapshots, notify the incoming owner and require the successor's normal acknowledgement (PR #28 merged after full CI success).
