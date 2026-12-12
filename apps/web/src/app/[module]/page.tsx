@@ -1,5 +1,6 @@
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
+import { WorkspaceShell } from '../../components/workspace-shell';
 
 type ModuleConfig = {
   title: string;
@@ -45,14 +46,6 @@ const modules: Record<string, ModuleConfig> = {
   },
 };
 
-const navigation = [
-  { label: 'Overview', href: '/' },
-  { label: 'Tasks', href: '/tasks' },
-  { label: 'Handovers', href: '/handovers' },
-  { label: 'Incidents', href: '/incidents' },
-  { label: 'Notifications', href: '/notifications' },
-];
-
 export function generateStaticParams() {
   return Object.keys(modules).map((module) => ({ module }));
 }
@@ -67,28 +60,7 @@ export default async function OperationsModulePage({
   if (!moduleConfig) notFound();
 
   return (
-    <main className="app-shell module-shell">
-      <aside className="sidebar">
-        <Link className="brand" href="/">OPS<span>FLOW</span><b>.</b></Link>
-        <p className="workspace-label">WORKSPACE</p>
-        <nav className="side-nav" aria-label="Main navigation">
-          {navigation.map((item) => (
-            <Link className={item.href === `/${segment}` ? 'nav-item active' : 'nav-item'} href={item.href} key={item.href}>
-              <span className="nav-icon" aria-hidden="true">{item.label === 'Overview' ? '◫' : item.label === 'Tasks' ? '▤' : item.label === 'Handovers' ? '⇄' : item.label === 'Incidents' ? '◇' : '◉'}</span>
-              {item.label}
-            </Link>
-          ))}
-        </nav>
-        <div className="sidebar-bottom">
-          <div className="secure-note"><span className="secure-dot" /> Secure access is being prepared</div>
-          <span className="version">OPSFLOW · EARLY ACCESS</span>
-        </div>
-      </aside>
-      <section className="main-panel">
-        <header className="topbar">
-          <div className="breadcrumb"><Link href="/">Workspace</Link> <span>/</span> {moduleConfig.title}</div>
-          <div className="topbar-right"><span className="environment">PREVIEW</span><span className="avatar" aria-label="Guest workspace">G</span></div>
-        </header>
+    <WorkspaceShell activeHref={`/${segment}`} breadcrumb={moduleConfig.title}>
         <div className="content module-content">
           <section className="welcome module-welcome">
             <div>
@@ -118,7 +90,6 @@ export default async function OperationsModulePage({
           <div className="module-actions"><Link className="back-link" href="/">← Back to overview</Link><span>Secure sign-in is intentionally not simulated.</span></div>
           <footer className="app-footer"><span>OPSFLOW</span><span>One Platform. Every Operation. Complete Control.</span><Link href="https://github.com/khemraj73-coder/OPSFLOW">Repository ↗</Link></footer>
         </div>
-      </section>
-    </main>
+    </WorkspaceShell>
   );
 }
