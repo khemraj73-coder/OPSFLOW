@@ -2,7 +2,7 @@
 
 **Updated:** 2026-12-12  
 **Overall estimate:** approximately **25–30% of the planned SaaS product**. This is a rough planning estimate, not a measured KPI.  
-**Current focus:** M4 responsive workspace shell, secure data integration and immutable handover revisions.
+**Current focus:** M4 task/handover/incident/notification UI, secure data integration and versioned handover amendments.
 
 ## Verified and merged foundation
 
@@ -28,7 +28,7 @@
 - [ ] Implement handover list/detail/create/add-item/submit/acknowledge screens.
 - [ ] Implement incident and corrective-action screens.
 - [ ] Implement notification inbox and read-state controls.
-- [x] Persist tenant-scoped immutable snapshot records for handover submission and acknowledgement; expose revision history on handover detail (current PR branch; CI pending).\n- [ ] Add explicit handover amendment/reopen commands with reason, counterpart approval and database-level append-only enforcement.
+- [x] Persist tenant-scoped immutable snapshots for handover submission and acknowledgement; expose ordered revision history (PR #27 merged after full CI success).\n- [x] Create reasoned successor handovers for amendments; preserve source records, copy item snapshots, notify the incoming owner and require the successor's normal acknowledgement (current PR branch; CI pending).\n- [x] Reject updates to revision rows with a database trigger; retention-driven deletes remain policy-controlled.\n- [ ] Add browser UI for viewing version lineage and initiating amendments.
 - [ ] Browser E2E after secure session lifecycle is available.
 
 ## Milestone status
