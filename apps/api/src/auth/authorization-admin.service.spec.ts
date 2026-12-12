@@ -31,6 +31,32 @@ describe('AuthorizationAdminService', () => {
     );
   });
 
+  it('lists members within the active organization with status and pagination filters', async () => {
+    tx.membership.findMany.mockResolvedValue([]);
+    await service.listMembers(tenant, { status: 'active', limit: 25, offset: 50 });
+    expect(tx.membership.findMany).toHaveBeenCalledWith(expect.objectContaining({
+      where: { organizationId: 'org-a', status: 'active' },
+      orderBy: [{ createdAt: 'desc' }, { id: 'desc' }],
+      take: 25,
+      skip: 50,
+    }));
+  });
+
+  it('lists roles within the active organization with permission descriptions', async () => {
+    tx.role.findMany.mockResolvedValue([]);
+    await service.listRoles(tenant, { limit: 20, offset: 10 });
+    expect(tx.role.findMany).toHaveBeenCalledWith(expect.objectContaining({
+      where: { organizationId: 'org-a' },
+      orderBy: [{ name: 'asc' }, { id: 'asc' }],
+      take: 20,
+      skip: 10,
+    }));
+  });
+
+  it('returns the application-owned permission catalog', () => {
+    expect(service.listPermissionCatalog()).toEqual(PERMISSION_CATALOG);
+  });
+
   it('refuses to assign a role from another organization', async () => {
     tx.membership.findFirst.mockResolvedValue({ id: 'member-a' });
     tx.role.findFirst.mockResolvedValue(null);
