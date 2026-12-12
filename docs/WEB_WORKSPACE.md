@@ -18,5 +18,5 @@ The page intentionally displays em dashes and explicit no-live-data messaging. I
 - Add Playwright browser E2E after the secure sign-in/session lifecycle exists.
 - Keep tenant metrics data-backed and scoped to the active organization.
 
-## Routes planned
-The current implementation uses in-page workflow anchors as the shell foundation. Dedicated task, handover, incident and notification routes are added alongside their authenticated data integration.
+## Available module routes
+The workspace now has dedicated `/tasks`, `/handovers`, `/incidents` and `/notifications` routes. These module previews describe the delivered API capabilities and the secure integration steps, but intentionally show no fabricated records or active mutation controls. Live data/actions remain blocked until issue #24 delivers a trusted server-side session. The overview cards and navigation link to these routes.

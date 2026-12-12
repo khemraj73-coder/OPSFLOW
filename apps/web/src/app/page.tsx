@@ -1,11 +1,11 @@
 import Link from 'next/link';
 
 const navigation = [
-  { label: 'Overview', href: '#overview', icon: '◫' },
-  { label: 'Tasks', href: '#tasks', icon: '▤' },
-  { label: 'Handovers', href: '#handovers', icon: '⇄' },
-  { label: 'Incidents', href: '#incidents', icon: '◇' },
-  { label: 'Notifications', href: '#notifications', icon: '◉' },
+  { label: 'Overview', href: '/', icon: '◫' },
+  { label: 'Tasks', href: '/tasks', icon: '▤' },
+  { label: 'Handovers', href: '/handovers', icon: '⇄' },
+  { label: 'Incidents', href: '/incidents', icon: '◇' },
+  { label: 'Notifications', href: '/notifications', icon: '◉' },
 ];
 
 const metrics = [
@@ -16,9 +16,9 @@ const metrics = [
 ];
 
 const workflows = [
-  { id: '01', title: 'Tasks & workflows', description: 'Assign ownership, track progress and keep a complete activity trail.', href: '#tasks', tag: 'API foundation delivered' },
-  { id: '02', title: 'Digital handover', description: 'Prepare shift notes, attach work items and record item-level acknowledgement.', href: '#handovers', tag: 'API foundation delivered' },
-  { id: '03', title: 'Incidents & actions', description: 'Capture incidents, manage corrective actions and follow resolution.', href: '#incidents', tag: 'API foundation delivered' },
+  { id: '01', title: 'Tasks & workflows', description: 'Assign ownership, track progress and keep a complete activity trail.', href: '/tasks', tag: 'API foundation delivered' },
+  { id: '02', title: 'Digital handover', description: 'Prepare shift notes, attach work items and record item-level acknowledgement.', href: '/handovers', tag: 'API foundation delivered' },
+  { id: '03', title: 'Incidents & actions', description: 'Capture incidents, manage corrective actions and follow resolution.', href: '/incidents', tag: 'API foundation delivered' },
 ];
 
 export default function HomePage() {
@@ -29,9 +29,9 @@ export default function HomePage() {
         <p className="workspace-label">WORKSPACE</p>
         <nav className="side-nav" aria-label="Main navigation">
           {navigation.map((item, index) => (
-            <a className={index === 0 ? 'nav-item active' : 'nav-item'} href={item.href} key={item.label}>
+            <Link className={index === 0 ? 'nav-item active' : 'nav-item'} href={item.href} key={item.label}>
               <span className="nav-icon" aria-hidden="true">{item.icon}</span>{item.label}
-            </a>
+            </Link>
           ))}
         </nav>
         <div className="sidebar-bottom">
@@ -86,13 +86,13 @@ export default function HomePage() {
             </div>
             <div className="workflow-grid">
               {workflows.map((workflow) => (
-                <a className="workflow-card" href={workflow.href} id={workflow.href.slice(1)} key={workflow.id}>
+                <Link className="workflow-card" href={workflow.href} key={workflow.id}>
                   <span className="workflow-id">{workflow.id}</span>
                   <h3>{workflow.title}</h3>
                   <p>{workflow.description}</p>
                   <span className="workflow-tag"><i />{workflow.tag}</span>
                   <span className="workflow-arrow" aria-hidden="true">↗</span>
-                </a>
+                </Link>
               ))}
             </div>
           </section>
