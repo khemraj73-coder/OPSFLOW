@@ -3,6 +3,7 @@
 Notable project changes are recorded here. This is an engineering changelog, not a complete commit history.
 
 ## Unreleased
+- Added an evidence-based identity-provider shortlist covering hosting regions, B2B features, indicative pricing and OPSFLOW access-token compatibility requirements.
 - Added a deployment and backup/restore operations runbook template; production RPO/RTO, backup schedule and restore rehearsal remain deployment-owner decisions (PR #50).
 - Added a tenant-scoped audit history endpoint protected by the dedicated `audit:read` permission, with bounded pagination, filters and authorization tests (PR #49).
 - Added bounded, case-insensitive search filters to task, handover, incident and notification list APIs (PR #45).
