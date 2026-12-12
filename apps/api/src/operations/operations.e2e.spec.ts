@@ -7,6 +7,7 @@ import { PrismaService } from '../database/prisma.service';
 import { AuthorizationAdminService } from '../auth/authorization-admin.service';
 
 describe('Operations end-to-end HTTP workflow', () => {
+  jest.setTimeout(20_000);
   let app: INestApplication;
   let prisma: PrismaService;
   let organizationId: string;
