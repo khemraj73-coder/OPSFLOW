@@ -1,46 +1,48 @@
 # OPSFLOW — Progress Tracker
 
 **Updated:** 2026-12-12  
-**Overall:** M1 engineering foundation established (local developer runtime still needs manual verification); M2 database foundation merged; M3 identity and tenant authorization foundation substantially implemented and under final acceptance review.  
+**Overall:** M1 engineering foundation established (manual local runtime verification remains); M2 database foundation merged; M3 tenant authorization routes and identity security requirements are implemented/documented, while production authentication and remaining M3 acceptance work are still open.  
 **Current milestone:** M3 — Identity and tenant authorization
 
 ## Verified repository work
 
 - [x] Private GitHub repository and project documentation created.
-- [x] pnpm workspace and Turborepo foundation committed.
-- [x] Next.js web shell and NestJS API health endpoints committed.
-- [x] GitHub Actions CI with PostgreSQL migration, build and API/Web runtime smoke checks.
+- [x] pnpm workspace, Turborepo foundation, Next.js web shell and NestJS API health endpoints committed.
+- [x] GitHub Actions CI provisions PostgreSQL, validates Prisma, migrates database, typechecks, lints, tests, builds and smoke-tests API/Web runtime.
 - [x] Prisma tenant foundation: organizations, users, memberships, roles, permissions, sites, departments and locations.
 - [x] Composite tenant-safe foreign keys and cross-organization membership-role constraint test.
 - [x] Provider-neutral principal contract, tenant context decorators and deny-by-default tenant authorization guard.
-- [x] Guard unit tests for unauthenticated requests, missing organization, inactive membership, absent policy, missing permission and success.
-- [x] M3 PR #5 merged after complete CI success: https://github.com/khemraj73-coder/OPSFLOW/pull/5
-- [x] Authorization administration service, permission catalog, membership role assignment, role permission updates and membership status changes with transactional audit events (PR #6): https://github.com/khemraj73-coder/OPSFLOW/pull/6
-- [x] TenantDirectoryService with explicit organizationId filters for site, department and location reads.
-- [x] PostgreSQL integration coverage for cross-tenant directory read isolation and cross-tenant authorization administration mutation denial; verifies no mutation or audit side effects.
-- [x] PR #7 merged after all CI checks passed: https://github.com/khemraj73-coder/OPSFLOW/pull/7
-- [x] PR #7 CI run #49000769304 passed Prisma validation, migration, typecheck, lint, tests, build and API/Web smoke tests.
+- [x] Guard unit tests for missing identity, missing organization, inactive membership, missing policy, missing permission and authorized access.
+- [x] Authorization administration service and stable permission catalog; tenant-validated role assignment, role-permission replacement and membership status updates write audit events transactionally (PR #6).
+- [x] TenantDirectoryService filters site, department and location reads by the server-resolved organization context.
+- [x] PostgreSQL integration coverage for cross-tenant directory isolation and cross-tenant authorization administration mutation denial, including no mutation/audit side effects (PR #7).
+- [x] Protected tenant directory API routes for sites, departments and locations, each with TenantAccessGuard and an explicit read permission (PR #8).
+- [x] PR #8 CI run #49001333329 passed Prisma validation, migration, typecheck, lint, tests, build and API/Web smoke tests; PR merged as 0d93c6e.
+- [x] Identity provider selection and production verification plan documented, including token trust boundary, OIDC transaction checks, session security, key rotation, outage handling and adapter test matrix (PR #9).
+- [x] PR #9 CI run #49001471053 passed the full CI workflow; PR merged as b0676ca.
 - [x] Master execution prompt saved at docs/OPSFLOW_MASTER_EXECUTION_PROMPT.md.
 
 ## Outstanding work
 
-- [ ] Add a protected tenant API controller/route example that demonstrably wires TenantAccessGuard and explicit @RequirePermissions policies; test route-level authorization.
-- [ ] Review and complete M3 acceptance for tenant-scoped write services, audit coverage/indexes and administrative permission enforcement.
-- [ ] Complete identity-provider adapter selection criteria and production token-verification plan; do not enable a login bypass.
-- [ ] Review Issue #4 acceptance criteria and close only when every in-scope item is verified.
+- [ ] Select an identity provider only after evaluating deployment, data-residency, privacy, security and cost requirements; record the decision in an ADR.
+- [ ] Implement concrete access-token verification with strict algorithm, issuer, audience, time and token-type validation; handle trusted JWKS and key rotation safely.
+- [ ] Implement authentication flow and request middleware/guard that attaches an internal principal only after successful verification and internal-user mapping.
+- [ ] Define and test session lifecycle, refresh/revocation, logout, MFA, CSRF, recovery, rate limits and provider outage behavior before production login.
+- [ ] Add HTTP-level end-to-end tests for protected routes, including no principal, inactive membership, missing permission, cross-tenant access and successful authorized access.
+- [ ] Review tenant-scoped write service coverage, administrative controller permission enforcement, audit schema/indexes and retention.
+- [ ] Re-check every M3 Issue #4 acceptance criterion; close only when all in-scope work is implemented and verified.
 - [ ] Manually verify local developer runtime (M1 follow-up); CI smoke tests do not replace local setup verification.
-- [ ] Operational task, digital handover and incident modules (M4+).
-- [ ] Mobile and desktop clients.
-- [ ] Production deployment.
+- [ ] Build digital handover, task/workflow and incident modules (M4+).
+- [ ] Mobile and desktop clients; production deployment.
 
 ## Next actions
 
-1. Inspect Issue #4 and current API module structure; add a minimal protected tenant route/controller with explicit permission policy and tests.
-2. Verify tenant authorization occurs before every administrative service call; document the contract and add route-level tests.
-3. Review audit event schema/indexes and the OIDC-compatible identity adapter contract; document the production verification requirements.
-4. Run full CI and review M3 acceptance criteria before closing Issue #4.
-5. Keep local runtime verification as a separate M1 follow-up.
+1. Add HTTP-level authorization integration tests for the existing directory routes using a test-only injected principal at the test boundary, without adding any runtime authentication bypass.
+2. Review audit event schema/indexes and ensure every administrative mutation is reachable only through an explicitly permission-guarded controller.
+3. Compare at least two viable identity providers against docs/IDENTITY_PROVIDER_SELECTION.md and actual customer deployment constraints; record the decision in an ADR before implementing a vendor adapter.
+4. Implement verified principal attachment and its negative/positive tests; keep production login disabled until the complete trust boundary and session policy are verified.
+5. Reassess Issue #4 and M1 local runtime verification independently.
 
 ## Reporting rule
 
-Only mark a check complete after its command or workflow has actually passed. Record run links, failures and limitations. Local developer runtime has not been manually verified.
+Only mark a check complete after its command or workflow has actually passed. Record run links, failures and limitations. Local developer runtime has not been manually verified. Protected tenant routes exist, but they are not production-login-ready because no concrete verifier or request principal attachment exists.
