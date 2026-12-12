@@ -71,18 +71,6 @@ export class OperationsService {
           },
         });
       }
-      if (input.assignedToMembershipId && input.assignedToMembershipId !== tenant.membershipId) {
-        await tx.notification.create({
-          data: {
-            organizationId: tenant.organizationId,
-            recipientMembershipId: input.assignedToMembershipId,
-            type: 'work_item.assigned',
-            title: 'Work item assigned',
-            body: item.title,
-            metadata: { workItemId: item.id, reference: item.reference },
-          },
-        });
-      }
       await tx.workItemActivity.create({
         data: {
           organizationId: tenant.organizationId,
@@ -170,18 +158,6 @@ export class OperationsService {
       const updated = await tx.workItem.findFirstOrThrow({
         where: { id: item.id, organizationId: tenant.organizationId },
       });
-      if (assignedToMembershipId !== tenant.membershipId) {
-        await tx.notification.create({
-          data: {
-            organizationId: tenant.organizationId,
-            recipientMembershipId: assignedToMembershipId,
-            type: 'work_item.assigned',
-            title: 'Work item assigned',
-            body: item.title,
-            metadata: { workItemId: item.id, reference: item.reference },
-          },
-        });
-      }
       if (assignedToMembershipId !== tenant.membershipId) {
         await tx.notification.create({
           data: {
@@ -419,18 +395,6 @@ export class OperationsService {
       const submitted = await tx.handover.findFirstOrThrow({
         where: { id: handover.id, organizationId: tenant.organizationId },
       });
-      if (handover.incomingMembershipId && handover.incomingMembershipId !== tenant.membershipId) {
-        await tx.notification.create({
-          data: {
-            organizationId: tenant.organizationId,
-            recipientMembershipId: handover.incomingMembershipId,
-            type: 'handover.acknowledgement_requested',
-            title: 'Handover awaiting acknowledgement',
-            body: handover.title,
-            metadata: { handoverId: handover.id, reference: handover.reference },
-          },
-        });
-      }
       if (handover.incomingMembershipId && handover.incomingMembershipId !== tenant.membershipId) {
         await tx.notification.create({
           data: {
