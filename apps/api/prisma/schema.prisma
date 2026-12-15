@@ -203,6 +203,7 @@ model WorkItem {
   @@index([organizationId, status, createdAt])
   @@index([organizationId, assignedToMembershipId, status])
   @@index([organizationId, dueAt])
+  @@index([organizationId, dueAt, createdAt(sort: Desc), id])
   @@map("work_items")
 }
 
