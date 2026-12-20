@@ -2,7 +2,15 @@
 
 Notable project changes are recorded here. This is an engineering changelog, not a complete commit history.
 
-## Unreleased
+## 0.2.0 - 2026-12-20
+Release of the delivered operations foundation, web workspace previews and identity/security documentation accumulated on `main`.
+
+### Release verification
+- Verified the full CI pipeline locally against PostgreSQL 17: frozen-lockfile install, Prisma schema validation, migration deploy from an empty database, lint, typecheck, all API and web tests, production build, and API/web smoke checks.
+- Fixed a cross-browser flexbox warning in the web stylesheet (`align-items: end` changed to `flex-end`).
+- Bumped the workspace, API and web package versions to 0.2.0.
+
+### Delivered work
 - Added an evidence-based pilot readiness checklist covering product validation, identity/security, live workflows, browser E2E, operations/recovery and go/no-go evidence; outstanding gates remain explicitly unchecked.
 - Added permission-guarded tenant role creation with validation, duplicate-name conflicts and transactional audit history.
 - Added permission-guarded member and role directory reads plus a read-only permission catalog for organization administrators.
@@ -28,6 +36,7 @@ Notable project changes are recorded here. This is an engineering changelog, not
 - Secure organization sign-in and protected data integration remain blocked on completion of issue #24.
 
 ### Documentation
+- Recorded the 2026-12-20 local pipeline verification in the progress tracker.
 - Reconciled README and roadmap with delivered M3/M4 work (PR #25).
 - Clarified the distinction between the access-token verifier foundation and complete production login/session lifecycle.
 
