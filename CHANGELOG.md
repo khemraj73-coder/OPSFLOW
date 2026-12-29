@@ -1,5 +1,8 @@
 # Changelog
 
+## v0.4.0 — 2026-12-29
+- दैनिक स्वचालित अपडेट (नयाँ संस्करण जारी)
+
 Notable project changes are recorded here. This is an engineering changelog, not a complete commit history.
 
 ## 0.2.0 - 2026-12-20
