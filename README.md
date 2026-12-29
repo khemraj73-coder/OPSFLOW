@@ -1,8 +1,8 @@
-# OPSFLOW v2.0.0
+# OPSFLOW v0.3.0
 
 टाइपस्क्रिप्ट मोनोरिपो एप, सबै प्लेटफर्म (Windows, Mac, Linux, Web, Android, iOS) का लागि।
 
-## नयाँ फिचर (v2.0.0)
+## नयाँ फिचर (v0.3.0)
 - क्रस-प्लेटफर्म प्लेटफर्म कोर (`apps/core/platform.js`)
 - पृष्ठभूमिमा दैनिक स्वचालित अपडेट डेमोन (`scripts/auto-update-daemon.js`)
 - मोनोरिपो संरचना (Turbo)

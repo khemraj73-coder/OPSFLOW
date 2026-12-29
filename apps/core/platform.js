@@ -3,7 +3,7 @@
 
 import { createApp } from './apps/core/app.js';
 
-const OPSFLOW_VERSION = "2.0.0";
+const OPSFLOW_VERSION = "0.3.0";
 
 class OPSFLOWPlatform {
   constructor() {
